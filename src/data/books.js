@@ -2,8 +2,7 @@
 // Add to this list as the pile grows.
 export const readingList = [
   { title: 'The Master and Margarita', author: 'Mikhail Bulgakov' },
-  { title: 'The Idiot', author: 'Fyodor Dostoevsky' },
-  { title: 'Tress of the Emerald Sea', author: 'Brandon Sanderson' }
+  { title: 'The Idiot', author: 'Fyodor Dostoevsky' }
 ];
 
 // Books I've finished but haven't written about. The reviewed ones are added
