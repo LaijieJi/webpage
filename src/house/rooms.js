@@ -17,6 +17,9 @@
 // `window` is where daylight comes in (on the back wall); `lamp` is [x, y, z],
 // `lampGlow` where its bulb shows, when that differs.
 
+// how tall the walls are: one and a half doors, an old flat's high ceiling
+export const WALL_H = 3.6;
+
 const room = (id, name, built, w, d, doors, objects = [], decor = [], light = {}) => ({ id, name, built, w, d, doors, objects, decor, ...light });
 
 export const ROOMS = {
@@ -33,8 +36,9 @@ export const ROOMS = {
       { id: 'phone', sprite: 'phone', x: 3.4, z: -2.82, y: 0.75, block: [0.3, 0.2], name: 'The phone', sub: 'leave a message', opens: '/contact' },
       { id: 'coat-rack', sprite: 'coatRack', x: -4.2, z: -2.4, block: [0.8, 0.4], name: 'The coat rack', sub: '', note: "Where the bag hangs when I'm home." }
     ],
-    [{ sprite: 'door', wall: 'back', at: -3.4, data: { front: true } }, { sprite: 'console', x: 3.4, z: -2.9, block: [1.9, 0.5] }],
-    { lamp: [2.6, 2.4, -2.3] } // no window: the back wall is the living room's
+    [{ sprite: 'door', wall: 'back', at: -3.4, data: { front: true } }, { sprite: 'console', x: 3.4, z: -2.9, block: [1.9, 0.5] }, { sprite: 'sconce', wall: 'back', at: 3.4, y: 2.25 }],
+    // no window: the back wall is the living room's. The light is the sconce over the console.
+    { lamp: [3.4, 2.5, -2.5], lampGlow: [3.4, 2.2, -3.4] }
   ),
 
   living: room('living', 'Living room', true, 12, 9,
@@ -59,20 +63,21 @@ export const ROOMS = {
       { id: 'swords', sprite: 'swords', wall: 'left', at: 2.2, y: 2.3, name: 'Silver and steel', sub: 'The Witcher', opens: '/blog/book-crossroads-of-ravens' },
       { id: 'prague', sprite: 'frame', wall: 'left', at: -0.6, y: 2.4, name: 'Praha', sub: 'July 2026', opens: '/photography/prague' }
     ],
-    [],
-    { window: { at: -3.6, y: 3.2, view: 'avenue' }, lamp: [3.2, 2.6, -3.3] }
+    // the reading lamp by the armchair and the journal
+    [{ sprite: 'floorLamp', x: 4.85, z: -4.0, block: [0.4, 0.4] }],
+    { window: { at: -3.6, y: 2.25, view: 'avenue' }, lamp: [4.3, 2.4, -3.2], lampGlow: [4.85, 1.72, -3.95] }
   ),
 
   study: room('study', 'Study', true, 10, 7,
     [{ id: 'to-living', to: 'living', wall: 'right', at: 0 }],
     [
       { id: 'desk', sprite: 'desk', x: -2, z: -3.0, block: [3, 0.7], name: 'The desk', sub: "projects and the master's", opens: '/projects' },
-      { id: 'notes', sprite: 'notesBoard', wall: 'back', at: -2, y: 3.3, name: 'Notes', sub: '', note: "The master's in AI, Pattern Recognition and Digital Imaging, at the UPV." },
+      { id: 'notes', sprite: 'notesBoard', wall: 'left', at: 0, y: 2.2, name: 'Notes', sub: '', note: "The master's in AI, Pattern Recognition and Digital Imaging, at the UPV." },
       { id: 'drone', sprite: 'droneShelf', wall: 'back', at: 2.5, y: 2.0, name: 'The drone', sub: '', note: 'A wooden drone we built as a team for Technology class. It flew.' }
     ],
     [],
     // the lamp sits on the desk (desk sprite: lamp head at px 55,11 of 72×55)
-    { window: { at: 0.4, y: 3.3, view: 'avenue' }, lamp: [-1.2, 2.2, -2.2], lampGlow: [-1.2, 1.83, -2.95] }
+    { window: { at: 0.4, y: 2.25, view: 'avenue' }, lamp: [-1.2, 2.2, -2.2], lampGlow: [-1.2, 1.83, -2.95] }
   ),
 
   kitchen: room('kitchen', 'Kitchen', false, 10, 7, [{ id: 'to-living', to: 'living', wall: 'left', at: 0 }]),
@@ -90,7 +95,7 @@ export const ROOMS = {
       { sprite: 'nightstand', x: 3.15, z: -3.15, block: [0.7, 0.5] }
     ],
     // the paper lamp on the nightstand lights the room at night
-    { window: { at: 1.6, y: 2.6, view: 'gallery' }, lamp: [3.15, 2.3, -1.7], lampGlow: [3.15, 0.88, -3.1] }
+    { window: { at: 1.6, y: 2.3, view: 'gallery' }, lamp: [3.15, 2.3, -1.7], lampGlow: [3.15, 0.88, -3.1] }
   )
 };
 

@@ -8,13 +8,12 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { U, makeSprite, pen, shade, seed } from './pixel.js';
 import { FURNITURE } from './sprites/furniture.js';
 import { CHAR, drawCharacter } from './sprites/character.js';
-import { ROOMS, spriteData, subOf as subFor } from './rooms.js';
+import { ROOMS, WALL_H, spriteData, subOf as subFor } from './rooms.js';
 import { move, nearest, interactPoint, facingFor } from './walk.js';
 import { houseLightAt, dustIn } from './light.js';
 import { cameraFor } from './camera.js';
 import { VIEWS, layerRect, tintFor } from './views.js';
 
-const WALL_H = 5;
 const LIGHT_DIR = new THREE.Vector3(-0.5, -1, 0.9); // daylight falls from the back wall toward the camera
 const canvas2d = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
@@ -52,7 +51,7 @@ function floorTexture(w, d) {
 
 function wallTexture(w, win) {
   return painted(w, WALL_H, (g, ctx) => {
-    const H = WALL_H * U, top = 86;
+    const H = WALL_H * U, top = H - 34; // the wainscot is 34 px tall whatever the wall
     g.rect(0, 0, w * U, top, '#384360');
     for (let y = 4; y < top; y += 8) for (let x = (y / 8) % 2 * 4; x < w * U; x += 8) {
       g.px(x, y, '#4a587a'); g.px(x - 1, y + 1, '#414e6c'); g.px(x + 1, y + 1, '#414e6c'); g.px(x, y + 2, '#4a587a');
@@ -73,7 +72,7 @@ function wallTexture(w, win) {
 
 function halo(color, size, strength) {
   const k = canvas2d(64, 64), c = k.getContext('2d'), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(0.3, 'rgba(255,255,255,.22)'); gr.addColorStop(0.65, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(k), color: new THREE.Color(color).multiplyScalar(strength), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   s.scale.set(size, size, 1);
@@ -126,7 +125,8 @@ export function createHouse(canvas, opts) {
 
   const ambient = new THREE.AmbientLight('#615a86', 0.8);
   const hemi = new THREE.HemisphereLight('#8f9fd8', '#3a2414', 0.6);
-  const lamp = new THREE.PointLight('#ffb35c', 32, 9, 2);
+  // linear falloff: the lamp's light spreads softly through the room instead of a hot spot by the bulb
+  const lamp = new THREE.PointLight('#ffb35c', 12, 12, 1);
   lamp.castShadow = full;
   lamp.shadow.normalBias = 0.03; // without it, cards near the lamp stripe themselves
   const sun = new THREE.DirectionalLight('#ff9a5a', 1.5);
@@ -143,7 +143,7 @@ export function createHouse(canvas, opts) {
   if (full) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.6, 0.5, 0.82));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.4, 0.7, 0.86));
     composer.addPass(new OutputPass());
   }
 
@@ -226,7 +226,7 @@ export function createHouse(canvas, opts) {
     room.decor.forEach((o) => {
       if (o.blocks) { group.add(blocksOf(o)); return; }
       const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), !o.wall);
-      if (o.wall) placeOnWall(m, room, o.wall, o.at, m.userData.H / 2 - 1 / U);
+      if (o.wall) placeOnWall(m, room, o.wall, o.at, o.y ?? m.userData.H / 2 - 1 / U); // hung at y, or standing on the floor
       else m.position.set(o.x, 0, o.z);
       group.add(m);
     });
@@ -299,7 +299,7 @@ export function createHouse(canvas, opts) {
     }
     lamp.position.set(...(room.lamp || [0, 2.5, -1]));
     // a halo only where a bulb is drawn: elsewhere the lamp is off-screen
-    lampHalo = full && room.lampGlow ? halo('#ffcf80', 0.5, 0.45) : null;
+    lampHalo = full && room.lampGlow ? halo('#ffcf80', 0.9, 0.3) : null;
     if (lampHalo) { lampHalo.position.set(...room.lampGlow); group.add(lampHalo); }
     scene.add(group);
     light = null; // relight now
@@ -333,7 +333,7 @@ export function createHouse(canvas, opts) {
     const k = Math.min(1.5, light.window.intensity / 1.5);
     shaft.forEach((m) => { if (m.material.uniforms) { m.material.uniforms.col.value.set(light.window.color); m.material.uniforms.k.value = k; } else { m.material.color.set(light.window.color); m.material.opacity = 0.3 * k; } });
     if (dust) { const { color, opacity } = dustIn(light); dust.material.color.set(color); dust.material.opacity = opacity; }
-    if (lampHalo) lampHalo.material.color.set('#ffcf80').multiplyScalar(0.45 * Math.min(1, light.lamp / 32));
+    if (lampHalo) lampHalo.material.color.set('#ffcf80').multiplyScalar(0.3 * Math.min(1, light.lamp / 12));
   }
 
   function enterRoom(id, via) {
@@ -433,7 +433,7 @@ export function createHouse(canvas, opts) {
       });
       a.needsUpdate = true;
     }
-    if (!reducedMotion && light) lamp.intensity = light.lamp + Math.sin(t / 900) * 1.5;
+    if (!reducedMotion && light) lamp.intensity = light.lamp * (1 + Math.sin(t / 900) * 0.03);
     composer ? composer.render() : renderer.render(scene, camera);
   }
 

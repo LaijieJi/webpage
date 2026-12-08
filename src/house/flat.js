@@ -3,9 +3,9 @@
 // Everything you could walk to is a hotspot instead.
 import { U, makeSprite } from './pixel.js';
 import { FURNITURE } from './sprites/furniture.js';
-import { ROOMS, spriteData } from './rooms.js';
+import { ROOMS, WALL_H, spriteData } from './rooms.js';
 
-const WALL_H = 5, FLOOR_H = 1.5, MIN = 24;
+const FLOOR_H = 1.5, MIN = 24;
 
 const size = (sprite) => [(FURNITURE[sprite].w + 2) / U, (FURNITURE[sprite].h + 2) / U];
 
@@ -51,7 +51,7 @@ export function drawFlat(ctx, room, data, layout) {
   room.decor.forEach((o) => {
     const [sw, sh] = size(o.sprite), f = FURNITURE[o.sprite];
     const cx = room.d + (o.wall ? o.at : o.x) + room.w / 2;
-    const bottom = o.wall ? WALL_H : WALL_H + ((o.z + room.d / 2) / room.d) * FLOOR_H; // floor things: nearer stands lower
+    const bottom = o.wall ? WALL_H - (o.y ? o.y - sh / 2 : 0) : WALL_H + ((o.z + room.d / 2) / room.d) * FLOOR_H; // floor things: nearer stands lower
     ctx.drawImage(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), (cx - sw / 2) * k, (bottom - sh) * k, sw * k, sh * k);
   });
   layout.items.forEach(({ kind, item, draw }) => {

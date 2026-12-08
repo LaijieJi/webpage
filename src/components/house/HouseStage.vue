@@ -220,8 +220,8 @@ async function mountScene(level, spot) {
     last = t;
     if (near.value) {
       // centred over the thing, but never past the edge of the screen
-      const at = house.project(near.value), half = (tagEl.value?.offsetWidth || 0) / 2 + 8;
-      tagAt.value = at && { ...at, x: Math.max(half, Math.min(window.innerWidth - half, at.x)) };
+      const at = house.project(near.value), half = (tagEl.value?.offsetWidth || 0) / 2 + 8, tall = (tagEl.value?.offsetHeight || 0) + 16;
+      tagAt.value = at && { x: Math.max(half, Math.min(window.innerWidth - half, at.x)), y: Math.max(tall, at.y) };
     }
     raf = requestAnimationFrame(watchLoop);
   };

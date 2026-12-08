@@ -142,6 +142,22 @@ export const FURNITURE = {
     }
   },
 
+  // A wall light over the console in the entrance.
+  sconce: {
+    w: 10, h: 12,
+    draw(p) { p.rect(4, 0, 2, 3, '#8a6a3a'); p.box(1, 3, 8, 7, '#f2dca8'); p.rect(2, 4, 6, 1, '#fff0c8'); p.rect(3, 10, 4, 2, '#8a6a3a'); }
+  },
+
+  // A reading lamp on a stand: a fabric shade, a thin brass pole, a round foot.
+  floorLamp: {
+    w: 14, h: 46,
+    draw(p) {
+      p.box(2, 0, 10, 9, '#e8d6a8'); p.rect(1, 8, 12, 2, '#d4be8a'); p.rect(3, 1, 8, 1, '#f4e6c0');
+      p.rect(6, 10, 2, 33, '#a8884a'); p.rect(7, 10, 1, 33, '#c8a860');
+      p.box(2, 43, 10, 3, '#6e5a3a');
+    }
+  },
+
   // The console by the door, where the phone stands.
   console: {
     w: 46, h: 30,

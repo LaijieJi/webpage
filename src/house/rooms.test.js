@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import fs from 'node:fs';
-import { ROOMS, START } from './rooms.js';
+import { ROOMS, START, WALL_H } from './rooms.js';
 import { blocked } from './walk.js';
 import { FURNITURE } from './sprites/furniture.js';
 
@@ -98,4 +98,25 @@ test('every block stays inside the footprint of the thing it builds', () => {
     expect(Math.abs(dx) + w / 2).toBeLessThanOrEqual(o.block[0] / 2 + 1e-9);
     expect(Math.abs(dz) + d / 2).toBeLessThanOrEqual(o.block[1] / 2 + 1e-9);
   }));
+});
+
+test('the walls are a house\'s height: about one and a half doors', () => {
+  const door = FURNITURE.door.h / 24;
+  expect(WALL_H / door).toBeGreaterThan(1.3);
+  expect(WALL_H / door).toBeLessThan(1.7);
+});
+
+test('everything on a wall fits under the ceiling, windows included', () => {
+  Object.values(ROOMS).forEach((r) => {
+    [...r.objects, ...r.decor].filter((o) => o.wall && o.y).forEach((o) => expect(o.y + FURNITURE[o.sprite].h / 48, o.id || o.sprite).toBeLessThanOrEqual(WALL_H - 0.15));
+    [...r.objects, ...r.decor].filter((o) => !o.wall).forEach((o) => expect(FURNITURE[o.sprite].h / 24 + (o.y || 0), o.id || o.sprite).toBeLessThanOrEqual(WALL_H));
+    if (r.window) expect(r.window.y + 0.75 + 0.12).toBeLessThanOrEqual(WALL_H);
+  });
+});
+
+test('every lamp you can see the light of is drawn: each built room shows its bulb', () => {
+  Object.values(ROOMS).filter((r) => r.built).forEach((r) => expect(r.lampGlow, r.id).toHaveLength(3));
+  const lit = (id, sprite) => [...ROOMS[id].objects, ...ROOMS[id].decor].find((o) => o.sprite === sprite);
+  expect(lit('entrance', 'sconce').at).toBe(ROOMS.entrance.lampGlow[0]);
+  expect(lit('living', 'floorLamp').x).toBe(ROOMS.living.lampGlow[0]);
 });
