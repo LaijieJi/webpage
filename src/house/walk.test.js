@@ -50,7 +50,7 @@ test('walls and furniture block, free floor does not', () => {
 });
 
 test('move slides along a wall instead of stopping', () => {
-  const r = ROOMS.entrance;
+  const r = ROOMS.living; // its left wall is clear of furniture
   const p = move(r, { x: -r.w / 2 + 0.55, z: 0 }, { x: -1, z: 1 }, 0.1);
   expect(p.z).toBeGreaterThan(0);
   expect(p.x).toBeCloseTo(-r.w / 2 + 0.55);

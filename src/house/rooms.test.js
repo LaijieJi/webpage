@@ -211,3 +211,18 @@ test('what hangs on a side wall has its real thickness, so it reads at a glance;
   expect(drone.depth).toBeGreaterThan(0.2);
   expect(drone.depth).toBeLessThanOrEqual(0.4);
 });
+
+test('the football lives in the built-in closet, flush with the back wall, just left of the front door', () => {
+  const r = ROOMS.entrance, closet = r.objects.find((o) => o.id === 'closet'), door = r.doors.find((d) => d.front);
+  expect(closet.note).toMatch(/football/i);
+  expect(closet).toMatchObject({ wall: 'back', sprite: 'closetFront' });
+  expect(closet.blocks).toBeUndefined(); // built in: nothing sticks out
+  const half = (o, w) => w / 48, cw = FURNITURE.closetFront.w;
+  expect(closet.at - half(closet, cw)).toBeGreaterThanOrEqual(-r.w / 2);
+  expect(closet.at).toBeLessThan(door.at);
+  expect(door.at - closet.at).toBeLessThan((cw + FURNITURE.door.w) / 48 + 0.4); // right beside it
+  // nothing else on the back wall overlaps another
+  const spans = [...r.objects.filter((o) => o.wall === 'back'), ...r.doors.filter((d) => d.wall === 'back').map((d) => ({ ...d, sprite: 'door' })), ...r.decor.filter((o) => o.sprite === 'console')]
+    .map((o) => [(o.at ?? o.x) - FURNITURE[o.sprite].w / 48, (o.at ?? o.x) + FURNITURE[o.sprite].w / 48, o.id || o.sprite]).sort((a, b) => a[0] - b[0]);
+  spans.slice(1).forEach((s, i) => expect(s[0], `${spans[i][2]} / ${s[2]}`).toBeGreaterThanOrEqual(spans[i][1]));
+});

@@ -28,21 +28,23 @@ const room = (id, name, built, w, d, doors, objects = [], decor = [], light = {}
 export const ROOMS = {
   entrance: room('entrance', 'Entrance', true, 10, 7,
     [
-      { id: 'to-living', to: 'living', wall: 'back', at: 1.4 },
+      { id: 'to-living', to: 'living', wall: 'back', at: 2.05 },
       // the front door: out, and five minutes down the street to the garage
-      { id: 'out', to: 'garage', wall: 'back', at: -3.4, front: true, name: 'Out', sub: 'the garage, five minutes away', via: 'Five minutes down the street.' },
+      { id: 'out', to: 'garage', wall: 'back', at: -2.5, front: true, name: 'Out', sub: 'the garage, five minutes away', via: 'Five minutes down the street.' },
       { id: 'to-bedroom', to: 'bedroom', wall: 'right', at: 1.2 }
     ],
     [
-      { id: 'nameplate', sprite: 'nameplate', wall: 'back', at: -2.35, y: 1.6, name: 'Laijie Ji', sub: 'who I am', opens: '/me' },
-      { id: 'map', sprite: 'mapBoard', wall: 'back', at: -0.6, y: 2.4, name: 'The map', sub: 'one pin per trip', opens: '/photography' },
+      // built into the wall left of the front door, one door ajar: the football lives in here
+      { id: 'closet', sprite: 'closetFront', wall: 'back', at: -4.1, y: 1.23, name: 'The closet', sub: '', note: 'My football lives in here, by the front door.' },
+      { id: 'nameplate', sprite: 'nameplate', wall: 'back', at: -1.5, y: 1.6, name: 'Laijie Ji', sub: 'who I am', opens: '/me' },
+      { id: 'map', sprite: 'mapBoard', wall: 'back', at: 0.1, y: 2.4, name: 'The map', sub: 'one pin per trip', opens: '/photography' },
       // stands on the console (its top is 0.75 up)
-      { id: 'phone', sprite: 'phone', x: 3.4, z: -2.82, y: 0.75, block: [0.3, 0.2], name: 'The phone', sub: 'leave a message', opens: '/contact' },
-      { id: 'coat-rack', sprite: 'coatRack', x: -4.2, z: -2.4, block: [0.8, 0.4], name: 'The coat rack', sub: '', note: "Where the bag hangs when I'm home." }
+      { id: 'phone', sprite: 'phone', x: 3.9, z: -2.82, y: 0.75, block: [0.3, 0.2], name: 'The phone', sub: 'leave a message', opens: '/contact' },
+      { id: 'coat-rack', sprite: 'coatRack', x: -4.45, z: 0.6, block: [0.8, 0.4], name: 'The coat rack', sub: '', note: "Where the bag hangs when I'm home." }
     ],
-    [{ sprite: 'console', x: 3.4, z: -2.9, block: [1.9, 0.5] }, { sprite: 'sconce', wall: 'back', at: 3.4, y: 2.25 }],
+    [{ sprite: 'console', x: 3.9, z: -2.9, block: [1.9, 0.5] }, { sprite: 'sconce', wall: 'back', at: 3.9, y: 2.25 }],
     // no window: the back wall is the living room's. The light is the sconce over the console.
-    { lamp: [3.4, 2.5, -2.5], lampGlow: [3.4, 2.2, -3.4] }
+    { lamp: [3.9, 2.5, -2.5], lampGlow: [3.9, 2.2, -3.4] }
   ),
 
   living: room('living', 'Living room', true, 10, 7.5,

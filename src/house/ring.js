@@ -20,6 +20,9 @@ export function unlockSound() {
   } catch { /* no sound: nothing lost */ }
 }
 
+// the one unlocked context, for the headphones' music too
+export const audio = () => ctx;
+
 export function ringOnce() {
   if (!ctx) return;
   if (ctx.state === 'running') play();

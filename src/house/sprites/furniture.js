@@ -285,6 +285,18 @@ export const FURNITURE = {
     w: 16, h: 36,
     draw(p) { p.rect(0, 0, 16, 36, '#cbb894'); p.box(2, 6, 12, 24, '#2a2830'); p.disc(8, 11, 3, '#4a4850'); p.disc(8, 24, 3, '#4a4850'); p.disc(8, 11, 1, '#2a2830'); p.disc(8, 24, 1, '#2a2830'); }
   },
+  // the built-in closet, flush with the wall: the right door ajar, the football inside
+  closetFront: {
+    w: 40, h: 60,
+    draw(p) {
+      p.box(0, 0, 40, 60, '#6e4a2c'); p.rect(1, 1, 38, 1, '#8a5f3c');
+      p.box(2, 2, 18, 57, '#e9e4da'); p.rect(3, 3, 16, 1, '#f4f0e8'); p.rect(17, 28, 1, 6, '#8a8478');
+      p.rect(20, 2, 18, 57, '#2a2420'); p.rect(20, 40, 18, 1, '#4a3a2c'); // inside: a shelf
+      p.rect(22, 33, 7, 7, '#6a5a48'); p.rect(30, 35, 6, 5, '#4e6a78');
+      p.disc(28, 52, 6, '#f2efe8'); [[26, 49], [30, 53], [25, 54], [31, 49]].forEach(([x, y]) => p.rect(x, y, 2, 2, '#2a2830')); p.px(28, 51, '#2a2830');
+      p.box(34, 2, 5, 57, '#e9e4da'); p.rect(35, 28, 1, 6, '#8a8478'); // the door, opened toward you
+    }
+  },
   fridgeFront: {
     w: 17, h: 50,
     draw(p) {

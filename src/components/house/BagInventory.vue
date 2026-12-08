@@ -27,6 +27,7 @@
         <b>{{ current.name }}</b>
         <span>{{ current.sub }}</span>
         <button v-if="current.opens" type="button" class="bag__use" @click="use">Open <kbd>E</kbd></button>
+        <button v-else-if="current.music" type="button" class="bag__use" :aria-pressed="music" @click="use">{{ music ? 'Stop the music' : 'Put some music on' }} <kbd>E</kbd></button>
         <i v-else>just carried</i>
       </div>
     </div>
@@ -39,6 +40,8 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router';
 import { ITEMS } from '../../house/sprites/items.js';
 import { makeSprite } from '../../house/pixel.js';
+import { unlockSound, audio } from '../../house/ring.js';
+import { playing, startMusic, stopMusic, setMusic } from '../../house/music.js';
 
 const props = defineProps({ open: Boolean });
 const emit = defineEmits(['close']);
@@ -55,8 +58,18 @@ onMounted(() => {
   icons.value = Object.fromEntries(ITEMS.map((it) => [it.id, makeSprite(it.icon.w, it.icon.h, (p) => it.icon.draw(p)).toDataURL()]));
 });
 
+const music = ref(false);
+watch(() => props.open, () => (music.value = playing()));
+
 function use() {
   const it = current.value;
+  if (it.music) {
+    unlockSound(); // a key press or a tap: sound may start now
+    if (playing()) stopMusic(); else startMusic(audio());
+    music.value = playing();
+    setMusic(music.value);
+    return;
+  }
   if (!it.opens) return;
   emit('close');
   router.push(it.opens);

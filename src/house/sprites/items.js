@@ -6,7 +6,7 @@ const next = readingList[0];
 
 export const ITEMS = [
   {
-    id: 'headphones', name: 'Headphones', sub: 'in the bag, every day', opens: null,
+    id: 'headphones', name: 'Headphones', sub: 'in the bag, every day', opens: null, music: true,
     icon: {
       w: 16, h: 16,
       draw(p) {
