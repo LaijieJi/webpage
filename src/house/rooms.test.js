@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import fs from 'node:fs';
-import { ROOMS, START, WALL_H } from './rooms.js';
+import { ROOMS, START, WALL_H, actionFor, doorLabel } from './rooms.js';
 import { blocked } from './walk.js';
 import { FURNITURE } from './sprites/furniture.js';
 
@@ -10,8 +10,9 @@ const exists = (r) => statics.includes(r)
   || (r.startsWith('/photography/') && fs.existsSync(`src/photography/${r.slice(13)}.md`));
 const objects = Object.values(ROOMS).flatMap((r) => r.objects);
 
-test('every object opens a real route', () => {
+test('every object opens a real route, and every note links to one', () => {
   objects.filter((o) => o.opens).forEach((o) => expect(exists(o.opens), o.opens).toBe(true));
+  objects.filter((o) => o.link).forEach((o) => expect(exists(o.link.to.split('#')[0]), o.link.to).toBe(true));
 });
 
 test('every object uses a sprite that exists, and says something', () => {
@@ -32,8 +33,9 @@ test('object ids are unique and the start spot is free', () => {
   expect(blocked(ROOMS.entrance, START.x, START.z)).toBe(false);
 });
 
-test('the phase-1 rooms and the bedroom are built', () => {
-  expect(Object.values(ROOMS).filter((r) => r.built).map((r) => r.id).sort()).toEqual(['bedroom', 'entrance', 'living', 'study']);
+test('the built rooms: entrance, living room, kitchen, bedroom, garage; no study', () => {
+  expect(ROOMS.study).toBeUndefined();
+  expect(Object.values(ROOMS).filter((r) => r.built).map((r) => r.id).sort()).toEqual(['bedroom', 'entrance', 'garage', 'kitchen', 'living']);
 });
 
 test('floor objects stand inside their room', () => {
@@ -63,7 +65,7 @@ test('furniture you cannot use still stands in the way', () => {
 });
 
 test('floor furniture uses sprites that exist and stands inside its room', () => {
-  Object.values(ROOMS).forEach((r) => r.decor.filter((o) => !o.wall).forEach((o) => {
+  Object.values(ROOMS).forEach((r) => r.decor.filter((o) => !o.wall && o.block).forEach((o) => {
     expect(FURNITURE).toHaveProperty(o.sprite);
     expect(Math.abs(o.x) + o.block[0] / 2).toBeLessThanOrEqual(r.w / 2);
     expect(Math.abs(o.z) + o.block[1] / 2).toBeLessThanOrEqual(r.d / 2);
@@ -119,4 +121,93 @@ test('every lamp you can see the light of is drawn: each built room shows its bu
   const lit = (id, sprite) => [...ROOMS[id].objects, ...ROOMS[id].decor].find((o) => o.sprite === sprite);
   expect(lit('entrance', 'sconce').at).toBe(ROOMS.entrance.lampGlow[0]);
   expect(lit('living', 'floorLamp').x).toBe(ROOMS.living.lampGlow[0]);
+});
+
+test('the kitchen: its door in the front wall, the counter along the back, five memories on it', () => {
+  const k = ROOMS.kitchen;
+  expect(k.doors).toEqual([expect.objectContaining({ to: 'living', wall: 'front' })]);
+  expect(k.window.view).toBe('gallery');
+  const counter = k.decor.find((o) => o.sprite === 'counterFront');
+  const food = k.objects.map((o) => o.id);
+  expect(food).toEqual(['rice', 'steamer', 'trieste', 'bao', 'krapfen']);
+  k.objects.forEach((o) => {
+    expect(o.note.length, o.id).toBeGreaterThan(10);
+    expect(o.y).toBe(counter.blocks[0].size[1]); // standing on the counter
+    expect(o.x - o.block[0] / 2).toBeGreaterThanOrEqual(counter.x - counter.block[0] / 2);
+  });
+  expect(k.objects.find((o) => o.id === 'trieste').link.to).toBe('/photography/trieste');
+  expect(k.objects.find((o) => o.id === 'krapfen').link.to).toBe('/photography/vienna-schneeberg');
+});
+
+test('a hanging lamp stands in no one\'s way', () => {
+  const lamp = ROOMS.kitchen.decor.find((o) => o.sprite === 'pendant');
+  expect(blocked(ROOMS.kitchen, lamp.x, lamp.z)).toBe(false);
+});
+
+test('the bedroom is also the study: the desk opens the projects, the notes and the drone hang on its wall', () => {
+  const things = Object.fromEntries(ROOMS.bedroom.objects.map((o) => [o.id, o]));
+  expect(things.desk).toMatchObject({ sprite: 'bedroomDesk', opens: '/projects' });
+  expect(things.notes).toMatchObject({ wall: 'right' });
+  expect(things.drone).toMatchObject({ wall: 'right' });
+  expect(Math.abs(things.notes.at - things.drone.at)).toBeGreaterThan((FURNITURE.notesBoard.w + FURNITURE.droneShelf.w) / 48);
+});
+
+test('a memory with a link: the first use shows the note, the second (while it shows) opens the link', () => {
+  const plate = ROOMS.kitchen.objects.find((o) => o.id === 'trieste');
+  const first = actionFor(plate, null);
+  expect(first.show).toMatchObject({ id: 'trieste', name: plate.name, sub: plate.note, more: `E again: ${plate.link.label}` });
+  expect(actionFor(plate, 'trieste')).toEqual({ open: '/photography/trieste' });
+  expect(actionFor(plate, 'rice').show).toBeTruthy();
+  expect(actionFor({ id: 'shelf', opens: '/shelf' }, null)).toEqual({ open: '/shelf' });
+  const chair = ROOMS.living.objects.find((o) => o.id === 'armchair');
+  expect(actionFor(chair, 'armchair').show).toMatchObject({ sub: chair.note });
+});
+
+test('the kitchen and the living room are a flat\'s size, not a hall\'s', () => {
+  expect(ROOMS.kitchen.w * ROOMS.kitchen.d).toBeLessThanOrEqual(7.5 * 5.5);
+  expect(ROOMS.living.w * ROOMS.living.d).toBeLessThanOrEqual(10 * 7.5);
+  for (const id of ['kitchen', 'living']) {
+    const r = ROOMS[id];
+    r.doors.filter((d) => d.wall === 'left' || d.wall === 'right').forEach((d) => expect(Math.abs(d.at) + 0.7).toBeLessThanOrEqual(r.d / 2));
+    [...r.objects, ...r.decor].filter((o) => o.wall).forEach((o) => expect(Math.abs(o.at) + FURNITURE[o.sprite].w / 48, o.id || o.sprite).toBeLessThanOrEqual((o.wall === 'back' ? r.w : r.d) / 2));
+    if (r.window) expect(Math.abs(r.window.at) + 1.05).toBeLessThanOrEqual(r.w / 2);
+  }
+});
+
+test('the garage is five minutes away: out of the front door, and back through its own', () => {
+  const out = ROOMS.entrance.doors.find((d) => d.to === 'garage');
+  expect(out).toMatchObject({ wall: 'back', front: true });
+  expect(out.via).toMatch(/five minutes/i);
+  expect(ROOMS.entrance.doors.some((d) => d.wall === 'left')).toBe(false); // in a flat that would be the neighbours'
+  const home = ROOMS.garage.doors.find((d) => d.to === 'entrance');
+  expect(home.via).toMatch(/five minutes/i);
+  expect(doorLabel(out)).toEqual({ name: 'Out', sub: 'the garage, five minutes away' });
+  expect(doorLabel(home).name).toBe('Home');
+  expect(doorLabel(ROOMS.living.doors.find((d) => d.to === 'kitchen'))).toEqual({ name: 'To the kitchen', sub: 'Kitchen' });
+});
+
+test('the nameplate hangs beside the front door, clear of it and of the map', () => {
+  const door = ROOMS.entrance.doors.find((d) => d.to === 'garage');
+  const plate = ROOMS.entrance.objects.find((o) => o.id === 'nameplate'), map = ROOMS.entrance.objects.find((o) => o.id === 'map');
+  expect(Math.abs(plate.at - door.at)).toBeGreaterThan((FURNITURE.door.w + FURNITURE.nameplate.w) / 48);
+  expect(Math.abs(plate.at - map.at)).toBeGreaterThan((FURNITURE.mapBoard.w + FURNITURE.nameplate.w) / 48);
+});
+
+test('in the garage: the MX-5, built with depth, opening its post; an underground room under strip lights', () => {
+  const car = ROOMS.garage.objects.find((o) => o.id === 'mx5');
+  expect(car.opens).toBe('/blog/a-miata-of-my-own');
+  expect(car.blocks.length).toBeGreaterThanOrEqual(6); // body, cabin, four wheels
+  expect(ROOMS.garage).toMatchObject({ underground: true, style: 'garage' });
+  expect(ROOMS.garage.window).toBeUndefined();
+  expect(ROOMS.garage.lampGlow).toHaveLength(3);
+});
+
+test('what hangs on a side wall has its real thickness, so it reads at a glance; a shelf sticks out more than a frame', () => {
+  const side = Object.values(ROOMS).flatMap((r) => r.objects.filter((o) => o.wall === 'left' || o.wall === 'right'));
+  expect(side.map((o) => o.id).sort()).toEqual(['drone', 'notes', 'prague', 'swords']);
+  side.forEach((o) => expect(o.depth, o.id).toBeGreaterThanOrEqual(0.04));
+  side.filter((o) => o.id !== 'drone').forEach((o) => expect(o.depth, o.id).toBeLessThanOrEqual(0.12));
+  const drone = side.find((o) => o.id === 'drone');
+  expect(drone.depth).toBeGreaterThan(0.2);
+  expect(drone.depth).toBeLessThanOrEqual(0.4);
 });

@@ -8,9 +8,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { U, makeSprite, pen, shade, seed } from './pixel.js';
 import { FURNITURE } from './sprites/furniture.js';
 import { CHAR, drawCharacter } from './sprites/character.js';
-import { ROOMS, WALL_H, spriteData, subOf as subFor } from './rooms.js';
+import { ROOMS, WALL_H, spriteData, doorLabel, subOf as subFor } from './rooms.js';
 import { move, nearest, interactPoint, facingFor } from './walk.js';
-import { houseLightAt, dustIn } from './light.js';
+import { houseLightAt, dustIn, lightIn } from './light.js';
 import { cameraFor } from './camera.js';
 import { VIEWS, layerRect, tintFor } from './views.js';
 
@@ -32,7 +32,8 @@ function painted(wu, hu, draw) {
 }
 
 /* ---- room surfaces ---- */
-function floorTexture(w, d) {
+function floorTexture(w, d, room = {}) {
+  if (room.style === 'garage') return concreteTexture(w, d, room.bays || []);
   return painted(w, d, (g) => {
     const r = seed(11), cols = ['#6a4630', '#724c34', '#653f2b', '#6e4932'];
     for (let y = 0, row = 0; y < d * U; y += 12, row++) {
@@ -49,7 +50,29 @@ function floorTexture(w, d) {
   });
 }
 
-function wallTexture(w, win) {
+// the garage floor: concrete, its bays painted in yellow ([x0, x1, z of the front line])
+function concreteTexture(w, d, bays) {
+  return painted(w, d, (g) => {
+    const r = seed(17);
+    g.rect(0, 0, w * U, d * U, '#6e6c68'); g.dither(0, 0, w * U, d * U, '#686662');
+    for (let i = 0; i < w * d * 6; i++) g.px(Math.floor(r() * w * U), Math.floor(r() * d * U), r() < 0.5 ? '#7a7874' : '#5e5c58');
+    const X = (x) => Math.round((x + w / 2) * U), Z = (z) => Math.round((z + d / 2) * U);
+    bays.forEach(([x0, x1, zf]) => { g.rect(X(x0), 0, 2, Z(zf), '#d8b030'); g.rect(X(x1), 0, 2, Z(zf), '#d8b030'); g.rect(X(x0), Z(zf), X(x1) - X(x0) + 2, 2, '#d8b030'); });
+  });
+}
+
+// the garage walls: painted plaster, a darker band below with a yellow line
+function garageWallTexture(w) {
+  return painted(w, WALL_H, (g) => {
+    const H = WALL_H * U, band = 30, r = seed(23);
+    g.rect(0, 0, w * U, H, '#cfcac0'); g.dither(0, H - band - 40, w * U, 40, '#c6c1b6');
+    for (let i = 0; i < w * 8; i++) g.px(Math.floor(r() * w * U), Math.floor(r() * (H - band)), '#bdb8ac');
+    g.rect(0, H - band, w * U, band, '#4e6a78'); g.rect(0, H - band - 3, w * U, 3, '#d8b030');
+  });
+}
+
+function wallTexture(w, win, style) {
+  if (style === 'garage') return garageWallTexture(w);
   return painted(w, WALL_H, (g, ctx) => {
     const H = WALL_H * U, top = H - 34; // the wainscot is 34 px tall whatever the wall
     g.rect(0, 0, w * U, top, '#384360');
@@ -100,6 +123,36 @@ function card(canvas, bottom) {
   return m;
 }
 
+// Hung on a side wall a flat card is seen almost edge-on; `depth` gives it
+// its real thickness: the same sprite repeated out from the wall, darker
+// behind, so the edge has the object's own colours (and its gaps).
+function thick(m, depth) {
+  const g = new THREE.Group(), n = Math.max(2, Math.round(depth * U * 2) + 1); // two per pixel, or the edge shows stripes
+  for (let i = 0; i < n - 1; i++) {
+    const layer = new THREE.Mesh(m.geometry, m.material.clone());
+    layer.material.color.multiplyScalar(0.62);
+    layer.position.z = (i * depth) / (n - 1);
+    g.add(layer);
+  }
+  m.position.z = depth;
+  g.add(m);
+  g.userData.H = m.userData.H;
+  return g;
+}
+
+// A shelf: the board (sprite rows from `ledge` down) sticks out `depth`; what
+// stands on it keeps its own thickness and sits in the middle of the board.
+function onShelf(canvas, depth, ledge) {
+  const cut = (y0, y1) => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = y1 - y0; c.getContext('2d').drawImage(canvas, 0, -y0); return c; };
+  const h = canvas.height, H = h / U, g = new THREE.Group();
+  const board = thick(card(cut(ledge, h)), depth), thing = thick(card(cut(0, ledge)), 0.08);
+  board.position.y = H / 2 - (ledge + h) / 2 / U;
+  thing.position.set(0, H / 2 - ledge / 2 / U, depth / 2 - 0.04);
+  g.add(board, thing);
+  g.userData.H = H;
+  return g;
+}
+
 function placeOnWall(m, room, wall, at, y) {
   // flat on the wall its shadow can't be seen, and it would only stripe itself (shadow acne)
   m.castShadow = false;
@@ -109,7 +162,7 @@ function placeOnWall(m, room, wall, at, y) {
 }
 
 export function createHouse(canvas, opts) {
-  const { tier, reducedMotion, data = {}, onNear = () => {}, onOpen = () => {}, onLook = () => {}, onRoom = () => {}, onSpot = () => {}, onLost = () => {}, now = () => new Date() } = opts;
+  const { tier, reducedMotion, data = {}, onNear = () => {}, onOpen = () => {}, onLook = () => {}, onRoom = () => {}, onSpot = () => {}, onLost = () => {}, onVia = () => {}, now = () => new Date() } = opts;
   const full = tier === 'full';
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
@@ -173,10 +226,13 @@ export function createHouse(canvas, opts) {
   const texOf = (s) => pixelTexture(makeSprite(FURNITURE[s].w, FURNITURE[s].h, (p, c) => FURNITURE[s].draw(p, c)));
   function blocksOf(o) {
     const g = new THREE.Group();
-    o.blocks.forEach(({ size: [w, h, d], at: [dx, y, dz], color = '#ffffff', top, side }) => {
-      const mat = (s) => new THREE.MeshStandardMaterial({ map: s ? texOf(s) : null, color: s ? '#ffffff' : color, roughness: 1, emissive: '#ffffff', emissiveIntensity: 0 });
-      const sides = mat(side), lid = top ? mat(top) : sides;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sides, sides, lid, sides, sides, sides]);
+    o.blocks.forEach(({ size: [w, h, d], at: [dx, y, dz], color = '#ffffff', top, side, front, face, faces: each = {} }) => {
+      const mat = (s) => new THREE.MeshStandardMaterial({ map: s ? texOf(s) : null, color: s ? '#ffffff' : color, roughness: 1, emissive: '#ffffff', emissiveIntensity: 0, alphaTest: s ? 0.5 : 0 }); // a sprite may cut its corners (the wheels)
+      const sides = mat(side), lid = top ? mat(top) : sides, faces = [sides, sides, lid, sides, sides, sides];
+      const at = { px: 0, nx: 1, py: 2, pz: 4, nz: 5 };
+      if (front) faces[at[face]] = mat(front); // the side that faces the room
+      Object.entries(each).forEach(([k, sprite]) => { faces[at[k]] = mat(sprite); }); // a sprite for a given side
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), faces);
       m.position.set(o.x + dx, (o.y || 0) + y + h / 2, o.z + dz);
       m.castShadow = m.receiveShadow = true;
       g.add(m);
@@ -207,14 +263,14 @@ export function createHouse(canvas, opts) {
     const { w, d } = room;
     const std = (map) => new THREE.MeshStandardMaterial({ map, roughness: 1 });
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std(floorTexture(w, d)));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std(floorTexture(w, d, room)));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.userData.floor = true;
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(w, WALL_H), std(wallTexture(w, room.window)));
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(w, WALL_H), std(wallTexture(w, room.window, room.style)));
     back.material.alphaTest = 0.5; // the window is a hole in it
     back.position.set(0, WALL_H / 2, -d / 2);
-    const left = new THREE.Mesh(new THREE.PlaneGeometry(d, WALL_H), std(wallTexture(d)));
+    const left = new THREE.Mesh(new THREE.PlaneGeometry(d, WALL_H), std(wallTexture(d, null, room.style)));
     left.position.set(-w / 2, WALL_H / 2, 0); left.rotation.y = Math.PI / 2;
-    const right = new THREE.Mesh(new THREE.PlaneGeometry(d, WALL_H), std(wallTexture(d)));
+    const right = new THREE.Mesh(new THREE.PlaneGeometry(d, WALL_H), std(wallTexture(d, null, room.style)));
     right.position.set(w / 2, WALL_H / 2, 0); right.rotation.y = -Math.PI / 2;
     [back, left, right].forEach((m) => { m.receiveShadow = true; });
     group.add(floor, back, left, right);
@@ -227,7 +283,7 @@ export function createHouse(canvas, opts) {
       if (o.blocks) { group.add(blocksOf(o)); return; }
       const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), !o.wall);
       if (o.wall) placeOnWall(m, room, o.wall, o.at, o.y ?? m.userData.H / 2 - 1 / U); // hung at y, or standing on the floor
-      else m.position.set(o.x, 0, o.z);
+      else m.position.set(o.x, o.y || 0, o.z); // y: hung from the ceiling
       group.add(m);
     });
     room.objects.forEach((o) => {
@@ -238,9 +294,12 @@ export function createHouse(canvas, opts) {
         add({ ...o, kind: 'object' }, g);
         return;
       }
-      const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, dataFor(o))), !o.wall);
-      if (o.wall) placeOnWall(m, room, o.wall, o.at, o.y);
+      const f = FURNITURE[o.sprite];
+      const sprite = makeSprite(f.w, f.h, (p, c) => f.draw(p, c, dataFor(o)));
+      let m = o.ledge ? onShelf(sprite, o.depth, o.ledge) : card(sprite, !o.wall);
+      if (o.wall) placeOnWall(o.depth && !o.ledge ? (m = thick(m, o.depth)) : m, room, o.wall, o.at, o.y);
       else m.position.set(o.x, o.y || 0, o.z);
+      if (o.depth) m.traverse((c) => { c.userData.item = { ...o, kind: 'object' }; });
       m.userData.base = m.position.clone();
       if (o.id === 'nameplate') m.position.z += 0.02; // sits on the front door
       add({ ...o, kind: 'object' }, m);
@@ -253,7 +312,7 @@ export function createHouse(canvas, opts) {
         add(item, mat);
         return;
       }
-      const m = card(makeSprite(FURNITURE.door.w, FURNITURE.door.h, (p) => FURNITURE.door.draw(p, null, { closed: !ROOMS[door.to].built })), false);
+      const m = card(makeSprite(FURNITURE.door.w, FURNITURE.door.h, (p) => FURNITURE.door.draw(p, null, { closed: !ROOMS[door.to].built, front: door.front })), false);
       placeOnWall(m, room, door.wall, door.at, m.userData.H / 2 - 1 / U);
       add(item, m);
     });
@@ -298,15 +357,16 @@ export function createHouse(canvas, opts) {
       }
     }
     lamp.position.set(...(room.lamp || [0, 2.5, -1]));
+    lamp.color.set(room.lampColor || '#ffb35c'); // the garage's strip lights are cold
     // a halo only where a bulb is drawn: elsewhere the lamp is off-screen
-    lampHalo = full && room.lampGlow ? halo('#ffcf80', 0.9, 0.3) : null;
+    lampHalo = full && room.lampGlow ? halo(room.lampColor || '#ffcf80', 0.9, 0.3) : null;
     if (lampHalo) { lampHalo.position.set(...room.lampGlow); group.add(lampHalo); }
     scene.add(group);
     light = null; // relight now
   }
 
   function relight() {
-    light = houseLightAt(now());
+    light = lightIn(room, houseLightAt(now()));
     lightAt = performance.now();
     ambient.color.set(light.ambient.color); ambient.intensity = light.ambient.intensity;
     lamp.intensity = light.lamp;
@@ -333,7 +393,7 @@ export function createHouse(canvas, opts) {
     const k = Math.min(1.5, light.window.intensity / 1.5);
     shaft.forEach((m) => { if (m.material.uniforms) { m.material.uniforms.col.value.set(light.window.color); m.material.uniforms.k.value = k; } else { m.material.color.set(light.window.color); m.material.opacity = 0.3 * k; } });
     if (dust) { const { color, opacity } = dustIn(light); dust.material.color.set(color); dust.material.opacity = opacity; }
-    if (lampHalo) lampHalo.material.color.set('#ffcf80').multiplyScalar(0.3 * Math.min(1, light.lamp / 12));
+    if (lampHalo) lampHalo.material.color.set(room.lampColor || '#ffcf80').multiplyScalar(0.3 * Math.min(1, light.lamp / 12));
   }
 
   function enterRoom(id, via) {
@@ -351,19 +411,18 @@ export function createHouse(canvas, opts) {
   function setNear(n) {
     if (near?.id === n?.id && near?.kind === n?.kind) return;
     items.forEach(({ item, mesh }) => mesh.traverse((c) => [].concat(c.material || []).forEach((m) => { if (m.emissiveIntensity !== undefined) m.emissiveIntensity = item.id === n?.id && item.kind === n?.kind ? 0.1 : 0; })));
-    near = n ? { ...n, sub: n.kind === 'door' ? (ROOMS[n.to].built ? ROOMS[n.to].name : 'Still being furnished') : subOf(n), name: n.kind === 'door' ? (ROOMS[n.to].built ? `To the ${ROOMS[n.to].name.toLowerCase()}` : ROOMS[n.to].name) : n.name } : null;
+    near = n ? (n.kind === 'door' ? { ...n, ...doorLabel(n) } : { ...n, sub: subOf(n) }) : null;
     onNear(near);
   }
 
   function use(item) {
     if (!item) return;
     if (item.kind === 'door') {
-      if (ROOMS[item.to].built) enterRoom(item.to, room.id);
+      if (ROOMS[item.to].built) { if (item.via) onVia(item.via); enterRoom(item.to, room.id); }
       else onLook({ name: 'Still being furnished', sub: ROOMS[item.to].name });
       return;
     }
-    if (item.opens) onOpen(item.opens);
-    else onLook({ name: item.name, sub: item.note || subOf(item) });
+    onLook(item); // the stage decides: open it, show its note, or follow the note's link
   }
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();

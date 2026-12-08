@@ -36,3 +36,8 @@ test('in portrait both side walls stay in view wherever you stand', () => {
     for (const wall of [-room.w / 2, room.w / 2]) expect(Math.abs(Math.atan((wall - c.position[0]) / dist))).toBeLessThanOrEqual(half + 1e-6);
   }
 });
+
+test('a smaller room brings the camera closer, so it fills the screen', () => {
+  const far = (room) => { const c = cameraFor(1.6, { x: 0, z: 0 }, room); return Math.hypot(...c.position.map((v, i) => v - c.target[i])); };
+  expect(far(ROOMS.kitchen)).toBeLessThan(far(ROOMS.entrance) * 0.9);
+});

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { houseLightAt, dustIn } from './light.js';
+import { houseLightAt, dustIn, lightIn } from './light.js';
 
 const at = (iso) => houseLightAt(new Date(iso));
 
@@ -31,4 +31,12 @@ test('the dust in the window only shows as much as the light coming in', () => {
   expect(moon.opacity).toBeLessThan(day.opacity / 3);
   expect(dark.opacity).toBeLessThan(0.05);
   expect(moon.color).toBe('#bcd0ff');
+});
+
+test('underground, it is the same at noon as at midnight: no sun, the strip lights on', () => {
+  const noon = lightIn({ underground: true }, at('2026-06-21T10:00Z')), night = lightIn({ underground: true }, at('2026-06-21T23:30Z'));
+  expect(noon).toEqual(night);
+  expect(noon.window.intensity).toBe(0);
+  expect(noon.lamp).toBe(at('2026-06-21T23:30Z').lamp);
+  expect(lightIn({}, at('2026-06-21T10:00Z'))).toEqual(at('2026-06-21T10:00Z'));
 });

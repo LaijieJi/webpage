@@ -16,5 +16,5 @@ test.each([360, 1200])('every object in a built room gets an on-screen hotspot a
 
 test('doors are hotspots too, so rooms can be crossed without WebGL', () => {
   const { items } = layoutFlat(ROOMS.living, 800);
-  expect(items.filter((i) => i.kind === 'door').map((i) => i.item.to).sort()).toEqual(['entrance', 'kitchen', 'study']);
+  expect(items.filter((i) => i.kind === 'door').map((i) => i.item.to).sort()).toEqual(['entrance', 'kitchen']);
 });

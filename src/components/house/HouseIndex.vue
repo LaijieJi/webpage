@@ -43,7 +43,7 @@ defineProps({ open: Boolean, room: { type: String, default: 'entrance' } });
 const emit = defineEmits(['update:open', 'room']);
 
 const el = ref(null);
-const order = ['entrance', 'living', 'study', 'kitchen', 'garage', 'bedroom'];
+const order = ['entrance', 'living', 'kitchen', 'bedroom', 'garage'];
 const rooms = order.map((id) => ROOMS[id]);
 const sections = [
   { to: '/me', label: 'me' },

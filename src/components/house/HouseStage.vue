@@ -31,6 +31,9 @@
 
     <p v-if="note" class="hud hud--note" aria-hidden="true">{{ note }}</p>
 
+    <!-- the walk between the flat and the garage, in a line -->
+    <p class="via" :class="{ 'via--on': via }" role="status">{{ via }}</p>
+
     <div v-if="near && tagAt" ref="tagEl" class="tag" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
       <b>{{ near.name }}</b>
       <span v-if="near.sub">{{ near.sub }}</span>
@@ -39,7 +42,7 @@
     <p class="visually-hidden" aria-live="polite">{{ near ? `${near.name}. ${near.sub || ''}` : '' }}</p>
 
     <p class="toast" :class="{ 'toast--on': toast }" role="status">
-      <template v-if="toast"><b>{{ toast.name }}</b> <span v-if="toast.sub">{{ toast.sub }}</span></template>
+      <template v-if="toast"><b>{{ toast.name }}</b> <span v-if="toast.sub">{{ toast.sub }}</span> <i v-if="toast.more">{{ toast.more }}</i></template>
     </p>
 
     <HouseIndex v-model:open="indexOpen" :room="room" @room="goRoom" />
@@ -57,7 +60,7 @@ import { useRouter } from 'vue-router';
 import HouseIndex from './HouseIndex.vue';
 import BagInventory from './BagInventory.vue';
 import { usePanel } from '../../composables/usePanel.js';
-import { ROOMS, subOf } from '../../house/rooms.js';
+import { ROOMS, subOf, actionFor, doorLabel } from '../../house/rooms.js';
 import { shouldHandleKey, inputDir } from '../../house/walk.js';
 import { pickTier, watchFrames } from '../../house/quality.js';
 import { loadSpot, saveSpot } from '../../house/spot.js';
@@ -100,10 +103,22 @@ const data = {
 };
 
 /* ---- what happens in the house ---- */
+const via = ref('');
+let viaTimer = 0;
+function walk(line) {
+  via.value = line;
+  clearTimeout(viaTimer);
+  viaTimer = setTimeout(() => (via.value = ''), 1700);
+}
 function show(t) {
   toast.value = t;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.value = null), 2600);
+  toastTimer = setTimeout(() => (toast.value = null), t.more ? 6000 : 2600); // time to use it again
+}
+// an object: open it, show its note, or (used again while its note shows) follow the note's link
+function useThing(item) {
+  const a = actionFor(item, toast.value?.id);
+  if (a.open) { toast.value = null; open(a.open); } else show(a.show);
 }
 const open = (route) => router.push(route);
 
@@ -143,15 +158,14 @@ function goRoom(id) {
 const flatRoom = computed(() => ROOMS[room.value]);
 const flatLayout = computed(() => layoutFlat(flatRoom.value, flatWidth.value));
 const labelFor = (spot) => {
-  if (spot.kind === 'door') return ROOMS[spot.item.to].built ? `Go to the ${ROOMS[spot.item.to].name.toLowerCase()}` : `${ROOMS[spot.item.to].name}, still being furnished`;
+  if (spot.kind === 'door') { const { name, sub } = doorLabel(spot.item); return `${name}: ${sub}`; }
   return [spot.item.name, subOf(spot.item, data)].filter(Boolean).join(': ');
 };
 function useFlat({ kind, item }) {
   if (kind === 'door') {
-    if (ROOMS[item.to].built) goRoom(item.to);
+    if (ROOMS[item.to].built) { if (item.via) walk(item.via); goRoom(item.to); }
     else show({ name: 'Still being furnished', sub: ROOMS[item.to].name });
-  } else if (item.opens) open(item.opens);
-  else show({ name: item.name, sub: item.note });
+  } else useThing(item);
 }
 async function drawFlatRoom() {
   await nextTick();
@@ -196,10 +210,11 @@ async function mountScene(level, spot) {
     now,
     onNear: (n) => { near.value = n; },
     onOpen: open,
-    onLook: show,
+    onLook: (t) => (t.kind === 'object' ? useThing(t) : show(t)),
     onRoom: (id) => { room.value = id; maybeRing(); },
     onSpot: (s) => saveSpot(s),
-    onLost: startFlat
+    onLost: startFlat,
+    onVia: walk
   });
   const fit = () => house?.resize(glCanvas.value.clientWidth, glCanvas.value.clientHeight);
   resizeObs = new ResizeObserver(fit);
@@ -268,7 +283,9 @@ onMounted(async () => {
   window.addEventListener('blur', stopWalking);
   window.addEventListener('pointerdown', onGesture);
   window.addEventListener('keydown', onGesture);
-  const updateNote = () => (note.value = lightNote(now()));
+  // underground, the light has nothing to do with the sky
+  const updateNote = () => (note.value = ROOMS[room.value]?.underground ? lightNote(now()).replace(/^[^|]+/, 'under the street ').replace(/[^|]+$/, ' strip lights') : lightNote(now()));
+  watch(room, updateNote);
   updateNote();
   noteTimer = setInterval(updateNote, 60000);
   bagIcon.value = makeSprite(14, 12, (p) => {
@@ -461,6 +478,40 @@ onBeforeUnmount(() => {
   font: 400 14px/1.3 'Silkscreen', var(--font-mono);
   color: var(--gold-light);
   margin-right: 6px;
+}
+
+.via {
+  position: absolute;
+  inset: 0;
+  z-index: 5; /* over the tags while you walk */
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--frame-deep);
+  color: #eee4cc;
+  font: italic 400 clamp(20px, 3vw, 30px) / 1.3 var(--font-serif);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.via--on {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .via {
+    transition: none;
+  }
+}
+
+.toast i {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px/1 var(--font-mono);
+  font-style: normal;
+  color: #b8e6bf;
 }
 
 .bagbtn {

@@ -9,7 +9,9 @@ export function cameraFor(aspect, pos, room) {
   // in portrait the view is already as wide as the room: following sideways
   // would push the far wall out of frame
   const target = [aspect < 1 ? 0 : pos.x * 0.55, 0.5, pos.z * 0.35 - 1.2]; // low enough that the walls' tops sit near the top of the screen
-  const base = Math.hypot(...OFFSET);
+  // a smaller room than the usual 10 × 7 brings the camera in, so it still fills the screen
+  const fit = Math.min(1.2, Math.max(0.72, room.w / 10, room.d / 7));
+  const base = Math.hypot(...OFFSET) * fit;
   let dist = base, fov = FOV;
   if (aspect < 1) {
     const half = room.w / 2 + 1;
@@ -18,6 +20,6 @@ export function cameraFor(aspect, pos, room) {
     const needH = Math.atan(half / dist); // half the horizontal angle the width needs
     fov = Math.max(FOV, (2 * Math.atan(Math.tan(needH) / aspect) * 180) / Math.PI);
   }
-  const k = dist / base;
+  const k = dist / Math.hypot(...OFFSET);
   return { position: target.map((v, i) => v + OFFSET[i] * k), target, fov };
 }

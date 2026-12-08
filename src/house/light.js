@@ -4,6 +4,12 @@
 import { sky } from './sky.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
+const LAMP_NIGHT = 12;
+
+// Underground (the garage) no sky reaches: the strip lights, whatever the hour.
+export const lightIn = (room, light) => (room.underground
+  ? { phase: 'night', window: { color: '#2a3050', intensity: 0 }, lamp: LAMP_NIGHT, ambient: { color: '#3a3d48', intensity: 0.6 }, sky: ['#0e0c1e', '#232046'] }
+  : light);
 
 // The dust in the window shows only as much as the light coming through it.
 export const dustIn = (light) => ({ color: light.window.color, opacity: 0.9 * Math.min(1, light.window.intensity / 2.2) ** 2 });
@@ -22,7 +28,7 @@ export function houseLightAt(date) {
   return {
     phase: 'night',
     window: moonUp ? { color: '#bcd0ff', intensity: 0.5 * moon.lit } : { color: '#2a3050', intensity: 0.08 },
-    lamp: 12,
+    lamp: LAMP_NIGHT,
     ambient: { color: '#3a3560', intensity: 0.55 },
     sky: ['#0e0c1e', '#232046']
   };

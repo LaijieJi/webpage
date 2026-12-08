@@ -7,24 +7,6 @@ const BOOKS = ['#9c2a2a', '#2f5f7a', '#4a6e46', '#c29a3a', '#3a3554', '#d8cbb0',
 const WOOD = '#8a5f3c', WOOD_DARK = '#6e4a2f', WOOD_DEEP = '#4a301e';
 
 export const FURNITURE = {
-  desk: {
-    w: 72, h: 55,
-    draw(p) {
-      p.box(14, 4, 31, 24, '#2c2a35'); p.rect(16, 6, 27, 19, '#0f2119');
-      const r = seed(3), cols = ['#6fd49a', '#e0c070', '#7fb4e0', '#c9c9d4'];
-      for (let y = 8; y < 24; y += 2) p.rect(18 + Math.floor(r() * 3) * 2, y, 4 + Math.floor(r() * 16), 1, cols[Math.floor(r() * 4)]);
-      p.rect(16, 6, 27, 1, '#1b3a2c');
-      p.rect(27, 28, 4, 4, '#2c2a35'); p.box(22, 31, 15, 2, '#3a3845');
-      p.box(60, 30, 8, 2, '#3d5a3f'); p.line(63, 30, 66, 17, '#4c6b4a'); p.line(64, 30, 67, 17, '#3d5a3f'); p.line(66, 17, 59, 11, '#4c6b4a');
-      p.box(52, 8, 9, 5, '#56805a'); p.rect(53, 13, 7, 1, '#ffe7a0');
-      p.box(47, 26, 5, 6, '#a4232a'); p.px(52, 27, '#a4232a'); p.px(52, 28, '#7a1a20'); p.px(52, 29, '#a4232a');
-      p.box(53, 29, 7, 3, '#3f6e84'); p.rect(54, 28, 5, 1, '#e8e0cc');
-      p.box(1, 32, 71, 4, WOOD); p.grain(3, 33, 66, 2, '#74502f', 10, 5);
-      p.box(4, 36, 4, 19, WOOD_DARK); p.box(64, 36, 4, 19, WOOD_DARK);
-      p.box(44, 36, 20, 12, '#7a5234'); p.rect(51, 41, 6, 1, '#d4b06a'); p.rect(51, 42, 6, 1, '#8a6a3a');
-    }
-  },
-
   // One spine per finished book, left to right, top shelf first.
   shelf: {
     w: 58, h: 82,
@@ -156,6 +138,172 @@ export const FURNITURE = {
       p.rect(6, 10, 2, 33, '#a8884a'); p.rect(7, 10, 1, 33, '#c8a860');
       p.box(2, 43, 10, 3, '#6e5a3a');
     }
+  },
+
+  /* ---- the garage ---- */
+  // the MX-5 (ND, Soul Red), nose to the right. In 3D it is boxes with these
+  // faces; `mx5` is the whole car side-on, for the flat house.
+  mx5: {
+    w: 108, h: 34,
+    draw(p) {
+      p.rect(40, 1, 36, 10, '#1e1c22'); p.rect(58, 3, 16, 7, '#3a4a5a'); p.rect(74, 1, 3, 10, '#7e141c');
+      p.box(0, 11, 108, 15, '#9e1b24'); p.rect(0, 13, 108, 1, '#c8323a'); p.rect(0, 23, 108, 3, '#6e1218');
+      p.rect(104, 15, 4, 2, '#e8e8e0'); p.rect(0, 15, 3, 2, '#ff4a3a');
+      [19, 89].forEach((x) => { p.disc(x, 26, 7, '#1a181c'); p.disc(x, 26, 4, '#a8acb4'); p.px(x, 26, '#5a5e66'); });
+    }
+  },
+  mx5Side: {
+    w: 108, h: 15,
+    draw(p) {
+      p.rect(0, 0, 108, 15, '#9e1b24'); p.rect(0, 0, 108, 1, '#7e141c'); p.rect(0, 2, 108, 1, '#c8323a'); p.rect(0, 12, 108, 3, '#6e1218');
+      [19, 89].forEach((cx) => { for (let dy = 0; dy < 9; dy++) { const w = Math.floor(Math.sqrt(81 - dy * dy)); p.rect(cx - w, 14 - dy, 2 * w + 1, 1, '#1a1418'); } }); // wheel arches
+      p.rect(46, 3, 1, 9, '#7e141c'); p.rect(50, 5, 3, 1, '#3a1418'); p.rect(70, 0, 3, 2, '#7e141c');
+      p.rect(104, 4, 4, 2, '#e8e8e0'); p.rect(0, 4, 3, 2, '#ff4a3a');
+    }
+  },
+  mx5Top: {
+    w: 108, h: 47,
+    draw(p) {
+      p.rect(0, 0, 108, 47, '#9e1b24'); p.rect(76, 8, 30, 31, '#a8232c'); p.rect(78, 12, 26, 1, '#c8323a'); p.rect(78, 34, 26, 1, '#c8323a');
+      p.rect(14, 6, 1, 35, '#7e141c'); p.rect(0, 0, 108, 2, '#7e141c'); p.rect(0, 45, 108, 2, '#7e141c');
+    }
+  },
+  mx5Front: {
+    w: 47, h: 15,
+    draw(p) { p.rect(0, 0, 47, 15, '#9e1b24'); p.box(14, 7, 19, 6, '#1a1418'); p.rect(2, 4, 9, 3, '#e8e8e0'); p.rect(36, 4, 9, 3, '#e8e8e0'); p.px(23, 5, '#c8ccd0'); p.rect(0, 13, 47, 2, '#6e1218'); }
+  },
+  mx5Rear: {
+    w: 47, h: 15,
+    draw(p) { p.rect(0, 0, 47, 15, '#9e1b24'); p.rect(2, 4, 9, 3, '#ff4a3a'); p.rect(36, 4, 9, 3, '#ff4a3a'); p.rect(17, 8, 13, 4, '#f2efe8'); p.rect(19, 10, 9, 1, '#3a3a40'); p.rect(0, 13, 47, 2, '#6e1218'); p.px(8, 14, '#9a9a98'); p.px(38, 14, '#9a9a98'); }
+  },
+  cabinSide: {
+    w: 36, h: 11,
+    draw(p) { p.rect(0, 0, 36, 11, '#1e1c22'); p.rect(16, 3, 18, 8, '#3a4a5a'); p.rect(18, 4, 8, 1, '#5a7088'); p.rect(34, 0, 2, 11, '#7e141c'); }
+  },
+  cabinFront: {
+    w: 37, h: 11,
+    draw(p) { p.rect(0, 0, 37, 11, '#7e141c'); p.rect(2, 1, 33, 10, '#4a6078'); p.line(6, 9, 12, 3, '#7a94ac'); }
+  },
+  cabinRear: {
+    w: 37, h: 11,
+    draw(p) { p.rect(0, 0, 37, 11, '#1e1c22'); p.rect(10, 3, 17, 4, '#2a3440'); }
+  },
+  cabinTop: {
+    w: 36, h: 37,
+    draw(p) { p.rect(0, 0, 36, 37, '#1e1c22'); p.rect(0, 12, 36, 1, '#2a2830'); p.rect(0, 24, 36, 1, '#2a2830'); }
+  },
+  wheel: {
+    w: 15, h: 15,
+    draw(p) { p.disc(7, 7, 7, '#1a181c'); p.disc(7, 7, 4, '#a8acb4'); p.rect(7, 3, 1, 9, '#7a7e86'); p.rect(3, 7, 9, 1, '#7a7e86'); p.px(7, 7, '#5a5e66'); }
+  },
+  // a neighbour's car under a dust cover
+  coveredCar: {
+    w: 48, h: 31,
+    draw(p) { p.box(4, 0, 40, 12, '#7a7c84'); p.box(0, 10, 48, 19, '#6e7078'); p.rect(2, 16, 44, 1, '#5e6068'); p.rect(0, 29, 48, 2, '#4e5058'); }
+  },
+  // a concrete column, the hazard stripes at its foot
+  column: {
+    w: 12, h: 86,
+    draw(p) {
+      p.rect(0, 0, 12, 86, '#b8b4aa'); p.rect(0, 0, 1, 86, '#cfcbc2'); p.rect(11, 0, 1, 86, '#9a968c');
+      p.rect(0, 70, 12, 16, '#e0b020'); for (let y = 70; y < 86; y += 4) p.line(0, y + 3, 3, y, '#2a2830'), p.line(6, y + 3, 9, y, '#2a2830');
+    }
+  },
+  // the roller shutter to the ramp
+  shutter: {
+    w: 60, h: 52,
+    draw(p) { p.box(0, 0, 60, 52, '#8a8e94'); for (let y = 3; y < 49; y += 3) p.rect(0, y, 60, 1, '#73777e'); p.rect(0, 0, 60, 2, '#5a5e64'); p.rect(0, 49, 60, 3, '#5a5e64'); p.rect(28, 45, 4, 2, '#3a3e44'); }
+  },
+  // a strip light hanging from the ceiling
+  stripLight: {
+    w: 30, h: 6,
+    draw(p) { p.rect(3, 0, 1, 2, '#5a5e64'); p.rect(26, 0, 1, 2, '#5a5e64'); p.box(0, 2, 30, 2, '#c8ccd0'); p.rect(1, 4, 28, 2, '#f4f8ff'); }
+  },
+
+  /* ---- the kitchen ---- */
+  riceCooker: {
+    w: 14, h: 14,
+    draw(p) {
+      p.box(1, 3, 12, 10, '#f2efe8'); p.box(2, 1, 10, 3, '#e2ddd2'); p.rect(6, 0, 2, 1, '#9a948a');
+      p.rect(4, 7, 6, 3, '#3a3f48'); p.px(5, 8, '#e04a3a'); p.rect(2, 13, 10, 1, '#9a948a');
+    }
+  },
+  // a bamboo steamer of dumplings, and a maibing on a plate beside it
+  steamer: {
+    w: 24, h: 14,
+    draw(p) {
+      p.box(0, 6, 13, 7, '#c9a060'); p.rect(0, 6, 13, 1, '#e0bc7a'); p.rect(1, 9, 11, 1, '#a07c40');
+      [[3, 5], [7, 4], [10, 5]].forEach(([x, y]) => { p.disc(x, y, 2, '#f4ecdc'); p.px(x, y - 2, '#dcd2bc'); });
+      p.rect(13, 12, 11, 2, '#e8e4dc'); p.box(14, 9, 9, 3, '#d8a24a'); p.px(16, 10, '#7a5a2a'); p.px(19, 10, '#5a7a3a'); p.px(21, 9, '#7a5a2a');
+    }
+  },
+  // Trieste: antipasti and a slice of pizza on a plate, the shot beside it
+  triestePlate: {
+    w: 22, h: 14,
+    draw(p) {
+      p.rect(0, 10, 16, 3, '#f2efe8'); p.rect(1, 9, 14, 1, '#fbf8f1');
+      p.rect(2, 7, 8, 2, '#e0a040'); p.rect(3, 6, 6, 1, '#c8462e'); p.px(5, 7, '#c8462e');
+      p.rect(11, 8, 3, 2, '#b04a4a'); p.rect(10, 7, 2, 1, '#e6d6a0'); p.px(13, 7, '#3a4a2a');
+      p.box(18, 6, 4, 7, '#d8e4ec'); p.rect(19, 9, 2, 3, '#e8c060');
+    }
+  },
+  baoBox: {
+    w: 16, h: 10,
+    draw(p) { p.box(0, 2, 16, 8, '#c8a272'); p.rect(1, 1, 14, 1, '#d8b282'); p.rect(0, 4, 16, 1, '#a88456'); p.rect(6, 5, 4, 3, '#b8322a'); p.px(7, 6, '#f2efe8'); }
+  },
+  krapfenBox: {
+    w: 18, h: 10,
+    draw(p) {
+      p.box(0, 5, 18, 5, '#f2efe8'); p.rect(0, 7, 18, 1, '#d8d2c4');
+      [4, 9, 14].forEach((x) => { p.disc(x, 4, 3, '#c88a44'); p.rect(x - 2, 1, 4, 1, '#f8f4ec'); p.px(x, 4, '#e07a20'); });
+    }
+  },
+  // the counter's cabinet doors, its worktop with the sink under the window,
+  // the hob on the stretch down the right
+  counterFront: {
+    w: 126, h: 22,
+    draw(p) {
+      p.rect(0, 0, 126, 22, '#ece8de'); p.rect(0, 0, 126, 3, '#b8a588');
+      for (let x = 0; x < 120; x += 21) { p.rect(x, 4, 1, 16, '#c9c3b4'); p.rect(x + 9, 6, 4, 1, '#8a8478'); }
+      p.rect(0, 20, 126, 2, '#5a554c');
+    }
+  },
+  counterTop: {
+    w: 126, h: 16,
+    draw(p) { p.rect(0, 0, 126, 16, '#cbb894'); p.box(68, 3, 20, 10, '#b8bcc0'); p.rect(70, 5, 16, 6, '#8a9096'); p.rect(77, 1, 2, 3, '#c8ccd0'); p.rect(0, 15, 126, 1, '#a8956e'); }
+  },
+  counterSideFront: {
+    w: 36, h: 22,
+    draw(p) {
+      p.rect(0, 0, 36, 22, '#ece8de'); p.rect(0, 0, 36, 3, '#b8a588');
+      for (let x = 0; x < 30; x += 18) { p.rect(x, 4, 1, 16, '#c9c3b4'); p.rect(x + 8, 6, 4, 1, '#8a8478'); }
+      p.rect(0, 20, 36, 2, '#5a554c');
+    }
+  },
+  counterSideTop: {
+    w: 16, h: 36,
+    draw(p) { p.rect(0, 0, 16, 36, '#cbb894'); p.box(2, 6, 12, 24, '#2a2830'); p.disc(8, 11, 3, '#4a4850'); p.disc(8, 24, 3, '#4a4850'); p.disc(8, 11, 1, '#2a2830'); p.disc(8, 24, 1, '#2a2830'); }
+  },
+  fridgeFront: {
+    w: 17, h: 50,
+    draw(p) {
+      p.box(0, 0, 17, 50, '#e4e4e0'); p.rect(0, 16, 17, 1, '#b8b8b4');
+      p.rect(2, 8, 1, 6, '#9a9a98'); p.rect(2, 20, 1, 10, '#9a9a98');
+      p.rect(9, 24, 3, 3, '#c0302a'); p.rect(6, 30, 2, 3, '#3f6e84'); p.rect(0, 48, 17, 2, '#7a7a78');
+    }
+  },
+  pantryFront: {
+    w: 67, h: 58,
+    draw(p) {
+      p.box(0, 0, 67, 58, '#ece8de'); p.rect(0, 0, 67, 2, '#d8d2c4');
+      [0, 22, 44].forEach((x) => { p.rect(x, 2, 1, 54, '#c9c3b4'); p.rect(x + 18, 26, 1, 6, '#8a8478'); });
+      p.rect(0, 56, 67, 2, '#5a554c');
+    }
+  },
+  // the lamp hanging over the middle of the kitchen
+  pendant: {
+    w: 12, h: 30,
+    draw(p) { p.rect(5, 0, 1, 20, '#2a2830'); p.box(1, 20, 10, 6, '#3f6a3a'); p.rect(0, 25, 12, 1, '#2f5a2a'); p.rect(2, 24, 8, 1, '#f4e6c0'); p.rect(4, 26, 4, 2, '#fff0c0'); }
   },
 
   // The console by the door, where the phone stands.

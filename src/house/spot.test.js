@@ -13,7 +13,7 @@ test('junk, unbuilt rooms and bad numbers are refused', () => {
   const s = memory();
   expect(loadSpot(s)).toBe(null);
   s.setItem('lj-house-spot', '{bad'); expect(loadSpot(s)).toBe(null);
-  s.setItem('lj-house-spot', JSON.stringify({ room: 'kitchen', x: 0, z: 0, view: 'front', flip: false })); expect(loadSpot(s)).toBe(null);
+  s.setItem('lj-house-spot', JSON.stringify({ room: 'study', x: 0, z: 0, view: 'front', flip: false })); expect(loadSpot(s)).toBe(null);
   s.setItem('lj-house-spot', JSON.stringify({ room: 'living', x: 'a', z: 0, view: 'front', flip: false })); expect(loadSpot(s)).toBe(null);
   s.setItem('lj-house-spot', JSON.stringify({ room: 'nowhere', x: 0, z: 0 })); expect(loadSpot(s)).toBe(null);
 });

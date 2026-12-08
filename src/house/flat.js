@@ -44,20 +44,21 @@ export function drawFlat(ctx, room, data, layout) {
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#120f1c'; ctx.fillRect(0, 0, ctx.canvas.width, height);
   panels.forEach(([x, w], i) => {
-    ctx.fillStyle = i === 1 ? '#384360' : '#2f3852'; ctx.fillRect(x, 0, w, (WALL_H - 1.4) * k);
-    ctx.fillStyle = i === 1 ? '#563a27' : '#4a3222'; ctx.fillRect(x, (WALL_H - 1.4) * k, w, 1.4 * k);
+    const garage = room.style === 'garage';
+    ctx.fillStyle = garage ? (i === 1 ? '#cfcac0' : '#bdb8ac') : i === 1 ? '#384360' : '#2f3852'; ctx.fillRect(x, 0, w, (WALL_H - 1.4) * k);
+    ctx.fillStyle = garage ? '#4e6a78' : i === 1 ? '#563a27' : '#4a3222'; ctx.fillRect(x, (WALL_H - 1.4) * k, w, 1.4 * k);
   });
-  ctx.fillStyle = '#6a4630'; ctx.fillRect(0, WALL_H * k, ctx.canvas.width, FLOOR_H * k);
+  ctx.fillStyle = room.style === 'garage' ? '#6e6c68' : '#6a4630'; ctx.fillRect(0, WALL_H * k, ctx.canvas.width, FLOOR_H * k);
   room.decor.forEach((o) => {
     const [sw, sh] = size(o.sprite), f = FURNITURE[o.sprite];
     const cx = room.d + (o.wall ? o.at : o.x) + room.w / 2;
-    const bottom = o.wall ? WALL_H - (o.y ? o.y - sh / 2 : 0) : WALL_H + ((o.z + room.d / 2) / room.d) * FLOOR_H; // floor things: nearer stands lower
+    const bottom = (o.wall ? WALL_H : WALL_H + ((o.z + room.d / 2) / room.d) * FLOOR_H) - (o.y ? o.y - (o.wall ? sh / 2 : 0) : 0); // floor things: nearer stands lower; y lifts
     ctx.drawImage(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), (cx - sw / 2) * k, (bottom - sh) * k, sw * k, sh * k);
   });
   layout.items.forEach(({ kind, item, draw }) => {
     if (kind === 'door' && item.wall === 'front') { ctx.fillStyle = '#7a3b3b'; ctx.fillRect(draw.x, draw.y, draw.w, draw.h); return; }
     const sprite = kind === 'door' ? 'door' : item.sprite, f = FURNITURE[sprite];
-    const sd = kind === 'door' ? { closed: !ROOMS[item.to].built } : spriteData(item, data);
+    const sd = kind === 'door' ? { closed: !ROOMS[item.to].built, front: item.front } : spriteData(item, data);
     ctx.drawImage(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, sd)), draw.x, draw.y, draw.w, draw.h);
   });
 }
