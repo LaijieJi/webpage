@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite-ssg build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "vite-ssg build && node scripts/check-prerender.mjs"
   },
   "dependencies": {
+    "three": "^0.160.1",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0"
   },
@@ -20,6 +23,7 @@
     "satori": "^0.35.0",
     "unplugin-vue-markdown": "^0.28.0",
     "vite": "^6.0.6",
-    "vite-ssg": "^28.3.0"
+    "vite-ssg": "^28.3.0",
+    "vitest": "^3.2.7"
   }
 }

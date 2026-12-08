@@ -3,18 +3,21 @@
     <header class="page-head">
       <h1 class="page-title">The Shelf</h1>
       <p class="page-lede">
-        Every book I've finished, newest first, with the rating I gave it. Where I wrote about one, the title
-        takes you to the review.
+        Every book I've finished, a year to a section. The better I rated one, the taller it stands; the ones
+        with a gold band have a review.
       </p>
     </header>
 
-    <!-- the register: one ruled page, a year to a section, as a library logs
-         what comes in -->
+    <ShelfSpines />
+
+    <!-- the same books as a register, for reading down a list -->
+    <details class="as-list">
+      <summary>All of them, as a list</summary>
     <div class="register">
       <p class="register__cols" aria-hidden="true">
         <span>title</span><span>author</span><span>rated</span>
       </p>
-      <section v-for="(entry, i) in shelf" :key="entry.year" class="year" v-reveal :style="{ '--i': Math.min(i, 3) }">
+      <section v-for="entry in shelf" :key="entry.year" class="year">
         <h2 class="year__label">
           {{ entry.year }}
           <span class="year__n">{{ entry.books.length }} {{ entry.books.length === 1 ? 'book' : 'books' }}</span>
@@ -34,8 +37,9 @@
         </ol>
       </section>
     </div>
+    </details>
 
-    <section v-if="readingList.length" class="pile" v-reveal>
+    <section v-if="readingList.length" class="pile">
       <h2 class="pile__label">Reading next</h2>
       <p class="pile__books">
         <template v-for="(book, i) in readingList" :key="book.title">
@@ -50,6 +54,7 @@
 import { shelf, shelfCount } from '../data/shelf.js';
 import { readingList } from '../data/books.js';
 import { coverFor } from '../data/covers.js';
+import ShelfSpines from '../components/panels/ShelfSpines.vue';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
@@ -60,10 +65,16 @@ useSeo({
 </script>
 
 <style scoped>
-.shelf {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 64px 40px 96px;
+.as-list {
+  margin-top: 32px;
+}
+
+.as-list summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 400 14px/1 var(--font-mono);
+  cursor: pointer;
 }
 
 /* ---- The register: a ruled page, red double rule under the column heads -- */

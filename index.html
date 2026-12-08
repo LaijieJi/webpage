@@ -10,9 +10,8 @@
     <!-- the site as plain text, for language models (built by vite.config.js) -->
     <link rel="llms-txt" href="/llms.txt" />
     <link rel="llms-full-txt" href="/llms-full.txt" />
-    <!-- Browser bar colour: the header's paper. Kept in step with the theme
-         by the script below. -->
-    <meta name="theme-color" content="#e9eae2" />
+    <!-- Browser bar colour: the house at night. -->
+    <meta name="theme-color" content="#120f1c" />
 
     <!-- Per-route title / description / canonical / OG / JSON-LD are rendered
          by unhead (see src/composables/useSeo.js); site-wide card constants
@@ -21,37 +20,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Spline+Sans+Mono:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Spline+Sans+Mono:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&family=Silkscreen&display=swap"
       rel="stylesheet"
     />
     <style>
-      /* Pre-paint background to avoid a flash before the stylesheet loads. */
-      html { background: #e3e4db; }
-      html[data-theme='dark'] { background: #161917; color-scheme: dark; }
+      /* Pre-paint background: the house's dark, so nothing flashes before it loads. */
+      html { background: #120f1c; color-scheme: dark; }
     </style>
-    <script>
-      (function () {
-        try {
-          var theme = localStorage.getItem('lj-theme');
-          if (theme ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.dataset.theme = 'dark';
-          }
-        } catch (e) {
-          /* ignore */
-        }
-
-        // --paper for each theme (src/styles/main.css). The footer switch only
-        // flips data-theme on <html>, so watching that is enough.
-        var paper = { light: '#e9eae2', dark: '#1b1e1c' };
-        var root = document.documentElement;
-        function syncThemeColor() {
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.content = paper[root.dataset.theme === 'dark' ? 'dark' : 'light'];
-        }
-        syncThemeColor();
-        new MutationObserver(syncThemeColor).observe(root, { attributeFilter: ['data-theme'] });
-      })();
-    </script>
   </head>
   <body>
     <div id="app"></div>

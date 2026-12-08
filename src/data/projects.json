@@ -6,7 +6,8 @@
     "summary": "A terminal habit tracker that rewards momentum over streaks, using weighted-recency scoring. Local-first, with a Pomodoro timer and CSV / JSON export.",
     "href": "https://github.com/LaijieJi/flow",
     "label": "Repo",
-    "wip": false
+    "wip": false,
+    "learned": ""
   },
   {
     "name": "Project Gaia",
@@ -15,7 +16,8 @@
     "summary": "An app for managing urban gardens - marketplace, chats, plot organisation, and plant details. Built during a codethon.",
     "href": "https://github.com/Gaia-Artemis-Codethon/Gaia",
     "label": "Repo",
-    "wip": false
+    "wip": false,
+    "learned": ""
   },
   {
     "name": "MercadonaChef",
@@ -24,6 +26,7 @@
     "summary": "Scan a meal and get back the recipe and its ingredients - each one ready to buy at Mercadona.",
     "href": "https://github.com/LaijieJi/mercadonaIT",
     "label": "Repo",
-    "wip": false
+    "wip": false,
+    "learned": ""
   }
 ]

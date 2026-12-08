@@ -4,7 +4,7 @@
       <router-link class="story__back" to="/photography">← all photographs</router-link>
 
       <div class="story__frame">
-        <div class="story__photo" data-morph="photo-hero">
+        <div class="story__photo">
           <ResponsiveImg
             :src="media.image"
             :webp="media.webp"
@@ -138,15 +138,9 @@ function dateLong(value) {
 </script>
 
 <style scoped>
-.story-wrap {
-  background: var(--gallery);
-  border-top: 1px solid var(--line);
-}
-
 .story {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 40px 40px 84px;
 }
 
 .story__back {

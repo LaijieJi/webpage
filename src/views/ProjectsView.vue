@@ -5,13 +5,14 @@
       <p class="page-lede">Things I've built, mostly to learn something.</p>
     </header>
     <section class="projects__list">
-      <article v-for="project in projects" :key="project.name" class="proj" v-reveal>
+      <article v-for="project in projects" :key="project.name" class="proj">
         <div class="proj__head">
           <h2 class="proj__name">{{ project.name }}</h2>
           <span class="proj__dates">{{ project.dates }}</span>
         </div>
         <div class="proj__tech">{{ project.tech }}</div>
         <p class="proj__summary">{{ project.summary }}</p>
+        <p v-if="project.learned" class="proj__learned"><b>What I learned</b> {{ project.learned }}</p>
         <a
           v-if="project.href"
           class="proj__link"
@@ -39,7 +40,11 @@ useSeo({
 
 <style scoped>
 .projects {
-  padding: 64px 40px 84px;
+  --muted: var(--panel-faint);
+  --faint: var(--panel-faint);
+  --accent: #3f6a3a;
+  --accent2: #2f5d78;
+  --line: rgb(42 35 48 / 0.15);
 }
 
 .projects__head {
@@ -58,18 +63,6 @@ useSeo({
   padding: 32px 0;
   display: grid;
   gap: 12px;
-}
-
-.proj.reveal--in {
-  animation:
-    lj-settle var(--dur-settle) var(--ease-settle) calc(var(--i, 0) * 90ms) backwards,
-    lj-rule-across 900ms var(--ease-out) calc(var(--i, 0) * 90ms) backwards;
-}
-
-@keyframes lj-rule-across {
-  from {
-    background-size: 0% 1px;
-  }
 }
 
 .proj__head {
@@ -139,7 +132,18 @@ useSeo({
   border-top: 1px solid var(--line);
 }
 
-@media (max-width: 760px) {
-  .projects { padding: 44px 22px 64px; }
+
+.proj__learned {
+  font: 400 16px/1.6 var(--font-serif);
+  max-width: 64ch;
+  padding-left: 14px;
+  border-left: 2px solid var(--gold);
+}
+
+.proj__learned b {
+  display: block;
+  font: 400 12px/1 'Silkscreen', var(--font-mono);
+  color: var(--panel-faint);
+  margin-bottom: 6px;
 }
 </style>

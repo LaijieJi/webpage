@@ -1,0 +1,403 @@
+<template>
+  <div class="stage" :class="{ 'stage--behind': panelOpen }" :inert="panelOpen || undefined">
+    <!-- the house in WebGL, or drawn flat when WebGL can't run -->
+    <canvas v-show="tier === 'full' || tier === 'lite'" ref="glCanvas" class="stage__gl" aria-hidden="true" @pointerdown="onPointer" />
+    <div v-if="tier === 'static'" class="flat">
+      <h2 class="visually-hidden">{{ flatRoom.name }}</h2>
+      <div class="flat__room" :style="{ height: `${flatLayout.height}px` }">
+        <canvas ref="flatCanvas" class="flat__canvas" :width="flatWidth" :height="flatLayout.height" aria-hidden="true" />
+        <button
+          v-for="spot in flatLayout.items"
+          :key="spot.kind + spot.item.id"
+          type="button"
+          class="flat__spot"
+          :style="{ left: `${spot.x}px`, top: `${spot.y}px`, width: `${spot.w}px`, height: `${spot.h}px` }"
+          :aria-label="labelFor(spot)"
+          :title="labelFor(spot)"
+          @click="useFlat(spot)"
+        />
+      </div>
+    </div>
+
+    <p v-if="note" class="hud hud--note" aria-hidden="true">{{ note }}</p>
+
+    <div v-if="near && tagAt" class="tag" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
+      <b>{{ near.name }}</b>
+      <span v-if="near.sub">{{ near.sub }}</span>
+      <i>{{ near.kind === 'door' ? 'E · go' : near.opens ? 'E · open' : 'E · look' }}</i>
+    </div>
+    <p class="visually-hidden" aria-live="polite">{{ near ? `${near.name}. ${near.sub || ''}` : '' }}</p>
+
+    <p class="toast" :class="{ 'toast--on': toast }" role="status">
+      <template v-if="toast"><b>{{ toast.name }}</b> <span v-if="toast.sub">{{ toast.sub }}</span></template>
+    </p>
+
+    <HouseIndex v-model:open="indexOpen" :room="room" @room="goRoom" />
+
+    <button v-if="tier" type="button" class="bagbtn" @click="bagOpen = !bagOpen" :aria-expanded="bagOpen">
+      <img v-if="bagIcon" :src="bagIcon" alt="" width="42" height="36" /> Bag <kbd>I</kbd>
+    </button>
+    <BagInventory :open="bagOpen" @close="bagOpen = false" />
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
+import HouseIndex from './HouseIndex.vue';
+import BagInventory from './BagInventory.vue';
+import { usePanel } from '../../composables/usePanel.js';
+import { ROOMS, subOf } from '../../house/rooms.js';
+import { shouldHandleKey, inputDir } from '../../house/walk.js';
+import { pickTier, watchFrames } from '../../house/quality.js';
+import { loadSpot, saveSpot } from '../../house/spot.js';
+import { layoutFlat, drawFlat } from '../../house/flat.js';
+import { momentFrom } from '../../house/time.js';
+import { lightNote } from '../../house/sky.js';
+import { pinFor } from '../../house/pins.js';
+import { makeSprite } from '../../house/pixel.js';
+import { shelfCount } from '../../data/shelf.js';
+import photoEntries from '../../data/photography.js';
+import { photoMedia } from '../../data/photoMedia.js';
+
+const router = useRouter();
+const { panelOpen, closePanel } = usePanel();
+
+const tier = ref(null); // null until mounted: the prerendered page has no house
+const glCanvas = ref(null);
+const flatCanvas = ref(null);
+const room = ref('entrance');
+const near = ref(null);
+const tagAt = ref(null);
+const toast = ref(null);
+const note = ref('');
+const bagOpen = ref(false);
+const indexOpen = ref(false);
+const bagIcon = ref('');
+const flatWidth = ref(960);
+
+let house = null, keys = new Set(), raf = 0, toastTimer = 0, noteTimer = 0, resizeObs = null;
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now = () => momentFrom(window.location.search);
+
+const data = {
+  books: shelfCount,
+  pins: photoEntries.map((e) => pinFor(photoMedia[e.slug]?.coords)).filter(Boolean),
+  prague: null
+};
+
+/* ---- what happens in the house ---- */
+function show(t) {
+  toast.value = t;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.value = null), 2600);
+}
+const open = (route) => router.push(route);
+
+function goRoom(id) {
+  if (!ROOMS[id]?.built) return;
+  indexOpen.value = false;
+  if (panelOpen.value) closePanel();
+  room.value = id;
+  if (house) house.enterRoom(id);
+  saveSpot({ room: id, x: 0, z: ROOMS[id].d / 2 - 1.5, view: 'front', flip: false });
+}
+
+/* ---- flat house (no WebGL) ---- */
+const flatRoom = computed(() => ROOMS[room.value]);
+const flatLayout = computed(() => layoutFlat(flatRoom.value, flatWidth.value));
+const labelFor = (spot) => {
+  if (spot.kind === 'door') return ROOMS[spot.item.to].built ? `Go to the ${ROOMS[spot.item.to].name.toLowerCase()}` : `${ROOMS[spot.item.to].name}, still being furnished`;
+  return [spot.item.name, subOf(spot.item, data)].filter(Boolean).join(': ');
+};
+function useFlat({ kind, item }) {
+  if (kind === 'door') {
+    if (ROOMS[item.to].built) goRoom(item.to);
+    else show({ name: 'Still being furnished', sub: ROOMS[item.to].name });
+  } else if (item.opens) open(item.opens);
+  else show({ name: item.name, sub: item.note });
+}
+async function drawFlatRoom() {
+  await nextTick();
+  if (flatCanvas.value) drawFlat(flatCanvas.value.getContext('2d'), flatRoom.value, data, flatLayout.value);
+}
+function startFlat() {
+  house?.dispose();
+  house = null;
+  near.value = null;
+  tier.value = 'static';
+  flatWidth.value = Math.min(1100, window.innerWidth - 24);
+  drawFlatRoom();
+}
+watch([room, flatWidth], () => { if (tier.value === 'static') drawFlatRoom(); });
+
+/* ---- the 3D house ---- */
+function hasWebGL() {
+  try { return Boolean(document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl')); } catch { return false; }
+}
+
+async function startScene(level, spot) {
+  const { createHouse } = await import('../../house/scene.js');
+  tier.value = level;
+  await nextTick();
+  house = createHouse(glCanvas.value, {
+    tier: level,
+    reducedMotion: reduced(),
+    data,
+    start: spot,
+    now,
+    onNear: (n) => { near.value = n; },
+    onOpen: open,
+    onLook: show,
+    onRoom: (id) => { room.value = id; },
+    onSpot: (s) => saveSpot(s),
+    onLost: startFlat
+  });
+  const fit = () => house?.resize(glCanvas.value.clientWidth, glCanvas.value.clientHeight);
+  resizeObs = new ResizeObserver(fit);
+  resizeObs.observe(glCanvas.value);
+  fit();
+  if (panelOpen.value) house.pause(true);
+  // too slow for this device? step down once: full → lite → flat
+  let last = performance.now();
+  const feed = watchFrames(() => {
+    const s = loadSpot();
+    house.dispose(); house = null; resizeObs.disconnect();
+    if (level === 'full') startScene('lite', s); else startFlat();
+  });
+  const watchLoop = (t) => {
+    if (!house) return;
+    if (!panelOpen.value && document.visibilityState === 'visible') feed(t - last);
+    if (!house) return; // feed may have just stepped down to a lighter house
+    last = t;
+    if (near.value) tagAt.value = house.project(near.value);
+    raf = requestAnimationFrame(watchLoop);
+  };
+  raf = requestAnimationFrame(watchLoop);
+}
+
+function onPointer(e) {
+  if (!house || panelOpen.value) return;
+  const r = glCanvas.value.getBoundingClientRect();
+  house.walkTo(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+}
+
+/* ---- keys ---- */
+function onKeyDown(e) {
+  const action = shouldHandleKey(e, { panelOpen: panelOpen.value, bagOpen: bagOpen.value, indexOpen: indexOpen.value });
+  if (!action) return;
+  if (action === 'move') { e.preventDefault(); keys.add(e.code); house?.setDir(inputDir(keys)); return; }
+  e.preventDefault();
+  if (action === 'interact') house?.interact();
+  else if (action === 'bag') { bagOpen.value = !bagOpen.value; indexOpen.value = false; }
+  else if (action === 'index') { indexOpen.value = !indexOpen.value; bagOpen.value = false; }
+  else if (action === 'close') {
+    if (bagOpen.value) bagOpen.value = false;
+    else if (indexOpen.value) indexOpen.value = false;
+    else if (panelOpen.value) closePanel();
+  }
+}
+function onKeyUp(e) {
+  if (keys.delete(e.code)) house?.setDir(inputDir(keys));
+}
+const stopWalking = () => { keys.clear(); house?.setDir({ x: 0, z: 0 }); };
+
+watch(panelOpen, (on) => {
+  stopWalking();
+  bagOpen.value = false;
+  house?.pause(on);
+});
+
+onMounted(async () => {
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', stopWalking);
+  const updateNote = () => (note.value = lightNote(now()));
+  updateNote();
+  noteTimer = setInterval(updateNote, 60000);
+  bagIcon.value = makeSprite(14, 12, (p) => {
+    p.rect(0, 2, 14, 10, '#b9925e'); p.rect(0, 2, 14, 4, '#93703f'); p.rect(0, 2, 14, 1, '#b08a54'); p.px(7, 6, '#e6c46a');
+    p.rect(3, 0, 8, 1, '#4a3424'); p.px(2, 1, '#4a3424'); p.px(11, 1, '#4a3424');
+  }).toDataURL();
+
+  const spot = loadSpot();
+  if (spot) room.value = spot.room;
+  const level = pickTier({
+    webgl: hasWebGL(),
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    cores: navigator.hardwareConcurrency || 4,
+    saveData: Boolean(navigator.connection?.saveData)
+  });
+  if (level === 'static') { startFlat(); indexOpen.value = true; return; }
+  // the photo in the frame, before the room is drawn (but never wait long)
+  const src = photoMedia.prague?.image;
+  if (src) data.prague = await Promise.race([
+    new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }),
+    new Promise((res) => setTimeout(() => res(null), 1500))
+  ]);
+  startScene(level, spot);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('keyup', onKeyUp);
+  window.removeEventListener('blur', stopWalking);
+  cancelAnimationFrame(raf);
+  clearInterval(noteTimer);
+  resizeObs?.disconnect();
+  house?.dispose();
+});
+</script>
+
+<style scoped>
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--frame-deep);
+  transition: filter 0.3s var(--ease-out);
+}
+
+.stage--behind {
+  filter: blur(6px) brightness(0.65);
+}
+
+.stage__gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.flat__room {
+  position: relative;
+}
+
+.flat__canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.flat__spot {
+  position: absolute;
+  background: transparent;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.flat__spot:hover,
+.flat__spot:focus-visible {
+  border-color: var(--gold-light);
+}
+
+.hud--note {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  font: 400 12px/1.4 var(--font-mono);
+  padding: 8px 12px;
+  background: rgb(18 14 30 / 0.85);
+  color: #d9d0b8;
+  border: 1px solid rgb(184 155 94 / 0.55);
+  pointer-events: none;
+}
+
+.tag {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 8px));
+  pointer-events: none;
+  white-space: nowrap;
+  background: var(--frame);
+  color: #eee4cc;
+  padding: 10px 16px 11px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 3px rgb(18 14 30 / 0.6);
+}
+
+.tag b {
+  display: block;
+  font: 400 15px/1.3 'Silkscreen', var(--font-mono);
+  color: var(--gold-light);
+}
+
+.tag span {
+  display: block;
+  font: 400 13px/1.4 var(--font-mono);
+}
+
+.tag i {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px/1 var(--font-mono);
+  font-style: normal;
+  color: #b8e6bf;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  max-width: min(560px, calc(100vw - 32px));
+  transform: translate(-50%, -8px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--frame);
+  color: #eee4cc;
+  border: 2px solid var(--gold);
+  padding: 12px 18px;
+  font: 400 14px/1.45 var(--font-mono);
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.toast--on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast b {
+  font: 400 14px/1.3 'Silkscreen', var(--font-mono);
+  color: var(--gold-light);
+  margin-right: 6px;
+}
+
+.bagbtn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 14px 4px 8px;
+  background: var(--frame);
+  border: 2px solid var(--gold);
+  color: var(--gold-light);
+  font: 400 14px/1 'Silkscreen', var(--font-mono);
+  cursor: pointer;
+}
+
+.bagbtn img {
+  image-rendering: pixelated;
+}
+
+.bagbtn kbd {
+  font: 500 11px/1 var(--font-mono);
+  padding: 2px 5px;
+  border: 1px solid var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .toast {
+    transition: none;
+  }
+}
+</style>

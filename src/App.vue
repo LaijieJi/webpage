@@ -1,26 +1,22 @@
 <template>
-  <div class="app-shell">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <AppHeader />
-    <main id="main-content" class="app-main" tabindex="-1">
-      <RouterView v-slot="{ Component }">
-        <!-- While a morph runs the browser animates the change, so the page
-             swaps with no transition of its own. -->
-        <transition name="page" mode="out-in" v-bind="morphing ? morphTransition : {}">
-          <component :is="Component" :key="route.path" />
-        </transition>
-      </RouterView>
-    </main>
-    <AppFooter />
-  </div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <!-- the house is always there; every page opens over it -->
+  <HouseStage />
+  <main id="main-content" class="app-main" tabindex="-1">
+    <RouterView v-slot="{ Component }">
+      <PanelFrame v-if="route.path !== '/'" :key="route.path" :wide="Boolean(route.meta.wide)">
+        <component :is="Component" />
+      </PanelFrame>
+      <component :is="Component" v-else />
+    </RouterView>
+  </main>
 </template>
 
 <script setup>
 import { RouterView, useRoute } from 'vue-router';
 import { useHead } from '@unhead/vue';
-import { morphing, morphTransition } from './composables/useMorph.js';
-import AppHeader from './components/AppHeader.vue';
-import AppFooter from './components/AppFooter.vue';
+import HouseStage from './components/house/HouseStage.vue';
+import PanelFrame from './components/PanelFrame.vue';
 
 const route = useRoute();
 
@@ -34,3 +30,17 @@ useHead({
   ]
 });
 </script>
+
+<style>
+/* main sits over the house but lets clicks through, except where a panel or
+   card catches them */
+.app-main {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.app-main:focus {
+  outline: none;
+}
+</style>

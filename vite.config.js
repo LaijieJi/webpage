@@ -18,6 +18,7 @@ const slugsIn = (dir) =>
 function allRoutePaths() {
   return [
     '/',
+    '/me',
     '/projects',
     '/blog',
     '/shelf',

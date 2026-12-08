@@ -4,7 +4,7 @@
       <router-link class="post__back" to="/blog">← the journal</router-link>
 
       <!-- the catalogue card, pulled out of the drawer and laid on the page -->
-      <header class="post__card" data-morph="journal-sheet">
+      <header class="post__card">
         <div class="post__head">
           <p class="post__by">{{ cardByline(post) }}</p>
           <h1 class="post__title">{{ cardTitle(post) }}</h1>
@@ -34,19 +34,11 @@
 
       <!-- the cards filed either side of this one -->
       <nav v-if="newer || older" class="post__filed" aria-label="Neighbouring entries">
-        <RouterLink
-          v-for="side in neighbours"
-          :key="side.dir"
-          :to="`/blog/${side.post.slug}`"
-          custom
-          v-slot="{ href }"
-        >
-          <a class="filed" :class="`filed--${side.dir}`" :href="href" @click="open($event, side.post)">
-            <span class="filed__dir">{{ side.dir }}</span>
-            <span class="filed__by">{{ cardByline(side.post) }}</span>
-            <span class="filed__title">{{ cardTitle(side.post) }}</span>
-          </a>
-        </RouterLink>
+        <router-link v-for="side in neighbours" :key="side.dir" class="filed" :class="`filed--${side.dir}`" :to="`/blog/${side.post.slug}`">
+          <span class="filed__dir">{{ side.dir }}</span>
+          <span class="filed__by">{{ cardByline(side.post) }}</span>
+          <span class="filed__title">{{ cardTitle(side.post) }}</span>
+        </router-link>
       </nav>
 
       <router-link class="post__back post__back--end" to="/blog">Back to the journal</router-link>
@@ -62,9 +54,8 @@
 
 <script setup>
 import { computed } from 'vue';
-import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { getPostBySlug, getAdjacentPosts, cardByline, cardTitle, cardGenre, cardStamp } from '../data/posts.js';
-import { openWithMorph, isPlainClick } from '../composables/useMorph.js';
 import { coverFor } from '../data/covers.js';
 import { useSeo, pageUrl, SITE_URL, OG_CARD_SIZE } from '../composables/useSeo.js';
 
@@ -94,14 +85,6 @@ const isoDate = computed(() => {
   const time = post.value && Date.parse(post.value.frontmatter.date);
   return time ? new Date(time).toISOString().slice(0, 10) : undefined;
 });
-
-// A neighbour's card grows into its own page, as it does from the drawer.
-const router = useRouter();
-function open(event, target) {
-  if (!isPlainClick(event)) return;
-  event.preventDefault();
-  openWithMorph(router, `/blog/${target.slug}`, event.currentTarget, 'journal-sheet');
-}
 
 // The view is keyed by route.path in App.vue, so setup re-runs per slug.
 if (post.value) {
@@ -167,7 +150,6 @@ if (post.value) {
 .post {
   max-width: 780px;
   margin: 0 auto;
-  padding: 40px 40px 96px;
 }
 
 .post__back {

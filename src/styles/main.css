@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* Typefaces - serif for reading, mono for labels, sans as the neutral default. */
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -50,27 +50,26 @@
   }
 }
 
-/* Dark theme - the same desk at night. Set on <html> before first paint (see
-   index.html) from the visitor's choice, or their system setting. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #1b1e1c;
-  --surface: #222623;
-  --gallery: #1e211f;
-  --ink: #e2e4db;
-  --muted: #a4a99f;
-  --faint: #959a91;
-  --line: rgba(226, 228, 219, 0.13);
-  --accent: #8db187;
-  --accent2: #80aec4;
-  --shade: #282c29;
-  --veil: rgba(27, 30, 28, 0.86);
-  --garage: #e0575b;
-  --mat: #161917;
-  --card-paper: #282c28;
-  --card-rule: rgba(226, 92, 92, 0.6);
-  --card-line: rgba(128, 174, 196, 0.15);
-  --shadow: 0 0 0;
+/* The house: its night-time frame and the parchment panels that open over it.
+   Ink on parchment is 12:1; faint ink 5.6:1 (AA). */
+:root {
+  --frame: #1d1830;
+  --frame-deep: #120f1c;
+  --gold: #b89b5e;
+  --gold-light: #f1d48c;
+  --panel-paper: #efe6d0;
+  --panel-ink: #2a2330;
+  --panel-faint: #6b5f55;
+  --mat: var(--frame-deep);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 *, *::before, *::after {
@@ -135,20 +134,6 @@ body::after {
   opacity: 0.045;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.app-shell {
-  position: relative;
-  min-height: 100vh;
-  background: var(--paper);
-  display: flex;
-  flex-direction: column;
-}
-
-.app-main {
-  flex: 1;
-  outline: none;
-  overflow-x: clip; /* full-bleed decoration (the landing page's desk) never scrolls sideways */
 }
 
 a {
@@ -242,52 +227,6 @@ em { font-style: italic; }
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-/* Between routes the old page is lifted off, the new one set down. */
-.page-leave-active {
-  transition: opacity var(--dur-quick) ease-in, translate var(--dur-quick) var(--ease-lift);
-}
-
-.page-enter-active {
-  transition: opacity 420ms ease-out, translate var(--dur-settle) var(--ease-settle);
-}
-
-.page-leave-to {
-  opacity: 0;
-  translate: 0 -10px;
-}
-
-.page-enter-from {
-  opacity: 0;
-  translate: 0 22px;
-}
-
-/* Morphs between pages (see composables/useMorph.js): the opened element
-   grows into its page while everything else cross-fades underneath. */
-::view-transition-group(journal-sheet),
-::view-transition-group(photo-hero) {
-  animation-duration: 680ms;
-  animation-timing-function: var(--ease-settle);
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 320ms;
-}
-
-/* Scroll-reveal - the .reveal class is added by the v-reveal directive
-   only when motion is allowed, so reduced-motion users see content as-is.
-   A keyframe animation rather than a transition, so it never fights an
-   element's own hover transitions; it fills backwards only, so once it ends
-   the element is back to its own styles. --i staggers things that come into
-   view together. */
-.reveal:not(.reveal--in) {
-  opacity: 0;
-}
-
-.reveal--in {
-  animation: lj-settle var(--dur-settle) var(--ease-settle) calc(var(--i, 0) * 90ms) backwards;
 }
 
 @keyframes lj-settle {

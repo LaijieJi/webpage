@@ -1,0 +1,21 @@
+// Where the camera sits for a visitor at `pos`: high and in front, following
+// them part of the way. In portrait it backs off a little and widens its view
+// until the room's width fits - backing off alone would lose the room in fog.
+const FOV = 26;
+const OFFSET = [0, 5.2, 16.2]; // from the target, landscape
+const MAX_BACK = 1.6;
+
+export function cameraFor(aspect, pos, room) {
+  const target = [pos.x * 0.55, 1.2, pos.z * 0.35 - 1.2];
+  const base = Math.hypot(...OFFSET);
+  let dist = base, fov = FOV;
+  if (aspect < 1) {
+    const half = room.w / 2 + 1;
+    const hfov = 2 * Math.atan(Math.tan((FOV * Math.PI) / 360) * aspect);
+    dist = Math.min(base * MAX_BACK, Math.max(base, half / Math.tan(hfov / 2)));
+    const needH = Math.atan(half / dist); // half the horizontal angle the width needs
+    fov = Math.max(FOV, (2 * Math.atan(Math.tan(needH) / aspect) * 180) / Math.PI);
+  }
+  const k = dist / base;
+  return { position: target.map((v, i) => v + OFFSET[i] * k), target, fov };
+}
