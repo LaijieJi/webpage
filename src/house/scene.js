@@ -10,8 +10,9 @@ import { FURNITURE } from './sprites/furniture.js';
 import { CHAR, drawCharacter } from './sprites/character.js';
 import { ROOMS, spriteData, subOf as subFor } from './rooms.js';
 import { move, nearest, interactPoint, facingFor } from './walk.js';
-import { houseLightAt } from './light.js';
+import { houseLightAt, dustIn } from './light.js';
 import { cameraFor } from './camera.js';
+import { VIEWS, layerRect, tintFor } from './views.js';
 
 const WALL_H = 5;
 const LIGHT_DIR = new THREE.Vector3(-0.5, -1, 0.9); // daylight falls from the back wall toward the camera
@@ -50,7 +51,7 @@ function floorTexture(w, d) {
 }
 
 function wallTexture(w, win) {
-  return painted(w, WALL_H, (g) => {
+  return painted(w, WALL_H, (g, ctx) => {
     const H = WALL_H * U, top = 86;
     g.rect(0, 0, w * U, top, '#384360');
     for (let y = 4; y < top; y += 8) for (let x = (y / 8) % 2 * 4; x < w * U; x += 8) {
@@ -65,22 +66,8 @@ function wallTexture(w, win) {
     g.rect(0, H - 4, w * U, 4, '#3a2417');
     if (win) {
       const cx = Math.round((win.at + w / 2) * U), cy = Math.round((WALL_H - win.y) * U);
-      g.box(cx - 23, cy - 21, 47, 42, '#7a5234'); g.rect(cx - 21, cy - 19, 43, 38, '#1a1426'); g.box(cx - 25, cy + 18, 51, 3, '#8a6440');
+      ctx.clearRect(cx - Math.round(0.85 * U), cy - Math.round(0.75 * U), Math.round(1.7 * U), Math.round(1.5 * U)); // the hole; the frame is built in 3D
     }
-  });
-}
-
-function skyTexture([top, bottom]) {
-  return painted(1.7, 1.5, (g) => {
-    const W = Math.round(1.7 * U), H = Math.round(1.5 * U), steps = 6;
-    const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-    for (let i = 0; i < steps; i++) {
-      const y = Math.floor((i * H) / steps);
-      g.rect(0, y, W, H, mixHex(top, bottom, i / (steps - 1)));
-      if (i) g.dither(0, y - 1, W, 2, mixHex(top, bottom, (i - 1) / (steps - 1)));
-    }
-    [[0, 30, 8, 6], [7, 27, 6, 9], [13, 31, 9, 5], [20, 29, 5, 7], [33, 28, 8, 8]].forEach(([x, y, w, h]) => g.rect(x, y, w, h, '#2a1f3c'));
-    g.rect(19, 0, 2, H, '#5a3c26'); g.rect(0, 16, W, 2, '#5a3c26');
   });
 }
 
@@ -115,6 +102,8 @@ function card(canvas, bottom) {
 }
 
 function placeOnWall(m, room, wall, at, y) {
+  // flat on the wall its shadow can't be seen, and it would only stripe itself (shadow acne)
+  m.castShadow = false;
   if (wall === 'back') { m.position.set(at, y, -room.d / 2 + 0.03); }
   else if (wall === 'left') { m.rotation.y = Math.PI / 2; m.position.set(-room.w / 2 + 0.03, y, at); }
   else if (wall === 'right') { m.rotation.y = -Math.PI / 2; m.position.set(room.w / 2 - 0.03, y, at); }
@@ -139,10 +128,12 @@ export function createHouse(canvas, opts) {
   const hemi = new THREE.HemisphereLight('#8f9fd8', '#3a2414', 0.6);
   const lamp = new THREE.PointLight('#ffb35c', 32, 9, 2);
   lamp.castShadow = full;
+  lamp.shadow.normalBias = 0.03; // without it, cards near the lamp stripe themselves
   const sun = new THREE.DirectionalLight('#ff9a5a', 1.5);
   sun.castShadow = true;
   const shadow = full ? 1024 : 512;
   sun.shadow.mapSize.set(shadow, shadow);
+  sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
   const fill = new THREE.DirectionalLight('#9fb0ff', 0.75);
   fill.position.set(0, 4, 12);
@@ -164,7 +155,7 @@ export function createHouse(canvas, opts) {
   blob.scale.set(1, 0.55, 1);
   scene.add(me, blob);
 
-  let room = null, group = null, items = [], skyMesh = null, shaft = [], dust = null, dustSeed = [], lampHalo = null;
+  let room = null, group = null, items = [], view = [], shaft = [], dust = null, dustSeed = [], lampHalo = null;
   let pos = { x: 0, z: 0 }, facing = { view: 'front', flip: false }, dir = { x: 0, z: 0 }, target = null, targetItem = null;
   let near = null, paused = false, drawn = false, ringUntil = 0, walkT = 0, lastSpot = 0, light = null, lightAt = 0, first = true, raf = 0, last = performance.now();
   const look = new THREE.Vector3();
@@ -178,6 +169,37 @@ export function createHouse(canvas, opts) {
   const dataFor = (o) => spriteData(o, data);
   const subOf = (o) => subFor(o, data);
 
+  // a thing built from boxes, for depth: each box's top and sides a sprite or a colour
+  const texOf = (s) => pixelTexture(makeSprite(FURNITURE[s].w, FURNITURE[s].h, (p, c) => FURNITURE[s].draw(p, c)));
+  function blocksOf(o) {
+    const g = new THREE.Group();
+    o.blocks.forEach(({ size: [w, h, d], at: [dx, y, dz], color = '#ffffff', top, side }) => {
+      const mat = (s) => new THREE.MeshStandardMaterial({ map: s ? texOf(s) : null, color: s ? '#ffffff' : color, roughness: 1, emissive: '#ffffff', emissiveIntensity: 0 });
+      const sides = mat(side), lid = top ? mat(top) : sides;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sides, sides, lid, sides, sides, sides]);
+      m.position.set(o.x + dx, (o.y || 0) + y + h / 2, o.z + dz);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    });
+    return g;
+  }
+
+  // the window as a hole in the wall: the sky a little behind it, the reveals,
+  // a frame and sill that stand out from the wall, the cross of the glazing bars
+  function windowOf({ at, y }, d) {
+    const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: '#7a5234', roughness: 1 });
+    const reveal = new THREE.MeshStandardMaterial({ color: '#4a3a52', roughness: 1 });
+    const box = (w, h, dd, x, yy, z, mat = wood) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat); m.position.set(x, yy, z); m.castShadow = m.receiveShadow = true; g.add(m); };
+    const wall = -d / 2, W = 1.7, H = 1.5, R = 0.18; // R: how deep the wall is
+    box(0.02, H, R, at - W / 2, y, wall - R / 2, reveal); box(0.02, H, R, at + W / 2, y, wall - R / 2, reveal);
+    box(W, 0.02, R, at, y + H / 2, wall - R / 2, reveal); box(W, 0.02, R, at, y - H / 2, wall - R / 2, reveal);
+    box(W + 0.24, 0.12, 0.08, at, y + H / 2 + 0.06, wall + 0.04); // head
+    box(0.12, H, 0.08, at - W / 2 - 0.06, y, wall + 0.04); box(0.12, H, 0.08, at + W / 2 + 0.06, y, wall + 0.04);
+    box(W + 0.4, 0.08, 0.24, at, y - H / 2 - 0.04, wall + 0.1); // sill
+    box(0.06, H, 0.04, at, y, wall - R + 0.04); box(W, 0.06, 0.04, at, y + 0.1, wall - R + 0.04); // glazing bars
+    return g;
+  }
+
   function build(id) {
     disposeGroup();
     room = ROOMS[id];
@@ -188,6 +210,7 @@ export function createHouse(canvas, opts) {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std(floorTexture(w, d)));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.userData.floor = true;
     const back = new THREE.Mesh(new THREE.PlaneGeometry(w, WALL_H), std(wallTexture(w, room.window)));
+    back.material.alphaTest = 0.5; // the window is a hole in it
     back.position.set(0, WALL_H / 2, -d / 2);
     const left = new THREE.Mesh(new THREE.PlaneGeometry(d, WALL_H), std(wallTexture(d)));
     left.position.set(-w / 2, WALL_H / 2, 0); left.rotation.y = Math.PI / 2;
@@ -201,11 +224,20 @@ export function createHouse(canvas, opts) {
     const add = (item, mesh) => { mesh.userData.item = item; items.push({ item, mesh }); group.add(mesh); };
 
     room.decor.forEach((o) => {
-      const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), false);
-      placeOnWall(m, room, o.wall, o.at, m.userData.H / 2 - 1 / U);
+      if (o.blocks) { group.add(blocksOf(o)); return; }
+      const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), !o.wall);
+      if (o.wall) placeOnWall(m, room, o.wall, o.at, m.userData.H / 2 - 1 / U);
+      else m.position.set(o.x, 0, o.z);
       group.add(m);
     });
     room.objects.forEach((o) => {
+      if (o.blocks) {
+        const g = blocksOf(o);
+        g.children.forEach((c) => { c.userData.item = { ...o, kind: 'object' }; });
+        g.userData.base = g.position.clone();
+        add({ ...o, kind: 'object' }, g);
+        return;
+      }
       const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, dataFor(o))), !o.wall);
       if (o.wall) placeOnWall(m, room, o.wall, o.at, o.y);
       else m.position.set(o.x, o.y || 0, o.z);
@@ -227,12 +259,20 @@ export function createHouse(canvas, opts) {
     });
 
     // daylight: the window, its shaft and its print on the floor, the dust in it
-    skyMesh = null; shaft = []; dust = null;
+    view = []; shaft = []; dust = null;
     if (room.window) {
       const { at, y } = room.window;
-      skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.3, 1.2) }));
-      skyMesh.position.set(at, y, -d / 2 + 0.01);
-      group.add(skyMesh);
+      // the view: each layer a plane behind the wall, painted in relight()
+      VIEWS[room.window.view].layers.forEach((layer) => {
+        const r = layerRect(room.window, layer.depth), z = -d / 2 - 0.18 - layer.depth;
+        const plane = (dz) => {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+          m.position.set(r.x, r.y, z + dz); m.renderOrder = -10 + layer.depth * -1; group.add(m);
+          return m;
+        };
+        view.push({ layer, r, base: plane(0), lights: layer.lights ? plane(0.01) : null });
+      });
+      group.add(windowOf(room.window, d));
       const corners = [[at - 0.85, y + 0.75], [at + 0.85, y + 0.75], [at + 0.85, y - 0.75], [at - 0.85, y - 0.75]];
       const onWall = corners.map(([x, yy]) => new THREE.Vector3(x, yy, -d / 2 + 0.05));
       const onFloor = corners.map(([x, yy]) => new THREE.Vector3(x + LIGHT_DIR.x * yy, 0.02, -d / 2 + 0.05 + LIGHT_DIR.z * yy));
@@ -258,8 +298,9 @@ export function createHouse(canvas, opts) {
       }
     }
     lamp.position.set(...(room.lamp || [0, 2.5, -1]));
-    lampHalo = full ? halo('#ffcf80', 0.5, 0.45) : null;
-    if (lampHalo) { lampHalo.position.set(...(room.lampGlow || room.lamp || [0, 2.5, -1])); group.add(lampHalo); }
+    // a halo only where a bulb is drawn: elsewhere the lamp is off-screen
+    lampHalo = full && room.lampGlow ? halo('#ffcf80', 0.5, 0.45) : null;
+    if (lampHalo) { lampHalo.position.set(...room.lampGlow); group.add(lampHalo); }
     scene.add(group);
     light = null; // relight now
   }
@@ -274,9 +315,24 @@ export function createHouse(canvas, opts) {
       sun.position.set(room.window.at - LIGHT_DIR.x * 8, room.window.y - LIGHT_DIR.y * 8, -room.d / 2 - LIGHT_DIR.z * 8);
       sun.target.position.set(room.window.at, 0, 0);
     } else sun.position.set(6, 7, 4);
-    if (skyMesh) { skyMesh.material.map?.dispose(); skyMesh.material.map = skyTexture(light.sky); skyMesh.material.needsUpdate = true; }
+    const date = now();
+    view.forEach(({ layer, r, base, lights }) => {
+      // fewer pixels per unit the further back, so they look the size of the room's
+      const s = (U * 18) / (18 + layer.depth), W = Math.round(r.w * s), H = Math.round(r.h * s);
+      const v = { W, H, s, cx: W / 2, cy: H / 2, light, date }; // the layer is centred on the window as usually seen
+      const paint = (mesh, fn) => {
+        const k = canvas2d(W, H); fn(pen(k.getContext('2d')), v);
+        mesh.material.map?.dispose(); mesh.material.map = pixelTexture(k);
+        if (layer.drift) mesh.material.map.wrapS = THREE.RepeatWrapping;
+        mesh.material.needsUpdate = true;
+      };
+      paint(base, layer.paint);
+      base.material.color.set(layer.tint ? tintFor(light) : '#ffffff');
+      if (lights) { paint(lights, layer.lights); lights.visible = light.phase !== 'day'; }
+    });
     const k = Math.min(1.5, light.window.intensity / 1.5);
     shaft.forEach((m) => { if (m.material.uniforms) { m.material.uniforms.col.value.set(light.window.color); m.material.uniforms.k.value = k; } else { m.material.color.set(light.window.color); m.material.opacity = 0.3 * k; } });
+    if (dust) { const { color, opacity } = dustIn(light); dust.material.color.set(color); dust.material.opacity = opacity; }
     if (lampHalo) lampHalo.material.color.set('#ffcf80').multiplyScalar(0.45 * Math.min(1, light.lamp / 32));
   }
 
@@ -294,7 +350,7 @@ export function createHouse(canvas, opts) {
 
   function setNear(n) {
     if (near?.id === n?.id && near?.kind === n?.kind) return;
-    items.forEach(({ item, mesh }) => { if (mesh.material.emissiveIntensity !== undefined) mesh.material.emissiveIntensity = item.id === n?.id && item.kind === n?.kind ? 0.1 : 0; });
+    items.forEach(({ item, mesh }) => mesh.traverse((c) => [].concat(c.material || []).forEach((m) => { if (m.emissiveIntensity !== undefined) m.emissiveIntensity = item.id === n?.id && item.kind === n?.kind ? 0.1 : 0; })));
     near = n ? { ...n, sub: n.kind === 'door' ? (ROOMS[n.to].built ? ROOMS[n.to].name : 'Still being furnished') : subOf(n), name: n.kind === 'door' ? (ROOMS[n.to].built ? `To the ${ROOMS[n.to].name.toLowerCase()}` : ROOMS[n.to].name) : n.name } : null;
     onNear(near);
   }
@@ -365,6 +421,10 @@ export function createHouse(canvas, opts) {
       phone.mesh.position.set(b.x + k, b.y + Math.abs(k), b.z);
     }
 
+    if (!reducedMotion) view.forEach(({ layer, r, base }) => {
+      if (layer.drift) base.material.map && (base.material.map.offset.x = (t / 1000 * 0.003) % 1); // clouds drift
+      if (layer.sway) base.position.x = r.x + Math.sin(t / 1700) * 0.012; // leaves, washing
+    });
     if (dust) {
       const a = dust.geometry.attributes.position, { at, y, d: depth } = dust.userData, time = t / 1000;
       dustSeed.forEach(([s, u, tt, ph], i) => {

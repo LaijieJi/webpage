@@ -142,14 +142,101 @@ export const FURNITURE = {
     }
   },
 
-  // The camera on a console by the door.
+  // The console by the door, where the phone stands.
   console: {
     w: 46, h: 30,
     draw(p) {
-      p.box(8, 3, 7, 3, '#2c2a30'); p.px(17, 4, '#c03a3a'); p.box(4, 5, 16, 8, '#2c2a30', 1.5);
-      p.disc(12, 9, 3, '#3d3b44'); p.disc(12, 9, 1, '#4f86a0'); p.px(11, 8, '#d8f0f8');
       p.box(0, 12, 46, 4, '#7a5234'); p.box(2, 16, 3, 14, WOOD_DARK); p.box(41, 16, 3, 14, WOOD_DARK);
       p.rect(4, 24, 38, 2, WOOD_DARK);
+    }
+  },
+
+  // A white Kallax in the bedroom: the lucky cat and the LEGO bonsai on top;
+  // the camera, the keyboard and the organiser box in its three cubes.
+  kallax: {
+    w: 17, h: 50,
+    draw(p) {
+      p.box(2, 2, 5, 7, '#f4efe6'); p.px(2, 1, '#f4efe6'); p.px(6, 1, '#f4efe6'); p.rect(7, 2, 1, 3, '#f4efe6');
+      p.px(3, 4, '#2a2330'); p.px(5, 4, '#2a2330'); p.rect(2, 6, 5, 1, '#c0302a'); p.px(4, 7, '#d4b06a');
+      p.box(9, 0, 8, 4, '#4c7a46'); p.dither(9, 1, 8, 3, '#3d6438'); p.line(13, 6, 12, 4, '#5a3e26'); p.box(10, 6, 7, 3, '#6b4a3a');
+      p.box(0, 9, 17, 41, '#ece8de');
+      [11, 24, 37].forEach((y) => { p.rect(2, y, 13, 11, '#3a3440'); p.rect(2, y, 13, 1, '#2a2530'); });
+      p.box(6, 14, 4, 2, '#2c2a30'); p.box(4, 16, 9, 5, '#2c2a30'); p.disc(8, 18, 2, '#3d3b44'); p.px(8, 18, '#4f86a0'); p.px(11, 16, '#c03a3a');
+      p.box(3, 31, 11, 3, '#2e2e36'); p.dither(4, 31, 9, 1, '#d8d2c4'); p.px(12, 31, '#c0302a');
+      p.box(3, 38, 11, 9, '#8a8478'); p.rect(7, 40, 3, 1, '#5a554c');
+    }
+  },
+
+  // The bed in 3D is a low slab: its top seen from above (head end at the top
+  // of the image), its sides, and the headboard against the wall. `bed` is the
+  // whole thing seen from the foot, for the flat house.
+  headboard: {
+    w: 58, h: 28,
+    draw(p) {
+      p.box(0, 0, 58, 28, WOOD); p.box(0, 0, 4, 28, WOOD_DARK); p.box(54, 0, 4, 28, WOOD_DARK);
+      p.rect(7, 5, 44, 1, WOOD_DARK); p.grain(7, 8, 44, 14, '#74502f', 8, 4);
+    }
+  },
+  bedTop: {
+    w: 58, h: 67,
+    draw(p) {
+      p.rect(0, 0, 58, 67, '#e9e2d0');
+      p.box(5, 3, 21, 10, '#f6f1e4'); p.box(32, 3, 21, 10, '#f6f1e4');
+      p.rect(0, 18, 58, 49, '#3f5a7a'); p.rect(0, 18, 58, 2, '#5a7898'); p.dither(1, 22, 56, 44, '#36506e');
+      p.rect(0, 18, 1, 49, '#2f4762'); p.rect(57, 18, 1, 49, '#2f4762');
+    }
+  },
+  bedSide: {
+    w: 48, h: 12,
+    draw(p) {
+      p.rect(0, 0, 48, 7, '#36506e'); p.rect(0, 0, 48, 1, '#5a7898'); p.rect(0, 6, 48, 1, '#2f4762');
+      p.rect(0, 7, 48, 5, WOOD_DARK); p.rect(0, 7, 48, 1, WOOD);
+    }
+  },
+
+  // The armchair's seat cushion, seen from above.
+  cushion: {
+    w: 28, h: 17,
+    draw(p) { p.rect(0, 0, 28, 17, '#9a5050'); p.rect(0, 0, 28, 1, '#b06060'); p.rect(14, 1, 1, 15, '#8a4444'); p.dither(1, 12, 26, 4, '#8a4444'); }
+  },
+
+  // The nightstand by the bed, a paper lamp on it.
+  nightstand: {
+    w: 18, h: 28,
+    draw(p) {
+      p.disc(9, 7, 6, '#e6d6b4'); p.rect(3, 5, 13, 1, '#d2c09a'); p.rect(3, 9, 13, 1, '#d2c09a');
+      p.rect(8, 0, 2, 1, '#8a6a3a'); p.rect(7, 13, 4, 2, '#8a6a3a');
+      p.box(0, 15, 18, 13, WOOD); p.rect(2, 18, 14, 4, WOOD_DARK); p.px(9, 20, '#d4b06a');
+    }
+  },
+
+  // My desk: legs on the left, the drawer unit on the right with the PC (a
+  // white case, glass side) above it, the 22" monitor and the Mac beside it.
+  bedroomDesk: {
+    w: 64, h: 52,
+    draw(p) {
+      p.box(3, 4, 30, 19, '#2c2a30'); p.rect(5, 6, 26, 14, '#1d2b3a');
+      [[7, 8, 12, '#7fb4e0'], [7, 10, 18, '#c9c9d4'], [9, 12, 14, '#6fd49a'], [9, 14, 9, '#c9c9d4'], [7, 16, 16, '#e0c070']].forEach(([x, y, w, c]) => p.rect(x, y, w, 1, c));
+      p.rect(17, 23, 2, 4, '#2c2a30'); p.box(12, 26, 12, 2, '#3a3845');
+      p.box(34, 18, 9, 8, '#b8bcc4'); p.rect(35, 19, 7, 6, '#26303c'); p.box(33, 26, 11, 2, '#c8ccd4');
+      p.box(44, 5, 18, 23, '#f2efe8'); p.rect(46, 7, 12, 19, '#b9c9d4'); p.dither(46, 7, 12, 19, '#a9bccb');
+      p.rect(47, 17, 10, 3, '#2c2a30'); p.disc(52, 11, 2, '#e6eef4'); p.px(52, 11, '#9fb4c4'); p.rect(59, 8, 2, 17, '#d8d2c4');
+      p.box(0, 28, 64, 3, '#e8e2d4');
+      p.box(2, 31, 3, 21, '#d8d2c4'); p.rect(7, 31, 2, 19, '#a9a294');
+      p.box(40, 31, 24, 21, '#ece8de'); [36, 41, 46].forEach((y) => p.rect(41, y, 22, 1, '#c9c3b4'));
+    }
+  },
+
+  // The bed, headboard to the wall, seen from its foot: mostly the duvet's top.
+  bed: {
+    w: 58, h: 46,
+    draw(p) {
+      p.box(2, 0, 54, 12, WOOD); p.rect(5, 3, 48, 1, WOOD_DARK);
+      p.box(1, 9, 56, 30, '#e9e2d0');
+      p.box(5, 10, 21, 7, '#f6f1e4'); p.box(32, 10, 21, 7, '#f6f1e4');
+      p.box(1, 19, 56, 20, '#3f5a7a'); p.rect(1, 19, 56, 2, '#e9e2d0'); p.rect(1, 21, 56, 1, '#5a7898');
+      p.dither(2, 25, 54, 13, '#36506e'); p.rect(28, 22, 1, 16, '#36506e');
+      p.box(0, 38, 58, 5, WOOD_DARK); p.box(1, 43, 3, 3, WOOD_DEEP); p.box(54, 43, 3, 3, WOOD_DEEP);
     }
   },
 

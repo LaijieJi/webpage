@@ -35,7 +35,7 @@ const MARGIN = 0.5;
 export function blocked(room, x, z) {
   const hw = room.w / 2 - MARGIN, hd = room.d / 2 - MARGIN;
   if (x < -hw || x > hw || z < -hd || z > hd) return true;
-  return room.objects.some((o) => !o.wall && Math.abs(x - o.x) < o.block[0] / 2 + 0.2 && Math.abs(z - o.z) < o.block[1] / 2 + 0.25);
+  return [...room.objects, ...room.decor].some((o) => !o.wall && Math.abs(x - o.x) < o.block[0] / 2 + 0.2 && Math.abs(z - o.z) < o.block[1] / 2 + 0.25);
 }
 
 export function move(room, pos, dir, dt, speed = 3.2) {

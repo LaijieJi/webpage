@@ -1,38 +1,16 @@
 import { test, expect } from 'vitest';
-import { lifeAt, STOPS } from './life.js';
+import { railAt, CHAPTERS } from './life.js';
 
-const steps = Array.from({ length: 1001 }, (_, k) => k / 1000);
+const dots = [10, 100, 200];
 
-test('the top of the route is 2004 in Málaga, the end is 2026 in Valencia', () => {
-  expect(lifeAt(0)).toMatchObject({ i: 0, year: 2004, drawn: 0 });
-  expect(lifeAt(1)).toMatchObject({ i: STOPS.length - 1, year: 2026, drawn: 1 });
-});
+test('nothing drawn above the list', () => expect(railAt(-50, dots)).toEqual({ drawn: 0, lit: 0 }));
+test('draws to the middle and lights the dots it passed', () => expect(railAt(150, dots)).toEqual({ drawn: 150, lit: 2 }));
+test('a dot lights the moment the line reaches it', () => expect(railAt(100, dots).lit).toBe(2));
+test('stops at the last dot', () => expect(railAt(900, dots)).toEqual({ drawn: 200, lit: 3 }));
+test('Infinity (panel at its end) is the full rail', () => expect(railAt(Infinity, dots)).toEqual({ drawn: 200, lit: 3 }));
 
-test('the year never runs ahead of the place it shows', () => {
-  steps.forEach((p) => {
-    const { i, year } = lifeAt(p);
-    expect(year).toBeGreaterThanOrEqual(STOPS[i].year);
-    if (i < STOPS.length - 1) expect(year).toBeLessThan(STOPS[i + 1].year);
-  });
-});
-
-test('Valencia arrives before the end of the scroll and stays', () => {
-  expect(lifeAt(0.9).i).toBe(STOPS.length - 1);
-});
-
-test('each stop holds a while before the line moves on', () => {
-  const arrive = steps.find((p) => lifeAt(p).i === 2); // reaching Águilas
-  const held = lifeAt(arrive + 0.02);
-  expect(held.i).toBe(2);
-  expect(held.year).toBe(2007);
-  expect(held.drawn).toBeCloseTo(lifeAt(arrive).drawn, 5);
-});
-
-test('the line only ever draws forward', () => {
-  steps.slice(1).forEach((p, k) => expect(lifeAt(p).drawn).toBeGreaterThanOrEqual(lifeAt(steps[k]).drawn));
-});
-
-test('progress outside 0..1 is held at the ends', () => {
-  expect(lifeAt(-3).year).toBe(2004);
-  expect(lifeAt(7).year).toBe(2026);
+test('six chapters, oldest first, ending in Valencia', () => {
+  expect(CHAPTERS.map((c) => c.year)).toEqual([2004, 2005, 2007, 2013, 2025, 2026]);
+  expect(CHAPTERS.at(-1).place).toBe('Valencia');
+  expect(CHAPTERS.every((c) => !/[·—]/.test(c.text))).toBe(true);
 });

@@ -50,8 +50,9 @@ export function drawFlat(ctx, room, data, layout) {
   ctx.fillStyle = '#6a4630'; ctx.fillRect(0, WALL_H * k, ctx.canvas.width, FLOOR_H * k);
   room.decor.forEach((o) => {
     const [sw, sh] = size(o.sprite), f = FURNITURE[o.sprite];
-    const cx = room.d + o.at + room.w / 2;
-    ctx.drawImage(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), (cx - sw / 2) * k, (WALL_H - sh) * k, sw * k, sh * k);
+    const cx = room.d + (o.wall ? o.at : o.x) + room.w / 2;
+    const bottom = o.wall ? WALL_H : WALL_H + ((o.z + room.d / 2) / room.d) * FLOOR_H; // floor things: nearer stands lower
+    ctx.drawImage(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), (cx - sw / 2) * k, (bottom - sh) * k, sw * k, sh * k);
   });
   layout.items.forEach(({ kind, item, draw }) => {
     if (kind === 'door' && item.wall === 'front') { ctx.fillStyle = '#7a3b3b'; ctx.fillRect(draw.x, draw.y, draw.w, draw.h); return; }

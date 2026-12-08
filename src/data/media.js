@@ -20,8 +20,13 @@ import pragueJpg from '../assets/media/prague-1600.jpeg';
 import prague640 from '../assets/media/prague-640.webp';
 import prague1280 from '../assets/media/prague-1280.webp';
 
+import schneebergJpg from '../assets/media/schneeberg-1600.jpeg';
+import schneeberg640 from '../assets/media/schneeberg-640.webp';
+import schneeberg1280 from '../assets/media/schneeberg-1280.webp';
+
 export const munichImg = { src: munichJpg, webp: `${munich640} 640w, ${munich1024} 1024w`, ratio: '1024 / 768' };
 export const leafImg = { src: leafJpg, webp: `${leaf640} 640w, ${leaf1024} 1024w`, ratio: '1024 / 768' };
 export const bavariaImg = { src: bavariaJpg, webp: `${bavaria640} 640w, ${bavaria1280} 1280w`, ratio: '1280 / 853' };
 export const triesteImg = { src: triesteJpg, webp: `${trieste640} 640w, ${trieste1280} 1280w`, ratio: '1280 / 1024' };
 export const pragueImg = { src: pragueJpg, webp: `${prague640} 640w, ${prague1280} 1280w`, ratio: '1280 / 769' };
+export const schneebergImg = { src: schneebergJpg, webp: `${schneeberg640} 640w, ${schneeberg1280} 1280w`, ratio: '1280 / 854' };

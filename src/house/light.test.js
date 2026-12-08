@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { houseLightAt } from './light.js';
+import { houseLightAt, dustIn } from './light.js';
 
 const at = (iso) => houseLightAt(new Date(iso));
 
@@ -21,4 +21,14 @@ test('the lamp is brighter at night than by day, the window the other way round'
 test('colours are hex strings', () => {
   const l = at('2026-06-21T19:35Z');
   [l.window.color, l.ambient.color, ...l.sky].forEach((c) => expect(c).toMatch(/^#[0-9a-f]{6}$/));
+});
+
+test('the dust in the window only shows as much as the light coming in', () => {
+  const day = dustIn({ window: { color: '#fff4e2', intensity: 2.2 } });
+  const moon = dustIn({ window: { color: '#bcd0ff', intensity: 0.5 } });
+  const dark = dustIn({ window: { color: '#2a3050', intensity: 0.08 } });
+  expect(day.opacity).toBeGreaterThan(0.8);
+  expect(moon.opacity).toBeLessThan(day.opacity / 3);
+  expect(dark.opacity).toBeLessThan(0.05);
+  expect(moon.color).toBe('#bcd0ff');
 });

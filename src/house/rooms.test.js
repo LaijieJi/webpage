@@ -32,8 +32,8 @@ test('object ids are unique and the start spot is free', () => {
   expect(blocked(ROOMS.entrance, START.x, START.z)).toBe(false);
 });
 
-test('only the three phase-1 rooms are built', () => {
-  expect(Object.values(ROOMS).filter((r) => r.built).map((r) => r.id).sort()).toEqual(['entrance', 'living', 'study']);
+test('the phase-1 rooms and the bedroom are built', () => {
+  expect(Object.values(ROOMS).filter((r) => r.built).map((r) => r.id).sort()).toEqual(['bedroom', 'entrance', 'living', 'study']);
 });
 
 test('floor objects stand inside their room', () => {
@@ -47,4 +47,55 @@ test('the entrance has a phone, standing on the console, that opens the contact 
   const phone = ROOMS.entrance.objects.find((o) => o.id === 'phone');
   expect(phone.opens).toBe('/contact');
   expect(phone.y).toBeGreaterThan(0);
+});
+
+test('the camera sits in the bedroom, on the Kallax, and opens the photographs', () => {
+  const cam = ROOMS.bedroom.objects.find((o) => o.id === 'camera');
+  expect(cam).toMatchObject({ sprite: 'kallax', opens: '/photography' });
+  expect(ROOMS.entrance.objects.some((o) => o.id === 'camera')).toBe(false);
+});
+
+test('furniture you cannot use still stands in the way', () => {
+  const table = ROOMS.entrance.decor.find((o) => o.sprite === 'console');
+  expect(blocked(ROOMS.entrance, table.x, table.z)).toBe(true);
+  const bed = ROOMS.bedroom.decor.find((o) => o.sprite === 'bed');
+  expect(blocked(ROOMS.bedroom, bed.x, bed.z)).toBe(true);
+});
+
+test('floor furniture uses sprites that exist and stands inside its room', () => {
+  Object.values(ROOMS).forEach((r) => r.decor.filter((o) => !o.wall).forEach((o) => {
+    expect(FURNITURE).toHaveProperty(o.sprite);
+    expect(Math.abs(o.x) + o.block[0] / 2).toBeLessThanOrEqual(r.w / 2);
+    expect(Math.abs(o.z) + o.block[1] / 2).toBeLessThanOrEqual(r.d / 2);
+  }));
+});
+
+test('the bed lies on the floor: a long low block drawn from above, its headboard on the wall', () => {
+  const bed = ROOMS.bedroom.decor.find((o) => o.sprite === 'bed');
+  const [w, h, d] = bed.blocks[0].size;
+  expect(h).toBeLessThan(0.7);
+  expect(d).toBeGreaterThanOrEqual(2.6);
+  [bed.blocks[0].top, bed.blocks[0].side].forEach((s) => expect(FURNITURE).toHaveProperty(s));
+  expect(ROOMS.bedroom.decor.some((o) => o.sprite === 'headboard' && o.wall === 'back' && o.at === bed.x)).toBe(true);
+});
+
+test('bedroom: Kallax and desk on the left, the bed, then the nightstand against it with the paper lamp', () => {
+  const all = [...ROOMS.bedroom.objects, ...ROOMS.bedroom.decor];
+  const find = (sprite) => all.find((o) => o.sprite === sprite);
+  const kallax = find('kallax'), desk = find('bedroomDesk'), bed = find('bed'), stand = find('nightstand');
+  expect(kallax.x).toBeLessThan(desk.x);
+  expect(desk.x + desk.block[0] / 2).toBeLessThan(bed.x - bed.block[0] / 2);
+  expect(stand.x - stand.block[0] / 2 - (bed.x + bed.block[0] / 2)).toBeLessThan(0.15);
+  expect(ROOMS.bedroom.lampGlow[0]).toBe(stand.x); // the paper lamp is the room's light
+});
+
+test('the armchair has depth: blocks, not a flat card', () => {
+  expect(ROOMS.living.objects.find((o) => o.id === 'armchair').blocks.length).toBeGreaterThan(1);
+});
+
+test('every block stays inside the footprint of the thing it builds', () => {
+  Object.values(ROOMS).flatMap((r) => [...r.objects, ...r.decor]).filter((o) => o.blocks).forEach((o) => o.blocks.forEach(({ size: [w, , d], at: [dx, , dz] }) => {
+    expect(Math.abs(dx) + w / 2).toBeLessThanOrEqual(o.block[0] / 2 + 1e-9);
+    expect(Math.abs(dz) + d / 2).toBeLessThanOrEqual(o.block[1] / 2 + 1e-9);
+  }));
 });

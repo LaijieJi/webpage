@@ -5,6 +5,9 @@ import { sky } from './sky.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
+// The dust in the window shows only as much as the light coming through it.
+export const dustIn = (light) => ({ color: light.window.color, opacity: 0.9 * Math.min(1, light.window.intensity / 2.2) ** 2 });
+
 export function houseLightAt(date) {
   const { sun, moon } = sky(date);
   const el = sun.elevation;

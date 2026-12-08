@@ -100,7 +100,7 @@ import { useSeo, pageUrl, OG_IMAGE, PERSON } from '../composables/useSeo.js';
 useSeo({
   title: 'Laijie Ji - who I am',
   description:
-    "Where I'm from, the languages that came with it, my work and studies, and what I'm on right now.",
+    "Where I'm from, my work and studies, and what I'm on right now.",
   path: '/me',
   ld: [{ ...PERSON, url: pageUrl('/me'), image: OG_IMAGE }]
 });

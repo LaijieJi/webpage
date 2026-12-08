@@ -31,7 +31,7 @@
 
     <p v-if="note" class="hud hud--note" aria-hidden="true">{{ note }}</p>
 
-    <div v-if="near && tagAt" class="tag" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
+    <div v-if="near && tagAt" ref="tagEl" class="tag" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
       <b>{{ near.name }}</b>
       <span v-if="near.sub">{{ near.sub }}</span>
       <i>{{ near.kind === 'door' ? 'E to go' : near.opens ? 'E to open' : 'E to look' }}</i>
@@ -81,6 +81,7 @@ const flatCanvas = ref(null);
 const room = ref('entrance');
 const near = ref(null);
 const tagAt = ref(null);
+const tagEl = ref(null);
 const toast = ref(null);
 const note = ref('');
 const bagOpen = ref(false);
@@ -217,7 +218,11 @@ async function mountScene(level, spot) {
     if (!panelOpen.value && document.visibilityState === 'visible') feed(t - last);
     if (!house) return; // feed may have just stepped down to a lighter house
     last = t;
-    if (near.value) tagAt.value = house.project(near.value);
+    if (near.value) {
+      // centred over the thing, but never past the edge of the screen
+      const at = house.project(near.value), half = (tagEl.value?.offsetWidth || 0) / 2 + 8;
+      tagAt.value = at && { ...at, x: Math.max(half, Math.min(window.innerWidth - half, at.x)) };
+    }
     raf = requestAnimationFrame(watchLoop);
   };
   raf = requestAnimationFrame(watchLoop);
