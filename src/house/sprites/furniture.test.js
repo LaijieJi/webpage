@@ -49,3 +49,11 @@ test('ipad says what is next on the reading list', () => {
 test('items open real routes or nothing', () => {
   expect(ITEMS.map((i) => i.opens)).toEqual([null, '/shelf', '/projects']);
 });
+
+test('the drone is the wooden one we built: its body is wood, not plastic', () => {
+  const { p, calls } = recordPen();
+  FURNITURE.droneShelf.draw(p);
+  const body = calls.find(([k, x, y, w, h]) => k === 'box' && y < 22 && w >= 10); // the biggest piece above the board
+  const [r, g, b] = body.at(-1).match(/\w\w/g).map((h) => parseInt(h, 16));
+  expect(r).toBeGreaterThan(g); expect(g).toBeGreaterThan(b); expect(r - b).toBeGreaterThan(40); // a warm brown
+});

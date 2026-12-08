@@ -89,9 +89,10 @@ export const FURNITURE = {
     draw(p) {
       p.box(0, 22, 40, 4, WOOD); p.rect(4, 26, 3, 4, WOOD_DEEP); p.rect(33, 26, 3, 4, WOOD_DEEP);
       p.rect(4, 11, 8, 1, '#9aa0aa'); p.rect(28, 11, 8, 1, '#9aa0aa');
-      p.rect(10, 12, 4, 1, '#3a3842'); p.rect(26, 12, 4, 1, '#3a3842');
-      p.box(14, 10, 12, 6, '#2c2a35'); p.px(16, 12, '#6fd49a'); p.rect(18, 16, 4, 2, '#4f86a0');
-      p.rect(15, 16, 1, 6, '#2c2a35'); p.rect(24, 16, 1, 6, '#2c2a35');
+      // the wooden drone from Technology class: plywood body and arms, plastic props
+      p.rect(6, 12, 2, 2, '#3a3842'); p.rect(32, 12, 2, 2, '#3a3842'); p.rect(8, 12, 6, 1, WOOD_DARK); p.rect(26, 12, 6, 1, WOOD_DARK);
+      p.box(14, 10, 12, 6, '#b08254'); p.rect(15, 12, 10, 1, '#9a6e44'); p.px(16, 11, '#6fd49a'); p.rect(17, 16, 6, 2, '#3a3842');
+      p.rect(15, 16, 1, 6, WOOD_DARK); p.rect(24, 16, 1, 6, WOOD_DARK);
     }
   },
 
