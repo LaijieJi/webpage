@@ -19,13 +19,19 @@ export const LANGUAGES = [
   { name: 'German', from: 'a one-semester A1 course at university, then Munich', at: 4 }
 ];
 
+const HOLD = 0.35; // of each leg, spent standing at the stop before moving on
+const END = 0.15; // of the scroll, spent at the last stop
+
 // Where on the route progress p (0..1) is: the stop reached, the year shown,
-// and how much of the line is drawn (0..1).
+// and how much of the line is drawn (0..1). The place, its languages and the
+// year change together, on arrival; between stops the year counts up but never
+// shows the next stop's year before getting there.
 export function lifeAt(p) {
-  const f = Math.max(0, Math.min(1, p)) * (STOPS.length - 1);
-  const i = Math.min(STOPS.length - 1, Math.floor(f + 0.02));
+  const f = Math.max(0, Math.min(1, p / (1 - END))) * (STOPS.length - 1);
+  const i = Math.min(STOPS.length - 1, Math.floor(f));
   const a = STOPS[i], b = STOPS[Math.min(i + 1, STOPS.length - 1)];
-  const t = Math.max(0, Math.min(1, f - i));
+  const t = Math.max(0, (f - i - HOLD) / (1 - HOLD)); // 0 while standing, then travelling
   const x = a.x + (b.x - a.x) * t;
-  return { i, year: Math.round(a.year + (b.year - a.year) * t), drawn: (x - STOPS[0].x) / (STOPS.at(-1).x - STOPS[0].x) };
+  const years = b.year - a.year;
+  return { i, year: a.year + (years ? Math.min(years - 1, Math.floor(years * t)) : 0), drawn: (x - STOPS[0].x) / (STOPS.at(-1).x - STOPS[0].x) };
 }

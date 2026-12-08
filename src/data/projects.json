@@ -2,31 +2,31 @@
   {
     "name": "Flow",
     "dates": "2026",
-    "tech": "Python · SQLite · TUI",
+    "tech": "Python | SQLite | TUI",
     "summary": "A terminal habit tracker that rewards momentum over streaks, using weighted-recency scoring. Local-first, with a Pomodoro timer and CSV / JSON export.",
     "href": "https://github.com/LaijieJi/flow",
     "label": "Repo",
     "wip": false,
-    "learned": ""
+    "learned": "How habit apps work underneath, by building my own. The catch: a terminal isn't always the friendliest place for it. It can't come with you on your phone, and nothing synced to the cloud."
   },
   {
     "name": "Project Gaia",
     "dates": "2024",
-    "tech": "Flutter · Supabase",
+    "tech": "Flutter | Supabase",
     "summary": "An app for managing urban gardens - marketplace, chats, plot organisation, and plant details. Built during a codethon.",
     "href": "https://github.com/Gaia-Artemis-Codethon/Gaia",
     "label": "Repo",
     "wip": false,
-    "learned": ""
+    "learned": "How you present an app decides whether people stay. And in a team, how the work is organised decides whether the project moves at all. We had to get better at that, and even without making the podium, I was happy with what we built."
   },
   {
     "name": "MercadonaChef",
     "dates": "2024",
-    "tech": "Angular · FastAPI · ElasticSearch · ML",
+    "tech": "Angular | FastAPI | ElasticSearch | ML",
     "summary": "Scan a meal and get back the recipe and its ingredients - each one ready to buy at Mercadona.",
     "href": "https://github.com/LaijieJi/mercadonaIT",
     "label": "Repo",
     "wip": false,
-    "learned": ""
+    "learned": "When the whole team pulls together, ideas turn into something real faster, and better. Trying approaches from areas we'd never thought about also changed how I look at a problem."
   }
 ]

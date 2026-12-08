@@ -2,37 +2,37 @@
   <!-- Scrolling the panel is time passing: the year counts up, the line from
        Málaga to Valencia draws on, and each language lights up where I
        picked it up. Everything is in the HTML; the motion is only a reading. -->
-  <section id="places" ref="el" class="life" aria-labelledby="places-title">
+  <section id="places" ref="el" class="life" :class="{ 'life--walking': walking }" aria-labelledby="places-title">
     <div ref="track" class="life__track">
-    <div class="life__view">
-      <h2 id="places-title" class="life__h">Where I'm from</h2>
-      <div class="life__now" aria-hidden="true">
-        <p class="life__year">{{ now.year }}</p>
-        <p class="life__place">{{ STOPS[now.i].place }}</p>
-        <p class="life__note">{{ STOPS[now.i].note }}</p>
+      <div class="life__view">
+        <h2 id="places-title" class="page-label life__h">Where I'm from</h2>
+        <div class="life__now" aria-hidden="true">
+          <p class="life__year">{{ now.year }}</p>
+          <p class="life__place">{{ STOPS[now.i].place }}</p>
+          <p class="life__note">{{ STOPS[now.i].note }}</p>
+        </div>
+        <ol class="life__stops">
+          <li v-for="s in STOPS" :key="s.place"><b>{{ s.year }}</b> {{ s.place }}. {{ s.note }}</li>
+        </ol>
+        <div class="langs">
+          <h3 class="page-label">Languages</h3>
+          <ul>
+            <li v-for="l in LANGUAGES" :key="l.name" :class="{ on: l.at <= now.i }">
+              <span>{{ l.name }}</span><span>{{ l.from }}</span>
+            </li>
+          </ul>
+        </div>
+        <svg class="route" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
+          <path class="route__base" :d="path" />
+          <path class="route__drawn" :d="path" pathLength="1" :style="{ strokeDashoffset: 1 - now.drawn }" />
+          <circle v-for="(s, k) in STOPS" :key="s.x" :cx="s.x" cy="22" r="5" :class="{ on: k <= now.i }" />
+        </svg>
+        <!-- labels in HTML: the stretched SVG would squash text -->
+        <div class="route__labels" aria-hidden="true">
+          <span v-for="s in STOPS" :key="s.x" :style="{ left: `${s.x / 10}%` }">{{ s.place.split(',')[0] }}</span>
+          <span class="route__gap" style="left: 15%; top: -62px">≈ 10,000 km</span>
+        </div>
       </div>
-      <ol class="life__stops">
-        <li v-for="s in STOPS" :key="s.place"><b>{{ s.year }}</b> {{ s.place }}. {{ s.note }}</li>
-      </ol>
-      <div class="langs">
-        <h3 class="langs__t">Languages</h3>
-        <ul>
-          <li v-for="l in LANGUAGES" :key="l.name" :class="{ on: l.at <= now.i }">
-            <span>{{ l.name }}</span><span>{{ l.from }}</span>
-          </li>
-        </ul>
-      </div>
-      <svg class="route" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
-        <path class="route__base" :d="path" />
-        <path class="route__drawn" :d="path" pathLength="1" :style="{ strokeDashoffset: 1 - now.drawn }" />
-        <circle v-for="(s, k) in STOPS" :key="s.x" :cx="s.x" cy="22" r="5" :class="{ on: k <= now.i }" />
-      </svg>
-      <!-- labels in HTML: the stretched SVG would squash text -->
-      <div class="route__labels" aria-hidden="true">
-        <span v-for="s in STOPS" :key="s.x" :style="{ left: `${s.x / 10}%` }">{{ s.place.split(',')[0] }}</span>
-        <span class="route__gap" style="left: 15%; top: -62px">≈ 10,000 km</span>
-      </div>
-    </div>
     </div>
     <p class="life__prose">
       I was born in Málaga in 2004, but I barely spent any time there. Soon after, my parents took me to
@@ -50,6 +50,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { STOPS, LANGUAGES, lifeAt } from './life.js';
 
 const el = ref(null);
+const walking = ref(false); // languages dim only once the walk runs: the prerendered page shows them all
 const track = ref(null);
 const now = ref(lifeAt(0));
 const path = STOPS.map((s, i) => `${i ? 'L' : 'M'}${s.x} 22`).join(' ');
@@ -58,14 +59,16 @@ let box = null, raf = 0;
 // progress through the tall track, measured on the panel that scrolls
 function update() {
   raf = 0;
-  const t = track.value.getBoundingClientRect(), view = box.getBoundingClientRect();
-  const span = t.height - track.value.firstElementChild.offsetHeight;
+  // the stuck view's own offset in its track: 0 when it sticks, span when it lets go
+  const t = track.value.getBoundingClientRect(), view = track.value.firstElementChild.getBoundingClientRect();
+  const span = t.height - view.height;
   now.value = lifeAt(span > 0 ? (view.top - t.top) / span : 1);
 }
 const onScroll = () => { raf ||= requestAnimationFrame(update); };
 
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { now.value = lifeAt(1); return; }
+  walking.value = true;
   box = el.value.closest('[data-panel]') || document.scrollingElement;
   box.addEventListener('scroll', onScroll, { passive: true });
   update();
@@ -97,8 +100,6 @@ onBeforeUnmount(() => { box?.removeEventListener('scroll', onScroll); cancelAnim
 
 .life__h {
   grid-column: 1 / -1;
-  font: 400 13px/1 'Silkscreen', var(--font-mono);
-  color: var(--panel-faint);
   margin-bottom: 18px;
 }
 
@@ -130,11 +131,6 @@ onBeforeUnmount(() => { box?.removeEventListener('scroll', onScroll); cancelAnim
   clip-path: inset(50%);
 }
 
-.langs__t {
-  font: 400 12px/1 'Silkscreen', var(--font-mono);
-  color: var(--panel-faint);
-  margin-bottom: 12px;
-}
 
 .langs ul {
   list-style: none;
@@ -148,14 +144,12 @@ onBeforeUnmount(() => { box?.removeEventListener('scroll', onScroll); cancelAnim
   gap: 16px;
   padding: 9px 0;
   border-top: 1px solid rgb(42 35 48 / 0.15);
-  opacity: 0.25;
-  translate: 8px 0;
   transition: opacity 0.5s var(--ease-out), translate 0.5s var(--ease-out);
 }
 
-.langs li.on {
-  opacity: 1;
-  translate: none;
+.life--walking .langs li:not(.on) {
+  opacity: 0.3;
+  translate: 8px 0;
 }
 
 .langs li span:first-child {
@@ -272,12 +266,33 @@ onBeforeUnmount(() => { box?.removeEventListener('scroll', onScroll); cancelAnim
     margin-top: 16px;
   }
 
+  .langs li {
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .langs li span:last-child {
-    display: none;
+    text-align: left;
+    max-width: none;
   }
 
   .route__labels span:not(.route__gap):nth-child(even) {
     top: 16px;
+  }
+
+  .route {
+    margin-top: 40px; /* room for the distance label above the line */
+  }
+
+  /* a phone is shorter than the whole view: the year and its line come
+     first, the languages after */
+  .langs {
+    order: 1;
+  }
+
+  /* the last place sits at the right edge: keep its label on the page */
+  .route__labels span:nth-last-child(2) {
+    translate: -85% 0;
   }
 
   .route__labels {

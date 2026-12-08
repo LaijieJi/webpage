@@ -19,7 +19,7 @@ export const ITEMS = [
   },
   {
     id: 'ipad', name: 'iPad',
-    sub: next ? `for reading on the way · next up: ${next.title}` : 'for reading on the way',
+    sub: next ? `for reading on the way. Next up: ${next.title}` : 'for reading on the way',
     opens: '/shelf',
     icon: {
       w: 16, h: 16,

@@ -5,7 +5,7 @@
     <h1 id="welcome-name" class="welcome__name">Laijie Ji</h1>
     <p class="welcome__line">Software developer in Valencia, working through a master's in AI at the UPV.</p>
     <router-link class="welcome__link" to="/me">who I am →</router-link>
-    <p class="welcome__hint">WASD or tap to walk · E to open · I bag · M index</p>
+    <p class="welcome__hint"><span>WASD or tap to walk | E to open</span> <span>I bag | M index</span></p>
   </section>
 </template>
 
@@ -42,7 +42,7 @@ useSeo({
 }
 
 .welcome__name {
-  font: 400 26px/1.1 var(--font-serif);
+  font: 400 28px/1.1 var(--font-serif);
 }
 
 .welcome__line {
@@ -58,6 +58,10 @@ useSeo({
   color: var(--panel-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.welcome__hint span {
+  display: block;
 }
 
 .welcome__hint {

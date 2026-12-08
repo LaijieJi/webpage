@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const slugs = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 const posts = slugs('src/posts');
-const routes = ['/', '/me', '/projects', '/blog', '/shelf', '/photography', ...posts.map((s) => `/blog/${s}`), ...slugs('src/photography').map((s) => `/photography/${s}`)];
+const routes = ['/', '/me', '/contact', '/projects', '/blog', '/shelf', '/photography', ...posts.map((s) => `/blog/${s}`), ...slugs('src/photography').map((s) => `/photography/${s}`)];
 
 // curly and straight quotes count as the same (the markdown is set with smart quotes)
 const quotes = (s) => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");

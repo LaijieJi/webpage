@@ -12,7 +12,7 @@ export function inputDir(keys) {
 }
 
 const EDITABLE = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
-const ACTIVE = new Set(['A', 'BUTTON']);
+const ACTIVE = new Set(['A', 'BUTTON', 'SUMMARY']); // Enter on these is theirs
 
 // What a key press means to the house, or null when it belongs to someone else.
 export function shouldHandleKey(e, ui) {

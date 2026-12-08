@@ -30,7 +30,7 @@
         <i v-else>just carried</i>
       </div>
     </div>
-    <p class="bag__foot">1-3 choose · E open · I or Esc close</p>
+    <p class="bag__foot">1-3 choose | E open | I or Esc close</p>
   </div>
 </template>
 

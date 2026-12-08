@@ -1,9 +1,9 @@
 <template>
   <div class="me">
-    <header class="me__head">
-      <p class="me__label">who I am</p>
-      <h1 class="me__name">Laijie Ji</h1>
-      <p class="me__lede">
+    <header class="page-head">
+      <p class="page-label">who I am</p>
+      <h1 class="page-title">Laijie Ji</h1>
+      <p class="page-lede">
         Software developer in Valencia, working through a master's in artificial intelligence at the UPV.
         Usually in the middle of learning something.
       </p>
@@ -12,7 +12,7 @@
     <LifeRoute />
 
     <section class="part" aria-labelledby="work-title">
-      <h2 id="work-title" class="part__h">Work and studies</h2>
+      <h2 id="work-title" class="page-label">Work and studies</h2>
       <p>
         I'm a full-stack developer at Wegrant: Vue on the front, Django behind it, Azure and n8n around it.
         Before that I spent a few years at EBHealth3. Both jobs were about the same thing: taking something
@@ -40,7 +40,7 @@
     </section>
 
     <section class="part" aria-labelledby="now-title">
-      <h2 id="now-title" class="part__h">Right now</h2>
+      <h2 id="now-title" class="page-label">Right now</h2>
       <p>Mostly the master's. Between the coursework and its projects, it takes most of the time work doesn't.</p>
       <!-- kept current by the site itself: the reading list, the journal, the photographs -->
       <dl class="ledger">
@@ -66,7 +66,7 @@
     </section>
 
     <section class="part" aria-labelledby="off-title">
-      <h2 id="off-title" class="part__h">Off hours</h2>
+      <h2 id="off-title" class="page-label">Off hours</h2>
       <p>
         There isn't much free time at the moment. When there is, I read, and I write about some of the books
         in the <router-link to="/blog">journal</router-link>. Or I take the camera out, less often than I'd
@@ -77,7 +77,7 @@
     </section>
 
     <section class="part" aria-labelledby="contact-title">
-      <h2 id="contact-title" class="part__h">Say hello</h2>
+      <h2 id="contact-title" class="page-label">Say hello</h2>
       <ul class="contact">
         <li><a href="mailto:contact@laijie.dev">contact@laijie.dev</a></li>
         <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">github</a></li>
@@ -117,28 +117,14 @@ const latestBook = posts.find((post) => post.frontmatter.tags.includes('books'))
 const upNext = readingList[0];
 const lastTrip = photoEntries[0];
 
-// Place labels carry a short year ("Praha · ’26"); keep just the place.
-const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' · ')[0];
+// Place labels carry a short year ("Praha | ’26"); keep just the place.
+const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' | ')[0];
 const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'long', year: 'numeric' });
 </script>
 
 <style scoped>
-.me__label,
-.part__h {
-  font: 400 13px/1 'Silkscreen', var(--font-mono);
-  color: var(--panel-faint);
-}
 
-.me__name {
-  font: 400 clamp(44px, 7vw, 64px) / 1 var(--font-serif);
-  margin: 10px 0 14px;
-}
 
-.me__lede {
-  font: italic 400 20px/1.5 var(--font-serif);
-  max-width: 44ch;
-  margin-bottom: 40px;
-}
 
 .part {
   margin-top: 56px;
@@ -146,9 +132,6 @@ const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'l
   border-top: 2px solid rgb(184 155 94 / 0.5);
 }
 
-.part__h {
-  margin-bottom: 16px;
-}
 
 .part p {
   font: 400 17px/1.65 var(--font-serif);

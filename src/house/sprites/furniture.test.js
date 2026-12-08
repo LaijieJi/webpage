@@ -43,7 +43,7 @@ test.each(ITEMS.map((i) => [i.id, i]))('%s icon draws inside 16×16', (id, item)
 });
 
 test('ipad says what is next on the reading list', () => {
-  expect(ITEMS.find((i) => i.id === 'ipad').sub).toMatch(/next up: The Master and Margarita/);
+  expect(ITEMS.find((i) => i.id === 'ipad').sub).toMatch(/Next up: The Master and Margarita/);
 });
 
 test('items open real routes or nothing', () => {

@@ -19,6 +19,7 @@ function allRoutePaths() {
   return [
     '/',
     '/me',
+    '/contact',
     '/projects',
     '/blog',
     '/shelf',

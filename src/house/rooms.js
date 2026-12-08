@@ -8,7 +8,8 @@
 //
 // A room is w × d units, centred on 0; the back wall is at z = -d/2, the left
 // at x = -w/2. Wall things are placed `at` a point along their wall, `y` up.
-// Floor things stand at (x, z) and take up `block` [w, d] of floor.
+// Floor things stand at (x, z) and take up `block` [w, d] of floor; a `y` lifts
+// one onto a table.
 // `opens` is a route; `note` is what a keepsake says when you look at it.
 // `window` is where daylight comes in (on the back wall); `lamp` is [x, y, z],
 // `lampGlow` where its bulb shows, when that differs.
@@ -18,18 +19,20 @@ const room = (id, name, built, w, d, doors, objects = [], decor = [], light = {}
 export const ROOMS = {
   entrance: room('entrance', 'Entrance', true, 10, 7,
     [
-      { id: 'to-living', to: 'living', wall: 'back', at: 2.2 },
+      { id: 'to-living', to: 'living', wall: 'back', at: 1.4 },
       { id: 'to-garage', to: 'garage', wall: 'left', at: 1.2 },
       { id: 'to-bedroom', to: 'bedroom', wall: 'right', at: 1.2 }
     ],
     [
       { id: 'nameplate', sprite: 'nameplate', wall: 'back', at: -3.4, y: 1.7, name: 'Laijie Ji', sub: 'who I am', opens: '/me' },
-      { id: 'map', sprite: 'mapBoard', wall: 'back', at: -0.5, y: 2.4, name: 'The map', sub: 'one pin per trip', opens: '/photography' },
+      { id: 'map', sprite: 'mapBoard', wall: 'back', at: -1.0, y: 2.4, name: 'The map', sub: 'one pin per trip', opens: '/photography' },
       { id: 'camera', sprite: 'console', x: 3.4, z: -2.9, block: [1.9, 0.5], name: 'The camera', sub: 'one frame from each trip', opens: '/photography' },
+      // stands on the console's right end (its top is 0.75 up)
+      { id: 'phone', sprite: 'phone', x: 3.95, z: -2.82, y: 0.75, block: [0.3, 0.2], name: 'The phone', sub: 'leave a message', opens: '/contact' },
       { id: 'coat-rack', sprite: 'coatRack', x: -4.2, z: -2.4, block: [0.8, 0.4], name: 'The coat rack', sub: '', note: "Where the bag hangs when I'm home." }
     ],
     [{ sprite: 'door', wall: 'back', at: -3.4, data: { front: true } }],
-    { window: { at: 4.0, y: 3.2 }, lamp: [3.4, 2.4, -2.4] }
+    { window: { at: 3.4, y: 2.3 }, lamp: [2.6, 2.4, -2.3] }
   ),
 
   living: room('living', 'Living room', true, 12, 9,

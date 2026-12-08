@@ -12,7 +12,7 @@
         </div>
         <div class="proj__tech">{{ project.tech }}</div>
         <p class="proj__summary">{{ project.summary }}</p>
-        <p v-if="project.learned" class="proj__learned"><b>What I learned</b> {{ project.learned }}</p>
+        <div v-if="project.learned" class="proj__learned"><p class="page-label">What I learned</p><p>{{ project.learned }}</p></div>
         <a
           v-if="project.href"
           class="proj__link"
@@ -140,10 +140,4 @@ useSeo({
   border-left: 2px solid var(--gold);
 }
 
-.proj__learned b {
-  display: block;
-  font: 400 12px/1 'Silkscreen', var(--font-mono);
-  color: var(--panel-faint);
-  margin-bottom: 6px;
-}
 </style>

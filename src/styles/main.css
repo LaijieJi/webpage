@@ -6,32 +6,22 @@
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  /* Cool grey-green paper, muted green accent, steel-blue secondary. */
-  --paper: #e9eae2;
-  --surface: #f4f4ec;
-  --gallery: #edeee6;
-  --ink: #232a27;
-  --muted: #555b55;
-  --faint: #5f655e;
-  --line: rgba(35, 42, 39, 0.14);
-  --accent: #4c6b4a;   /* alpine green */
-  --accent2: #3f6e84;  /* alpine steel blue */
-  --shade: #dcded4;
-  --veil: rgba(233, 234, 226, 0.86);
-  --garage: #a4161a;   /* deep red, garage section (literal in the reference) */
-  --mat: #e3e4db;      /* page colour behind the sheets */
-
-  --transition: 160ms ease;
-
-  /* Catalogue cards (the journal and its posts). */
-  --card-paper: #fbfaf3;
+  /* The panels' palette: ink on parchment. Every pair here passes AA on
+     --panel-paper (#efe6d0): ink 12:1, muted 7.3:1, faint 5.6:1, accents 5+:1. */
+  --ink: #2a2330;
+  --muted: #4f4540;
+  --faint: #6b5f55;
+  --line: rgba(42, 35, 48, 0.15);
+  --accent: #3f6a3a;   /* green, for links that go somewhere */
+  --accent2: #2f5d78;  /* blue, for small labels */
+  --garage: #a4161a;   /* deep red, the garage posts */
+  --paper: #efe6d0;    /* = the panel */
+  --surface: #f8f2e3;  /* a lighter sheet laid on the panel */
+  --card-paper: #f8f2e3;
   --card-rule: rgba(164, 22, 26, 0.55);
-  --card-line: rgba(63, 110, 132, 0.18);
-  --brass: #a88a55;
-
-  /* Shadows, as an RGB triplet: rgb(var(--shadow) / 0.4). Warm-tinted on
-     paper; plain black in the dark, where they need to be stronger anyway. */
-  --shadow: 30 30 25;
+  --card-line: rgba(47, 93, 120, 0.16);
+  --shadow: 42 35 48;  /* rgb(var(--shadow) / 0.4) */
+  --transition: 160ms ease;
 
   /* Motion. Things here move like paper being handled: lifted quickly,
      then set down so they settle with a little give. */
@@ -50,16 +40,15 @@
   }
 }
 
-/* The house: its night-time frame and the parchment panels that open over it.
-   Ink on parchment is 12:1; faint ink 5.6:1 (AA). */
+/* The house: its night-time frame, and the gold the panels are edged in. */
 :root {
   --frame: #1d1830;
   --frame-deep: #120f1c;
   --gold: #b89b5e;
   --gold-light: #f1d48c;
-  --panel-paper: #efe6d0;
-  --panel-ink: #2a2330;
-  --panel-faint: #6b5f55;
+  --panel-paper: var(--paper);
+  --panel-ink: var(--ink);
+  --panel-faint: var(--faint);
   --mat: var(--frame-deep);
 }
 
@@ -86,31 +75,17 @@ html {
   }
 }
 
-/* Small links and switches keep their look but get a target a finger can
-   hit (44px tall): an invisible margin around them. */
-.site-nav__link,
-.site-footer__links a,
+/* Small back links keep their look but get a target a finger can hit
+   (44px tall): an invisible margin around them. */
 .post__back,
 .story__back {
   position: relative;
 }
 
-.site-nav__link::after,
-.site-footer__links a::after,
-.post__back::after,
-.story__back::after,
-.theme__switch::after {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.site-footer__links a::after {
-  inset: -12px -6px;
-}
-
 .post__back::after,
 .story__back::after {
+  content: '';
+  position: absolute;
   inset: -15px -6px;
 }
 
@@ -186,42 +161,29 @@ em { font-style: italic; }
 /* Every section page opens the same way: its name, the one the nav uses,
    and a line under it. The page's own metaphor starts below. */
 .page-head {
-  margin-bottom: 40px;
+  margin-bottom: 36px;
+}
+
+/* One type scale for every panel: a pixel label, a serif title, an italic lede,
+   serif body, mono for small facts. */
+.page-label {
+  font: 400 13px/1 'Silkscreen', var(--font-mono);
+  color: var(--faint);
+  margin: 0 0 10px;
 }
 
 .page-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(40px, 6.4vw, 72px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font: 400 clamp(40px, 6vw, 56px) / 1.05 var(--font-serif);
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .page-lede {
-  margin: 14px 0 0;
-  max-width: 52ch;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 20px;
-  line-height: 1.5;
+  margin: 12px 0 0;
+  max-width: 48ch;
+  font: italic 400 19px/1.5 var(--font-serif);
   color: var(--muted);
-}
-
-/* Set down line by line as the page opens. */
-.page-head > * {
-  --reveal-rot: -1deg;
-  animation: lj-settle var(--dur-settle) var(--ease-settle) 60ms backwards;
-}
-
-.page-head > .page-lede {
-  animation-delay: 150ms;
-}
-
-:focus-visible {
-  color: var(--accent2);
-  border-color: var(--accent2);
 }
 
 :focus-visible {

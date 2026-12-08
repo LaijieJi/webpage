@@ -2,9 +2,9 @@
   <!-- Prints from the camera on the console, laid out on the table in the
        order the trips happened. -->
   <div class="photos">
-    <header class="photos__head">
-      <h1 class="photos__title">Photographs</h1>
-      <p class="photos__lede">One frame from each trip.</p>
+    <header class="page-head">
+      <h1 class="page-title">Photographs</h1>
+      <p class="page-lede">One frame from each trip.</p>
     </header>
 
     <ol class="table">
@@ -48,21 +48,12 @@ const frames = [...entries].reverse();
 // each print lies a little crooked, always the same way (±1.5°)
 const tiltOf = (slug) => ((([...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 31) - 15) / 10);
 
-// Place labels carry a short year ("Trieste · ’26"); the caption gives the full date.
-const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' · ')[0];
+// Place labels carry a short year ("Trieste | ’26"); the caption gives the full date.
+const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' | ')[0];
 const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 </script>
 
 <style scoped>
-.photos__title {
-  font: 400 clamp(40px, 6vw, 56px) / 1 var(--font-serif);
-}
-
-.photos__lede {
-  font: italic 400 19px/1.5 var(--font-serif);
-  margin: 12px 0 32px;
-}
-
 .table {
   list-style: none;
   margin: 0;

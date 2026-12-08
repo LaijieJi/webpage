@@ -26,3 +26,13 @@ test('in portrait the camera never backs off more than 1.6× (fog would hide the
   expect(d(tall)).toBeLessThanOrEqual(d(base) * 1.6 + 1e-9);
   expect(tall.fov).toBeGreaterThan(base.fov);
 });
+
+test('in portrait both side walls stay in view wherever you stand', () => {
+  const room = ROOMS.entrance, aspect = 390 / 800;
+  for (const x of [-(room.w / 2 - 0.6), 0, room.w / 2 - 0.6]) {
+    const c = cameraFor(aspect, { x, z: 0 }, room);
+    const half = Math.atan(Math.tan((c.fov * Math.PI) / 360) * aspect); // horizontal half-angle
+    const dz = c.position[2] - (-room.d / 2), dist = Math.hypot(dz, c.position[1] - 1.2);
+    for (const wall of [-room.w / 2, room.w / 2]) expect(Math.abs(Math.atan((wall - c.position[0]) / dist))).toBeLessThanOrEqual(half + 1e-6);
+  }
+});

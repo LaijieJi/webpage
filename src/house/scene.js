@@ -166,7 +166,7 @@ export function createHouse(canvas, opts) {
 
   let room = null, group = null, items = [], skyMesh = null, shaft = [], dust = null, dustSeed = [], lampHalo = null;
   let pos = { x: 0, z: 0 }, facing = { view: 'front', flip: false }, dir = { x: 0, z: 0 }, target = null, targetItem = null;
-  let near = null, paused = false, drawn = false, walkT = 0, lastSpot = 0, light = null, lightAt = 0, first = true, raf = 0, last = performance.now();
+  let near = null, paused = false, drawn = false, ringUntil = 0, walkT = 0, lastSpot = 0, light = null, lightAt = 0, first = true, raf = 0, last = performance.now();
   const look = new THREE.Vector3();
 
   const disposeGroup = () => {
@@ -208,7 +208,8 @@ export function createHouse(canvas, opts) {
     room.objects.forEach((o) => {
       const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, dataFor(o))), !o.wall);
       if (o.wall) placeOnWall(m, room, o.wall, o.at, o.y);
-      else m.position.set(o.x, 0, o.z);
+      else m.position.set(o.x, o.y || 0, o.z);
+      m.userData.base = m.position.clone();
       if (o.id === 'nameplate') m.position.z += 0.02; // sits on the front door
       add({ ...o, kind: 'object' }, m);
     });
@@ -357,6 +358,13 @@ export function createHouse(canvas, opts) {
 
     setNear(nearest(room, pos));
 
+    // the phone shakes on its table while it rings
+    const phone = items.find((i) => i.item.id === 'phone');
+    if (phone) {
+      const k = t < ringUntil && !reducedMotion ? Math.sin(t / 22) * 0.02 : 0, b = phone.mesh.userData.base;
+      phone.mesh.position.set(b.x + k, b.y + Math.abs(k), b.z);
+    }
+
     if (dust) {
       const a = dust.geometry.attributes.position, { at, y, d: depth } = dust.userData, time = t / 1000;
       dustSeed.forEach(([s, u, tt, ph], i) => {
@@ -390,6 +398,7 @@ export function createHouse(canvas, opts) {
       if (f) { target = { x: f.point.x, z: f.point.z }; targetItem = null; }
     },
     interact() { use(near); },
+    ring() { ringUntil = performance.now() + 1100; },
     enterRoom,
     pause(on) { paused = on; if (!on) last = performance.now(); },
     resize(w, h) {
@@ -398,6 +407,7 @@ export function createHouse(canvas, opts) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       first = true;
+      drawn = false; // setSize cleared the canvas: a paused house must draw again
     },
     project(item) {
       const hit = items.find((i) => i.item.id === item?.id && i.item.kind === item?.kind);

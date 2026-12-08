@@ -4,7 +4,7 @@
   <div class="spines">
     <p class="spines__readout" aria-hidden="true">
       <template v-if="current">
-        <b>{{ current.title }}</b> · {{ current.author }} · {{ current.year }}<template v-if="current.rating"> · {{ current.rating }}/5</template>
+        <b>{{ current.title }}</b> | {{ current.author }} | {{ current.year }}<template v-if="current.rating"> | {{ current.rating }}/5</template>
       </template>
       <template v-else>Point at a book, or tab through them.</template>
     </p>

@@ -6,7 +6,9 @@ const OFFSET = [0, 5.2, 16.2]; // from the target, landscape
 const MAX_BACK = 1.6;
 
 export function cameraFor(aspect, pos, room) {
-  const target = [pos.x * 0.55, 1.2, pos.z * 0.35 - 1.2];
+  // in portrait the view is already as wide as the room: following sideways
+  // would push the far wall out of frame
+  const target = [aspect < 1 ? 0 : pos.x * 0.55, 1.2, pos.z * 0.35 - 1.2];
   const base = Math.hypot(...OFFSET);
   let dist = base, fov = FOV;
   if (aspect < 1) {

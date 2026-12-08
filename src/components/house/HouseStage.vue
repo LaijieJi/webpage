@@ -19,12 +19,22 @@
       </div>
     </div>
 
+    <!-- everything in the room as a list, for whoever doesn't walk: hidden
+         until a keyboard reaches it -->
+    <nav v-if="tier === 'full' || tier === 'lite'" class="things" :aria-label="`Things in the ${flatRoom.name.toLowerCase()}`">
+      <ul>
+        <li v-for="spot in flatLayout.items" :key="spot.kind + spot.item.id">
+          <button type="button" @click="useFlat(spot)">{{ labelFor(spot) }}</button>
+        </li>
+      </ul>
+    </nav>
+
     <p v-if="note" class="hud hud--note" aria-hidden="true">{{ note }}</p>
 
     <div v-if="near && tagAt" class="tag" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
       <b>{{ near.name }}</b>
       <span v-if="near.sub">{{ near.sub }}</span>
-      <i>{{ near.kind === 'door' ? 'E · go' : near.opens ? 'E · open' : 'E · look' }}</i>
+      <i>{{ near.kind === 'door' ? 'E to go' : near.opens ? 'E to open' : 'E to look' }}</i>
     </div>
     <p class="visually-hidden" aria-live="polite">{{ near ? `${near.name}. ${near.sub || ''}` : '' }}</p>
 
@@ -55,6 +65,8 @@ import { layoutFlat, drawFlat } from '../../house/flat.js';
 import { momentFrom } from '../../house/time.js';
 import { lightNote } from '../../house/sky.js';
 import { pinFor } from '../../house/pins.js';
+import { phoneAwake } from '../../house/phone.js';
+import { ringOnce, unlockSound } from '../../house/ring.js';
 import { makeSprite } from '../../house/pixel.js';
 import { shelfCount } from '../../data/shelf.js';
 import photoEntries from '../../data/photography.js';
@@ -94,12 +106,35 @@ function show(t) {
 }
 const open = (route) => router.push(route);
 
+/* ---- the phone: rings once a visit, the first time you're in the entrance
+   after pressing or tapping anything (browsers allow sound only then), and
+   only during Valencia's waking hours ---- */
+const RANG = 'lj-phone-rang';
+let heard = false;
+function maybeRing() {
+  if (!heard || room.value !== 'entrance' || panelOpen.value || !phoneAwake(now())) return;
+  try {
+    if (sessionStorage.getItem(RANG)) return;
+    sessionStorage.setItem(RANG, '1');
+  } catch { /* storage blocked: it may ring again next visit */ }
+  ringOnce();
+  house?.ring();
+}
+// every key or tap keeps sound unlocked (Safari may suspend it again)
+function onGesture() {
+  unlockSound();
+  if (heard) return;
+  heard = true;
+  maybeRing();
+}
+
 function goRoom(id) {
   if (!ROOMS[id]?.built) return;
   indexOpen.value = false;
   if (panelOpen.value) closePanel();
   room.value = id;
   if (house) house.enterRoom(id);
+  else maybeRing();
   saveSpot({ room: id, x: 0, z: ROOMS[id].d / 2 - 1.5, view: 'front', flip: false });
 }
 
@@ -127,6 +162,7 @@ function startFlat() {
   near.value = null;
   tier.value = 'static';
   flatWidth.value = Math.min(1100, window.innerWidth - 24);
+  if (!panelOpen.value) indexOpen.value = true; // with no character, the index is the way round
   drawFlatRoom();
 }
 watch([room, flatWidth], () => { if (tier.value === 'static') drawFlatRoom(); });
@@ -137,6 +173,17 @@ function hasWebGL() {
 }
 
 async function startScene(level, spot) {
+  try {
+    await mountScene(level, spot);
+  } catch {
+    // a chunk gone after a redeploy, or a WebGL context the browser won't give:
+    // the flat house, never a blank one
+    house?.dispose?.();
+    startFlat();
+  }
+}
+
+async function mountScene(level, spot) {
   const { createHouse } = await import('../../house/scene.js');
   tier.value = level;
   await nextTick();
@@ -149,7 +196,7 @@ async function startScene(level, spot) {
     onNear: (n) => { near.value = n; },
     onOpen: open,
     onLook: show,
-    onRoom: (id) => { room.value = id; },
+    onRoom: (id) => { room.value = id; maybeRing(); },
     onSpot: (s) => saveSpot(s),
     onLost: startFlat
   });
@@ -205,6 +252,8 @@ const stopWalking = () => { keys.clear(); house?.setDir({ x: 0, z: 0 }); };
 watch(panelOpen, (on) => {
   stopWalking();
   bagOpen.value = false;
+  if (on) indexOpen.value = false; // under the panel it would swallow the first Esc
+  else maybeRing();
   house?.pause(on);
 });
 
@@ -212,6 +261,8 @@ onMounted(async () => {
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', stopWalking);
+  window.addEventListener('pointerdown', onGesture);
+  window.addEventListener('keydown', onGesture);
   const updateNote = () => (note.value = lightNote(now()));
   updateNote();
   noteTimer = setInterval(updateNote, 60000);
@@ -228,20 +279,22 @@ onMounted(async () => {
     cores: navigator.hardwareConcurrency || 4,
     saveData: Boolean(navigator.connection?.saveData)
   });
-  if (level === 'static') { startFlat(); indexOpen.value = true; return; }
+  if (level === 'static') { startFlat(); return; }
   // the photo in the frame, before the room is drawn (but never wait long)
   const src = photoMedia.prague?.image;
   if (src) data.prague = await Promise.race([
     new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }),
     new Promise((res) => setTimeout(() => res(null), 1500))
   ]);
-  startScene(level, spot);
+  startScene(level, loadSpot()); // read again: a room picked in the index while waiting counts
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeyDown);
   window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('blur', stopWalking);
+  window.removeEventListener('pointerdown', onGesture);
+  window.removeEventListener('keydown', onGesture);
   cancelAnimationFrame(raf);
   clearInterval(noteTimer);
   resizeObs?.disconnect();
@@ -296,6 +349,43 @@ onBeforeUnmount(() => {
 .flat__spot:hover,
 .flat__spot:focus-visible {
   border-color: var(--gold-light);
+}
+
+.things {
+  position: absolute;
+  left: 50%;
+  top: 72px; /* clear of the light note, the index and the welcome card */
+  translate: -50% 0;
+  z-index: 3;
+}
+
+.things:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.things ul {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: min(720px, calc(100vw - 32px));
+  background: var(--frame);
+  border: 2px solid var(--gold);
+}
+
+.things button {
+  min-height: 40px;
+  padding: 0 12px;
+  font: 400 13px/1.2 var(--font-mono);
+  color: var(--panel-ink);
+  background: var(--panel-paper);
+  border: 1px solid var(--gold);
+  cursor: pointer;
 }
 
 .hud--note {

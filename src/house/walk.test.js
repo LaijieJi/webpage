@@ -79,3 +79,7 @@ test('facing follows the dominant axis and keeps the last view at rest', () => {
   expect(facingFor(0, -1, { view: 'front', flip: false }).view).toBe('back');
   expect(facingFor(0, 0, { view: 'back', flip: false })).toEqual({ view: 'back', flip: false });
 });
+
+test('Enter on the Index summary opens it instead of walking', () => {
+  expect(shouldHandleKey({ code: 'Enter', target: { tagName: 'SUMMARY' } }, {})).toBe(null);
+});

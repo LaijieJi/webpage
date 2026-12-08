@@ -24,6 +24,7 @@
       <section>
         <h2 class="index__h">Contact</h2>
         <ul>
+          <li><router-link to="/contact" @click="$emit('update:open', false)">the phone</router-link></li>
           <li><a href="mailto:contact@laijie.dev">email</a></li>
           <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">github</a></li>
           <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">linkedin</a></li>

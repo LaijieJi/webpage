@@ -2,9 +2,9 @@
   <!-- The notebook from the side table: entries written in by year, newest
        first. Everything is on the page; nothing waits for a hover. -->
   <div class="journal">
-    <header class="journal__head">
-      <h1 class="journal__title">The Journal</h1>
-      <p class="journal__lede">What I thought of the books I've read, and a few posts about other things.</p>
+    <header class="page-head">
+      <h1 class="page-title">The Journal</h1>
+      <p class="page-lede">What I thought of the books I've read, and a few posts about other things.</p>
     </header>
 
     <div class="tabs" role="group" aria-label="Show entries">
@@ -29,7 +29,7 @@
             <span class="line__title">{{ cardTitle(post) }}</span>
           </router-link>
           <span class="line__meta">
-            {{ cardStamp(post) }} · {{ post.readingTime }} min<template v-if="post.frontmatter.rating"> · {{ post.frontmatter.rating }}/5</template>
+            {{ cardStamp(post) }} | {{ post.readingTime }} min<template v-if="post.frontmatter.rating"> | {{ post.frontmatter.rating }}/5</template>
           </span>
           <p v-if="post.frontmatter.excerpt" class="line__excerpt">{{ post.frontmatter.excerpt }}</p>
         </li>
@@ -37,10 +37,10 @@
     </section>
 
     <section class="next">
-      <h2 class="next__label">Reading next</h2>
+      <h2 class="page-label">Reading next</h2>
       <p>
         <template v-for="(book, i) in readingList" :key="book.title">
-          <em>{{ book.title }}</em>, {{ book.author }}<template v-if="i < readingList.length - 1"> · </template>
+          <em>{{ book.title }}</em>, {{ book.author }}<template v-if="i < readingList.length - 1"> | </template>
         </template>
       </p>
       <router-link class="next__shelf" to="/shelf">everything I've read, on the shelf →</router-link>
@@ -92,15 +92,7 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 </script>
 
 <style scoped>
-.journal__title {
-  font: 400 clamp(40px, 6vw, 56px) / 1 var(--font-serif);
-}
 
-.journal__lede {
-  font: italic 400 19px/1.5 var(--font-serif);
-  margin: 12px 0 28px;
-  max-width: 48ch;
-}
 
 .tabs {
   display: flex;
@@ -213,11 +205,6 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
   font: 400 16px/1.6 var(--font-serif);
 }
 
-.next__label {
-  font: 400 13px/1 'Silkscreen', var(--font-mono);
-  color: var(--panel-faint);
-  margin-bottom: 10px;
-}
 
 .next__shelf {
   display: inline-flex;

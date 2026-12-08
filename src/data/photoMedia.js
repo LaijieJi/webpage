@@ -4,10 +4,10 @@
 import { munichImg, bavariaImg, leafImg, triesteImg, pragueImg } from './media.js';
 
 export const photoMedia = {
-  'hiking-bavaria': { image: bavariaImg.src, webp: bavariaImg.webp, ratio: bavariaImg.ratio, place: 'Herzogstand · ’26', coords: [47.61, 11.3] },
+  'hiking-bavaria': { image: bavariaImg.src, webp: bavariaImg.webp, ratio: bavariaImg.ratio, place: 'Herzogstand | ’26', coords: [47.61, 11.3] },
   'munich-landmarks': { image: munichImg.src, webp: munichImg.webp, ratio: munichImg.ratio, place: 'München', coords: [48.14, 11.58] },
-  'trieste': { image: triesteImg.src, webp: triesteImg.webp, ratio: triesteImg.ratio, place: 'Trieste · ’26', coords: [45.65, 13.78] },
-  'prague': { image: pragueImg.src, webp: pragueImg.webp, ratio: pragueImg.ratio, place: 'Praha · ’26', coords: [50.08, 14.43] }
+  'trieste': { image: triesteImg.src, webp: triesteImg.webp, ratio: triesteImg.ratio, place: 'Trieste | ’26', coords: [45.65, 13.78] },
+  'prague': { image: pragueImg.src, webp: pragueImg.webp, ratio: pragueImg.ratio, place: 'Praha | ’26', coords: [50.08, 14.43] }
 };
 
 export const fallbackMedia = { image: leafImg.src, webp: leafImg.webp, ratio: leafImg.ratio, place: '' };

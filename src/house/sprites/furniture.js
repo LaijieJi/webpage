@@ -148,7 +148,6 @@ export const FURNITURE = {
     draw(p) {
       p.box(8, 3, 7, 3, '#2c2a30'); p.px(17, 4, '#c03a3a'); p.box(4, 5, 16, 8, '#2c2a30', 1.5);
       p.disc(12, 9, 3, '#3d3b44'); p.disc(12, 9, 1, '#4f86a0'); p.px(11, 8, '#d8f0f8');
-      p.rect(26, 9, 14, 3, '#e6d7aa'); p.rect(31, 9, 1, 3, '#c9b98a');
       p.box(0, 12, 46, 4, '#7a5234'); p.box(2, 16, 3, 14, WOOD_DARK); p.box(41, 16, 3, 14, WOOD_DARK);
       p.rect(4, 24, 38, 2, WOOD_DARK);
     }
@@ -178,6 +177,17 @@ export const FURNITURE = {
       p.box(3, 3, 24, 53, '#7a5234'); p.rect(6, 7, 18, 16, '#6e4a2f'); p.rect(6, 28, 18, 22, '#6e4a2f');
       p.box(1, 18, 28, 4, '#8a6440'); p.box(1, 36, 28, 4, '#8a6440');
       p.box(8, 24, 14, 7, '#e6d7aa'); p.rect(10, 26, 10, 1, '#7a5c40'); p.rect(10, 28, 7, 1, '#7a5c40');
+    }
+  },
+
+  // An old red bell phone with a dial: the way to reach him.
+  phone: {
+    w: 16, h: 12,
+    draw(p) {
+      p.box(0, 0, 4, 3, '#a4232a'); p.box(12, 0, 4, 3, '#a4232a'); p.rect(3, 1, 10, 2, '#8e1d24');
+      p.box(2, 4, 12, 8, '#a4232a'); p.rect(3, 4, 10, 1, '#c8454c');
+      p.disc(8, 8, 3, '#eadfc4'); p.disc(8, 8, 1, '#a4232a');
+      p.px(6, 6, '#6a1218'); p.px(10, 6, '#6a1218'); p.px(5, 8, '#6a1218'); p.px(11, 8, '#6a1218'); p.px(8, 5, '#6a1218');
     }
   },
 

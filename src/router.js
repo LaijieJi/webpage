@@ -5,6 +5,7 @@ import { loadPhotoBody } from './data/photography.js';
 // Every other view loads on demand. HomeView stays eager: it is the entry route,
 // so splitting it would only add a round trip before the first paint.
 const MeView = () => import('./views/MeView.vue');
+const ContactView = () => import('./views/ContactView.vue');
 const ProjectsView = () => import('./views/ProjectsView.vue');
 const BlogIndexView = () => import('./views/BlogIndexView.vue');
 const BlogPostView = () => import('./views/BlogPostView.vue');
@@ -16,6 +17,7 @@ const NotFoundView = () => import('./views/NotFoundView.vue');
 export const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/me', name: 'me', component: MeView },
+  { path: '/contact', name: 'contact', component: ContactView },
   { path: '/projects', name: 'projects', component: ProjectsView },
   { path: '/blog', name: 'blog', component: BlogIndexView },
   // An entry's page waits for its text (meta.load, see loadEntry below).

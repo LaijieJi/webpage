@@ -4,7 +4,7 @@ import { ROOMS, START } from './rooms.js';
 import { blocked } from './walk.js';
 import { FURNITURE } from './sprites/furniture.js';
 
-const statics = ['/', '/me', '/projects', '/blog', '/shelf', '/photography'];
+const statics = ['/', '/me', '/contact', '/projects', '/blog', '/shelf', '/photography'];
 const exists = (r) => statics.includes(r)
   || (r.startsWith('/blog/') && fs.existsSync(`src/posts/${r.slice(6)}.md`))
   || (r.startsWith('/photography/') && fs.existsSync(`src/photography/${r.slice(13)}.md`));
@@ -41,4 +41,10 @@ test('floor objects stand inside their room', () => {
     expect(Math.abs(o.x) + o.block[0] / 2).toBeLessThanOrEqual(r.w / 2);
     expect(Math.abs(o.z) + o.block[1] / 2).toBeLessThanOrEqual(r.d / 2);
   }));
+});
+
+test('the entrance has a phone, standing on the console, that opens the contact card', () => {
+  const phone = ROOMS.entrance.objects.find((o) => o.id === 'phone');
+  expect(phone.opens).toBe('/contact');
+  expect(phone.y).toBeGreaterThan(0);
 });

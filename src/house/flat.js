@@ -28,7 +28,7 @@ export function layoutFlat(room, width) {
     if (o.wall) push('object', o, along(o.wall, o.at), WALL_H - o.y, sw, sh);
     else {
       const floorY = WALL_H + ((o.z + d / 2) / d) * FLOOR_H; // nearer things stand lower
-      push('object', o, along('back', o.x), floorY - sh / 2, sw, sh);
+      push('object', o, along('back', o.x), floorY - sh / 2 - (o.y || 0), sw, sh);
     }
   });
   room.doors.forEach((door) => {

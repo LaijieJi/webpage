@@ -189,7 +189,7 @@ if (post.value) {
   height: 13px;
   margin-left: -6.5px;
   border-radius: 50%;
-  background: var(--mat);
+  background: var(--paper);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
@@ -588,13 +588,6 @@ if (post.value) {
 .post--garage {
   --accent: var(--garage);
   --accent2: #7d1417;
-}
-
-/* A dark red disappears at night: lift both garage reds. */
-:root[data-theme='dark'] .post--garage {
-  --accent2: #c9474b;
-  --odo-tile: #0d0f0e; /* odometer digits stay white on black */
-  --odo-digit: var(--ink);
 }
 
 .post__body :deep(.plate) {
