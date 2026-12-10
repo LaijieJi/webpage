@@ -112,8 +112,19 @@ function walk(line) {
 }
 function show(t) {
   toast.value = t;
+  armToast(t.more ? 6000 : 2600); // time to use it again
+}
+// a note's time only runs while the tab is seen: switch away and it is still there when you come back
+let toastLeft = 0, toastFrom = 0;
+function armToast(ms) {
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.value = null), t.more ? 6000 : 2600); // time to use it again
+  toastLeft = ms; toastFrom = performance.now();
+  toastTimer = setTimeout(() => (toast.value = null), ms);
+}
+function onVisibility() {
+  if (!toast.value) return;
+  if (document.visibilityState === 'hidden') { clearTimeout(toastTimer); toastLeft -= performance.now() - toastFrom; }
+  else armToast(Math.max(800, toastLeft));
 }
 // an object: open it, show its note, or (used again while its note shows) follow the note's link
 function useThing(item) {
@@ -283,6 +294,7 @@ onMounted(async () => {
   window.addEventListener('blur', stopWalking);
   window.addEventListener('pointerdown', onGesture);
   window.addEventListener('keydown', onGesture);
+  document.addEventListener('visibilitychange', onVisibility);
   // underground, the light has nothing to do with the sky
   const updateNote = () => (lightLine.value = ROOMS[room.value]?.underground ? lightNote(now()).replace(/^[^|]+/, 'under the street ').replace(/[^|]+$/, ' strip lights') : lightNote(now()));
   watch(room, updateNote);
@@ -318,6 +330,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('blur', stopWalking);
   window.removeEventListener('pointerdown', onGesture);
   window.removeEventListener('keydown', onGesture);
+  document.removeEventListener('visibilitychange', onVisibility);
   cancelAnimationFrame(raf);
   clearInterval(noteTimer);
   resizeObs?.disconnect();
@@ -335,7 +348,7 @@ onBeforeUnmount(() => {
 }
 
 .stage--behind {
-  filter: blur(6px) brightness(0.65);
+  filter: blur(4px) brightness(0.65);
 }
 
 .stage__gl {
@@ -369,9 +382,14 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.flat__spot:hover,
 .flat__spot:focus-visible {
   border-color: var(--gold-light);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flat__spot:hover {
+    border-color: var(--gold-light);
+  }
 }
 
 .things {
@@ -454,7 +472,7 @@ onBeforeUnmount(() => {
   pointer-events: none;
   padding: 11px 16px;
   font: 400 13px/1.45 var(--font-mono);
-  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out); /* leaving: quick */
 }
 
 /* below the name card and the index, where those would cover it */
@@ -467,6 +485,7 @@ onBeforeUnmount(() => {
 .toast--on {
   opacity: 1;
   transform: translate(-50%, 0);
+  transition-duration: 0.25s; /* arriving */
 }
 
 .toast b {
@@ -491,12 +510,6 @@ onBeforeUnmount(() => {
 .via--on {
   opacity: 1;
   transition-duration: 0.15s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .via {
-    transition: none;
-  }
 }
 
 .toast i {
@@ -525,10 +538,4 @@ onBeforeUnmount(() => {
 }
 
 
-@media (prefers-reduced-motion: reduce) {
-  .stage,
-  .toast {
-    transition: none;
-  }
-}
 </style>

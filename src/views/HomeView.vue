@@ -1,16 +1,17 @@
 <template>
   <!-- Not a panel: the house is the page. A card says whose it is and how to
        get around, then folds into his name and the light, out of the way. -->
-  <section class="welcome paper-card" :class="{ 'welcome--folded': folded }" aria-labelledby="welcome-name">
+  <section class="welcome paper-card" :class="{ 'welcome--folded': folded, 'welcome--instant': instant }" aria-labelledby="welcome-name">
     <h1 id="welcome-name" class="welcome__name"><router-link to="/me">Laijie Ji</router-link></h1>
     <p v-if="lightLine" class="welcome__light" aria-hidden="true">{{ lightLine }}</p>
-    <Transition name="fold" :css="!instant">
-      <div v-show="!folded" class="welcome__more">
+    <!-- folding: its height and its opacity go together, as one gesture -->
+    <div class="welcome__more" :inert="folded || undefined">
+      <div class="welcome__inner">
         <p class="welcome__line">Software developer in Valencia, working through a master's in AI at the UPV.</p>
         <router-link class="welcome__link" to="/me">who I am →</router-link>
         <p class="welcome__hint"><span>WASD or tap to walk | E to open</span> <span>I bag | M index</span></p>
       </div>
-    </Transition>
+    </div>
   </section>
 </template>
 
@@ -70,16 +71,38 @@ useSeo({
   width: min(340px, calc(100vw - 150px)); /* clear of the index button */
   padding: 12px 14px;
   pointer-events: auto;
+  transition: padding 0.2s var(--ease-out);
 }
 
 .welcome--folded {
-  width: auto;
-  max-width: min(340px, calc(100vw - 150px));
   padding: 8px 12px;
+}
+
+.welcome__more {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+}
+
+.welcome__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.welcome--folded .welcome__more {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* already welcomed this session: folded from the start, nothing to watch */
+.welcome--instant,
+.welcome--instant * {
+  transition: none !important;
 }
 
 .welcome__name {
   font: 500 22px/1.1 var(--font-serif);
+  transition: font-size 0.2s var(--ease-out);
 }
 
 .welcome--folded .welcome__name {
@@ -91,9 +114,11 @@ useSeo({
   text-decoration: none;
 }
 
-.welcome__name a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .welcome__name a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .welcome__light {
@@ -144,18 +169,4 @@ useSeo({
   color: var(--panel-faint);
 }
 
-.fold-leave-active {
-  transition: opacity 0.18s var(--ease-out), translate 0.18s var(--ease-out);
-}
-
-.fold-leave-to {
-  opacity: 0;
-  translate: 0 -4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fold-leave-active {
-    transition: none;
-  }
-}
 </style>

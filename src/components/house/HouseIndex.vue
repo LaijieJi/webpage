@@ -126,10 +126,15 @@ const onToggle = () => emit('update:open', el.value.open);
   cursor: pointer;
 }
 
-.index a:hover,
-.index__room:hover,
 .index__room[aria-current] {
   text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .index a:hover,
+  .index__room:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .index__room[aria-current]::before {

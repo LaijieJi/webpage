@@ -87,8 +87,10 @@ onMounted(async () => {
   z-index: 2;
 }
 
-.panel__close:hover {
-  border-color: var(--panel-ink);
+@media (hover: hover) and (pointer: fine) {
+  .panel__close:hover {
+    border-color: var(--panel-ink);
+  }
 }
 
 .panel__close kbd {
