@@ -39,10 +39,27 @@ export const ROOMS = {
       { id: 'nameplate', sprite: 'nameplate', wall: 'back', at: -1.5, y: 1.6, name: 'Laijie Ji', sub: 'who I am', opens: '/me' },
       { id: 'map', sprite: 'mapBoard', wall: 'back', at: 0.1, y: 2.4, name: 'The map', sub: 'one pin per trip', opens: '/photography' },
       // stands on the console (its top is 0.75 up)
-      { id: 'phone', sprite: 'phone', x: 3.9, z: -2.82, y: 0.75, block: [0.3, 0.2], name: 'The phone', sub: 'leave a message', opens: '/contact' },
+      {
+        id: 'phone', sprite: 'phone', x: 3.9, z: -2.85, y: 0.75, block: [0.7, 0.45], name: 'The phone', sub: 'leave a message', opens: '/contact',
+        // the body with its dial, the handset in its cradle across the top
+        blocks: [
+          { size: [0.5, 0.24, 0.38], at: [0, 0, 0], color: '#a4232a', front: 'phoneDial', face: 'pz' },
+          { size: [0.64, 0.09, 0.14], at: [0, 0.24, -0.02], color: '#8e1d24' },
+          { size: [0.15, 0.09, 0.2], at: [-0.25, 0.3, -0.02], color: '#a4232a' },
+          { size: [0.15, 0.09, 0.2], at: [0.25, 0.3, -0.02], color: '#a4232a' }
+        ]
+      },
       { id: 'coat-rack', sprite: 'coatRack', x: -4.45, z: 0.6, block: [0.8, 0.4], name: 'The coat rack', sub: '', note: "Where the bag hangs when I'm home." }
     ],
-    [{ sprite: 'console', x: 3.9, z: -2.9, block: [1.9, 0.5] }, { sprite: 'sconce', wall: 'back', at: 3.9, y: 2.25 }],
+    [{
+      sprite: 'console', x: 3.9, z: -2.9, block: [1.9, 0.5],
+      // the top, four legs, the rail between the front ones
+      blocks: [
+        { size: [1.9, 0.14, 0.5], at: [0, 0.61, 0], color: '#7a5234' },
+        ...[[-0.82, -0.17], [0.82, -0.17], [-0.82, 0.17], [0.82, 0.17]].map(([x, z]) => ({ size: [0.12, 0.61, 0.12], at: [x, 0, z], color: '#6e4a2f' })),
+        { size: [1.52, 0.08, 0.05], at: [0, 0.17, 0.17], color: '#6e4a2f' }
+      ]
+    }, { sprite: 'sconce', wall: 'back', at: 3.9, y: 2.25 }],
     // no window: the back wall is the living room's. The light is the sconce over the console.
     { lamp: [3.9, 2.5, -2.5], lampGlow: [3.9, 2.2, -3.4] }
   ),
@@ -122,9 +139,32 @@ export const ROOMS = {
     [{ id: 'to-entrance', to: 'entrance', wall: 'left', at: 0 }],
     [
       // a Kallax: the lucky cat and the bonsai on top, the camera in the top cube
-      { id: 'camera', sprite: 'kallax', x: -4.2, z: -3.0, block: [0.8, 0.45], name: 'The camera', sub: 'one frame from each trip', opens: '/photography' },
+      {
+        id: 'camera', sprite: 'kallax', x: -4.2, z: -3.05, block: [0.8, 0.45], name: 'The camera', sub: 'one frame from each trip', opens: '/photography',
+        // the shelf, the camera in its top cube; on top, the LEGO lucky cat and bonsai
+        blocks: [
+          { size: [0.71, 1.71, 0.4], at: [0, 0, 0], color: '#ece8de', front: 'kallaxFront', face: 'pz' },
+          { size: [0.25, 0.33, 0.18], at: [-0.17, 1.71, 0.02], color: '#f4efe6', front: 'luckyCat', face: 'pz' },
+          { size: [0.33, 0.37, 0.26], at: [0.16, 1.71, -0.02], color: '#4c7a46', front: 'bonsai', face: 'pz' }
+        ]
+      },
       // the bedroom is the study too: the desk, the master's notes, the drone
-      { id: 'desk', sprite: 'bedroomDesk', x: -2.3, z: -3.15, block: [2.6, 0.6], name: 'The desk', sub: "projects and the master's", opens: '/projects' },
+      {
+        id: 'desk', sprite: 'bedroomDesk', x: -2.3, z: -3.15, block: [2.7, 0.65], name: 'The desk', sub: "projects and the master's", opens: '/projects',
+        // legs on the left, the drawer unit on the right; on top the monitor, the Mac and the PC
+        blocks: [
+          { size: [2.67, 0.12, 0.62], at: [0, 0.88, 0], color: '#e8e2d4' },
+          { size: [0.1, 0.88, 0.1], at: [-1.22, 0, -0.22], color: '#d8d2c4' },
+          { size: [0.1, 0.88, 0.1], at: [-1.22, 0, 0.22], color: '#d8d2c4' },
+          { size: [1.0, 0.88, 0.58], at: [0.82, 0, 0], color: '#ece8de', front: 'drawerFront', face: 'pz' },
+          { size: [1.25, 0.79, 0.06], at: [-0.6, 1.24, -0.14], color: '#2c2a30', front: 'monitorScreen', face: 'pz' },
+          { size: [0.08, 0.24, 0.06], at: [-0.6, 1.0, -0.18], color: '#2c2a30' },
+          { size: [0.5, 0.04, 0.22], at: [-0.6, 1.0, -0.12], color: '#3a3845' },
+          { size: [0.46, 0.03, 0.3], at: [0.22, 1.0, 0.1], color: '#c8ccd4' },
+          { size: [0.38, 0.29, 0.03], at: [0.22, 1.03, -0.04], color: '#b8bcc4', front: 'macScreen', face: 'pz' },
+          { size: [0.75, 0.96, 0.5], at: [0.9, 1.0, -0.04], color: '#f2efe8', front: 'pcFront', face: 'pz' }
+        ]
+      },
       { id: 'notes', sprite: 'notesBoard', wall: 'right', at: -1.4, y: 2.2, depth: 0.08, name: 'Notes', sub: '', note: "The master's in AI, Pattern Recognition and Digital Imaging, at the UPV." },
       { id: 'drone', sprite: 'droneShelf', wall: 'right', at: 1.4, y: 2.0, depth: 0.3, ledge: 22, name: 'The drone', sub: '', note: 'A wooden drone we built as a team for Technology class. It flew.' }
     ],

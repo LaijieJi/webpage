@@ -226,3 +226,18 @@ test('the football lives in the built-in closet, flush with the back wall, just 
     .map((o) => [(o.at ?? o.x) - FURNITURE[o.sprite].w / 48, (o.at ?? o.x) + FURNITURE[o.sprite].w / 48, o.id || o.sprite]).sort((a, b) => a[0] - b[0]);
   spans.slice(1).forEach((s, i) => expect(s[0], `${spans[i][2]} / ${s[2]}`).toBeGreaterThanOrEqual(spans[i][1]));
 });
+
+test('the console and its phone, the Kallax and the desk are built with depth, inside their footprints', () => {
+  const ent = ROOMS.entrance, bed = ROOMS.bedroom;
+  const table = ent.decor.find((o) => o.sprite === 'console'), phone = ent.objects.find((o) => o.id === 'phone');
+  const kallax = bed.objects.find((o) => o.id === 'camera'), desk = bed.objects.find((o) => o.id === 'desk');
+  [[table, 5], [phone, 2], [kallax, 3], [desk, 6]].forEach(([o, n]) => {
+    expect(o.blocks?.length, o.sprite).toBeGreaterThanOrEqual(n);
+    o.blocks.forEach(({ size: [w, , d], at: [x, , z] }) => {
+      expect(Math.abs(x) + w / 2, o.sprite).toBeLessThanOrEqual(o.block[0] / 2 + 0.01);
+      expect(Math.abs(z) + d / 2, o.sprite).toBeLessThanOrEqual(o.block[1] / 2 + 0.01);
+    });
+  });
+  const top = Math.max(...table.blocks.map(({ size, at }) => at[1] + size[1]));
+  expect(phone.y).toBeCloseTo(top); // standing on the table, not floating in or above it
+});

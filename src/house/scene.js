@@ -169,6 +169,8 @@ export function createHouse(canvas, opts) {
   renderer.setPixelRatio(full ? Math.min(devicePixelRatio, 2) : 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // shadows are redrawn only when something casting one moves (see frame): the lamp's alone costs six renders
+  renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -210,7 +212,7 @@ export function createHouse(canvas, opts) {
 
   let room = null, group = null, items = [], view = [], shaft = [], dust = null, dustSeed = [], lampHalo = null;
   let pos = { x: 0, z: 0 }, facing = { view: 'front', flip: false }, dir = { x: 0, z: 0 }, target = null, targetItem = null;
-  let near = null, paused = false, drawn = false, ringUntil = 0, walkT = 0, lastSpot = 0, light = null, lightAt = 0, first = true, raf = 0, last = performance.now();
+  let near = null, paused = false, drawn = false, ringUntil = 0, shadowsStale = true, lastTex = null, lastTurn = 0, walkT = 0, lastSpot = 0, light = null, lightAt = 0, first = true, raf = 0, last = performance.now();
   const look = new THREE.Vector3();
 
   const disposeGroup = () => {
@@ -366,6 +368,7 @@ export function createHouse(canvas, opts) {
   }
 
   function relight() {
+    shadowsStale = true;
     light = lightIn(room, houseLightAt(now()));
     lightAt = performance.now();
     ambient.color.set(light.ambient.color); ambient.intensity = light.ambient.intensity;
@@ -397,6 +400,7 @@ export function createHouse(canvas, opts) {
   }
 
   function enterRoom(id, via) {
+    shadowsStale = true;
     const prev = room?.id;
     build(id);
     const back = room.doors.find((x) => x.to === (via || prev));
@@ -493,6 +497,11 @@ export function createHouse(canvas, opts) {
       a.needsUpdate = true;
     }
     if (!reducedMotion && light) lamp.intensity = light.lamp * (1 + Math.sin(t / 900) * 0.03);
+    // the camera doesn't change a shadow; the character, its turn and step, and the ringing phone do
+    const shaking = t < ringUntil;
+    renderer.shadowMap.needsUpdate = shadowsStale || moving || shaking || tex !== lastTex || Math.abs(me.rotation.y - lastTurn) > 1e-4;
+    shadowsStale = shaking; // once more when it stops, to put the phone's shadow back
+    lastTex = tex; lastTurn = me.rotation.y;
     composer ? composer.render() : renderer.render(scene, camera);
   }
 

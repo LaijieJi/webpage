@@ -75,6 +75,7 @@ import { makeSprite } from '../../house/pixel.js';
 import { shelfCount } from '../../data/shelf.js';
 import photoEntries from '../../data/photography.js';
 import { photoMedia } from '../../data/photoMedia.js';
+import { pragueImg } from '../../data/media.js';
 
 const router = useRouter();
 const { panelOpen, closePanel } = usePanel();
@@ -304,7 +305,7 @@ onMounted(async () => {
   });
   if (level === 'static') { startFlat(); return; }
   // the photo in the frame, before the room is drawn (but never wait long)
-  const src = photoMedia.prague?.image;
+  const src = pragueImg.small; // 33 KB, not the 390 KB photo
   if (src) data.prague = await Promise.race([
     new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }),
     new Promise((res) => setTimeout(() => res(null), 1500))

@@ -330,6 +330,49 @@ export const FURNITURE = {
 
   // A white Kallax in the bedroom: the lucky cat and the LEGO bonsai on top;
   // the camera, the keyboard and the organiser box in its three cubes.
+  // faces for the furniture built in 3D (the whole sprites above stay for the flat house)
+  phoneDial: {
+    w: 12, h: 6,
+    draw(p) { p.rect(0, 0, 12, 6, '#a4232a'); p.rect(0, 0, 12, 1, '#c8454c'); p.disc(6, 3, 2, '#eadfc4'); p.px(6, 3, '#a4232a'); p.px(4, 2, '#6a1218'); p.px(8, 2, '#6a1218'); }
+  },
+  kallaxFront: {
+    w: 17, h: 41,
+    draw(p) {
+      p.box(0, 0, 17, 41, '#ece8de');
+      [2, 15, 28].forEach((y) => { p.rect(2, y, 13, 11, '#3a3440'); p.rect(2, y, 13, 1, '#2a2530'); });
+      p.box(6, 5, 4, 2, '#2c2a30'); p.box(4, 7, 9, 5, '#2c2a30'); p.disc(8, 9, 2, '#3d3b44'); p.px(8, 9, '#4f86a0'); p.px(11, 7, '#c03a3a'); // the camera
+      p.box(3, 22, 11, 3, '#2e2e36'); p.dither(4, 22, 9, 1, '#d8d2c4'); p.px(12, 22, '#c0302a'); // the keyboard
+      p.box(3, 29, 11, 9, '#8a8478'); p.rect(7, 31, 3, 1, '#5a554c'); // the organiser
+    }
+  },
+  luckyCat: {
+    w: 6, h: 8,
+    draw(p) { p.box(0, 1, 5, 7, '#f4efe6'); p.px(0, 0, '#f4efe6'); p.px(4, 0, '#f4efe6'); p.rect(5, 1, 1, 3, '#f4efe6'); p.px(1, 3, '#2a2330'); p.px(3, 3, '#2a2330'); p.rect(0, 5, 5, 1, '#c0302a'); p.px(2, 6, '#d4b06a'); }
+  },
+  bonsai: {
+    w: 8, h: 9,
+    draw(p) { p.box(0, 0, 8, 4, '#4c7a46'); p.dither(0, 1, 8, 3, '#3d6438'); p.line(4, 6, 3, 4, '#5a3e26'); p.box(1, 6, 7, 3, '#6b4a3a'); }
+  },
+  drawerFront: {
+    w: 24, h: 21,
+    draw(p) { p.box(0, 0, 24, 21, '#ece8de'); [5, 10, 15].forEach((y) => p.rect(1, y, 22, 1, '#c9c3b4')); }
+  },
+  monitorScreen: {
+    w: 30, h: 19,
+    draw(p) {
+      p.box(0, 0, 30, 19, '#2c2a30'); p.rect(2, 2, 26, 14, '#1d2b3a');
+      [[4, 4, 12, '#7fb4e0'], [4, 6, 18, '#c9c9d4'], [6, 8, 14, '#6fd49a'], [6, 10, 9, '#c9c9d4'], [4, 12, 16, '#e0c070']].forEach(([x, y, w, c]) => p.rect(x, y, w, 1, c));
+    }
+  },
+  pcFront: {
+    w: 18, h: 23,
+    draw(p) { p.box(0, 0, 18, 23, '#f2efe8'); p.rect(2, 2, 12, 19, '#b9c9d4'); p.dither(2, 2, 12, 19, '#a9bccb'); p.rect(3, 12, 10, 3, '#2c2a30'); p.disc(8, 6, 2, '#e6eef4'); p.px(8, 6, '#9fb4c4'); p.rect(15, 3, 2, 17, '#d8d2c4'); }
+  },
+  macScreen: {
+    w: 9, h: 7,
+    draw(p) { p.box(0, 0, 9, 7, '#b8bcc4'); p.rect(1, 1, 7, 5, '#26303c'); }
+  },
+
   kallax: {
     w: 17, h: 50,
     draw(p) {
