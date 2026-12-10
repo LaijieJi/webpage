@@ -2,8 +2,8 @@
   <!-- The short way round: every room and every section, as plain links.
        A <details>, so it opens without JavaScript too. -->
   <details ref="el" class="index" :open="open" @toggle="onToggle">
-    <summary class="index__summary">Index <kbd>M</kbd></summary>
-    <nav class="index__body" aria-label="Index">
+    <summary class="index__summary paper-card">Index <kbd class="paper-key">M</kbd></summary>
+    <nav class="index__body paper-card" aria-label="Index">
       <section>
         <h2 class="index__h">Rooms</h2>
         <ul>
@@ -75,11 +75,8 @@ const onToggle = () => emit('update:open', el.value.open);
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 0 14px;
-  font: 400 14px/1 'Silkscreen', var(--font-mono);
-  color: var(--gold-light);
-  background: var(--frame);
-  border: 2px solid var(--gold);
+  padding: 0 12px;
+  font: 400 13px/1 var(--font-mono);
   cursor: pointer;
 }
 
@@ -87,26 +84,20 @@ const onToggle = () => emit('update:open', el.value.open);
   display: none;
 }
 
-.index__summary kbd {
-  font: 500 11px/1 var(--font-mono);
-  padding: 2px 5px;
-  border: 1px solid var(--gold);
-}
 
 .index__body {
   margin-top: 8px;
   display: grid;
   grid-template-columns: repeat(3, auto);
   gap: 20px 28px;
-  padding: 18px 22px;
-  background: var(--panel-paper);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 0 4px var(--frame);
+  padding: 16px 20px;
 }
 
 .index__h {
-  font: 400 12px/1 'Silkscreen', var(--font-mono);
-  color: var(--panel-ink);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--panel-faint);
   margin-bottom: 10px;
 }
 
@@ -124,7 +115,7 @@ const onToggle = () => emit('update:open', el.value.open);
 
 .index a,
 .index__room {
-  font: 400 15px/1.3 var(--font-mono);
+  font: 400 16px/1.3 var(--font-serif);
   color: var(--panel-ink);
   text-decoration: underline;
   text-decoration-color: rgb(42 35 48 / 0.35);

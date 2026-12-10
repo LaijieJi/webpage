@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="bag" role="dialog" aria-modal="false" aria-labelledby="bag-title" @pointerdown.stop>
+  <div v-if="open" class="bag paper-card" role="dialog" aria-modal="false" aria-labelledby="bag-title" @pointerdown.stop>
     <div class="bag__head">
       <h2 id="bag-title" class="bag__title">In the bag</h2>
       <span class="bag__sub">what I carry every day</span>
@@ -26,8 +26,8 @@
       <div class="bag__detail" aria-live="polite">
         <b>{{ current.name }}</b>
         <span>{{ current.sub }}</span>
-        <button v-if="current.opens" type="button" class="bag__use" @click="use">Open <kbd>E</kbd></button>
-        <button v-else-if="current.music" type="button" class="bag__use" :aria-pressed="music" @click="use">{{ music ? 'Stop the music' : 'Put some music on' }} <kbd>E</kbd></button>
+        <button v-if="current.opens" type="button" class="bag__use" @click="use">Open <kbd class="paper-key">E</kbd></button>
+        <button v-else-if="current.music" type="button" class="bag__use" :aria-pressed="music" @click="use">{{ music ? 'Stop the music' : 'Put some music on' }} <kbd class="paper-key">E</kbd></button>
         <i v-else>just carried</i>
       </div>
     </div>
@@ -92,6 +92,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 </script>
 
 <style scoped>
+
 .bag {
   position: absolute;
   left: 50%;
@@ -100,11 +101,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   width: min(620px, calc(100vw - 24px));
   z-index: 4;
   pointer-events: auto;
-  background: var(--frame);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 0 4px rgb(18 14 30 / 0.7), 0 20px 50px rgb(0 0 0 / 0.5);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35), 0 20px 50px rgb(0 0 0 / 0.45);
   padding: 18px 20px 14px;
-  color: var(--gold-light);
 }
 
 .bag__head {
@@ -115,13 +113,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 }
 
 .bag__title {
-  font: 400 17px/1 'Silkscreen', var(--font-mono);
-  color: var(--gold-light);
+  font: 400 22px/1 var(--font-serif);
+  color: var(--panel-ink);
 }
 
 .bag__sub {
-  font: 400 13px/1 var(--font-mono);
-  color: #d6ccb4;
+  font: 400 12px/1 var(--font-mono);
+  color: var(--panel-faint);
 }
 
 .bag__body {
@@ -143,8 +141,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   display: grid;
   place-items: center;
   padding: 0;
-  background: var(--panel-paper);
-  border: 2px solid #c9b48c;
+  background: rgb(42 35 48 / 0.06);
+  border: 1px solid rgb(42 35 48 / 0.2);
+  border-radius: 3px;
   cursor: pointer;
 }
 
@@ -153,27 +152,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 }
 
 .slot--on {
-  border-color: var(--panel-ink);
-  box-shadow: inset 0 0 0 2px var(--panel-ink);
+  border-color: var(--panel-ink); /* gold alone is too faint on paper */
+  box-shadow: inset 0 0 0 1px var(--panel-ink);
+  background: rgb(184 155 94 / 0.16);
 }
 
 .slot--empty {
   cursor: default;
-  background: #d9cdb2;
-  border-color: #b8a985;
+  background: rgb(42 35 48 / 0.03);
+  border-style: dashed;
 }
 
 .bag__detail b {
   display: block;
-  font: 400 15px/1.3 'Silkscreen', var(--font-mono);
-  color: var(--gold-light);
+  font: 500 17px/1.2 var(--font-serif);
+  color: var(--panel-ink);
   margin-bottom: 6px;
 }
 
 .bag__detail span {
   display: block;
-  font: 400 14px/1.5 var(--font-mono);
-  color: #eee4cc;
+  font: 400 13px/1.5 var(--font-mono);
+  color: var(--muted);
 }
 
 .bag__detail i,
@@ -182,30 +182,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  font: 400 13px/1 var(--font-mono);
+  font: 400 12px/1 var(--font-mono);
   font-style: normal;
-  color: #b8e6bf;
+  color: var(--panel-faint);
 }
 
 .bag__use {
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 12px;
   background: var(--panel-paper);
   color: var(--panel-ink);
-  border: 2px solid var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgb(42 35 48 / 0.2);
   cursor: pointer;
 }
 
-.bag__use kbd {
-  font: inherit;
-  font-size: 11px;
-  padding: 1px 4px;
-  border: 1px solid rgb(42 35 48 / 0.4);
-}
 
 .bag__foot {
   font: 400 12px/1 var(--font-mono);
-  color: #b3a98f;
+  color: var(--panel-faint);
   margin-top: 14px;
 }
 

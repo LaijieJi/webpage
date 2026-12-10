@@ -24,3 +24,12 @@ test('fast frames never trip', () => {
   for (let i = 0; i < 20; i++) feed(16);
   expect(n).toBe(0);
 });
+
+test('a laptop stuck at 20 or 30 fps steps down; a steady 30 stays', () => {
+  for (const [ms, trips] of [[50, 1], [40, 1], [33.3, 0]]) {
+    let n = 0;
+    const feed = watchFrames(() => n++, { frames: 5 });
+    for (let i = 0; i < 10; i++) feed(ms);
+    expect(n, `${ms} ms`).toBe(trips);
+  }
+});

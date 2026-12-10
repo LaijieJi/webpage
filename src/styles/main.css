@@ -7,7 +7,7 @@
   --font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* The panels' palette: ink on parchment. Every pair here passes AA on
-     --panel-paper (#efe6d0): ink 12:1, muted 7.3:1, faint 5.6:1, accents 5+:1. */
+     --panel-paper (#efe6d0): ink 12:1, muted 7.3:1, faint 4.98:1, accents 5+:1. */
   --ink: #2a2330;
   --muted: #4f4540;
   --faint: #6b5f55;
@@ -164,10 +164,12 @@ em { font-style: italic; }
   margin-bottom: 36px;
 }
 
-/* One type scale for every panel: a pixel label, a serif title, an italic lede,
+/* One type scale for every panel: a mono label, a serif title, an italic lede,
    serif body, mono for small facts. */
 .page-label {
-  font: 400 13px/1 'Silkscreen', var(--font-mono);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--faint);
   margin: 0 0 10px;
 }
@@ -184,6 +186,34 @@ em { font-style: italic; }
   max-width: 48ch;
   font: italic 400 19px/1.5 var(--font-serif);
   color: var(--muted);
+}
+
+/* The house's interface is the panels' paper: one surface, one set of sizes.
+   Pixel art belongs to the world, never to the interface. */
+.paper-card {
+  background: var(--panel-paper);
+  color: var(--panel-ink);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+.paper-name {
+  font: 500 15px/1.2 var(--font-serif);
+}
+
+.paper-key {
+  display: inline-block;
+  font: 500 11px/1 var(--font-mono);
+  color: var(--panel-ink);
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  padding: 2px 5px;
+}
+
+.paper-card:focus-visible {
+  outline-color: var(--panel-ink); /* inside the card: outside, over the room, it would barely show */
+  outline-offset: -4px;
 }
 
 :focus-visible {

@@ -133,7 +133,7 @@ export const ROOMS = {
       { sprite: 'stripLight', x: 0.6, z: -1.6, y: 3.3 },
       { sprite: 'stripLight', x: -3.4, z: 0.2, y: 3.3 }
     ],
-    { lamp: [0.6, 3.0, -1.0], lampGlow: [0.6, 3.38, -1.55], lampColor: '#dfe8ff', underground: true, style: 'garage', bays: [[-1.9, 3.1, -0.95], [-4.9, -2.5, 0.7]] }
+    { lamp: [0.6, 3.0, -1.0], lampGlow: [0.6, 3.12, -1.55], lampColor: '#dfe8ff', underground: true, style: 'garage', bays: [[-1.9, 3.1, -0.95], [-4.9, -2.5, 0.7]] }
   ),
   bedroom: room('bedroom', 'Bedroom', true, 10, 7,
     [{ id: 'to-entrance', to: 'entrance', wall: 'left', at: 0 }],
@@ -174,7 +174,7 @@ export const ROOMS = {
       { sprite: 'nightstand', x: 3.15, z: -3.15, block: [0.7, 0.5] }
     ],
     // the paper lamp on the nightstand lights the room at night
-    { window: { at: 1.6, y: 2.3, view: 'gallery' }, lamp: [3.15, 2.3, -1.7], lampGlow: [3.15, 0.88, -3.1] }
+    { window: { at: 1.6, y: 2.3, view: 'gallery' }, lamp: [3.0, 1.6, -2.4], lampGlow: [3.15, 0.88, -3.1] }
   )
 };
 

@@ -118,7 +118,6 @@ function card(canvas, bottom) {
   if (bottom) geo.translate(0, H / 2 - 1 / U, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, emissive: '#ffffff', emissiveIntensity: 0 }));
   m.castShadow = m.receiveShadow = true;
-  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   m.userData.H = H;
   return m;
 }
@@ -153,6 +152,8 @@ function onShelf(canvas, depth, ledge) {
   return g;
 }
 
+const LAMPS = new Set(['floorLamp', 'sconce', 'pendant', 'nightstand', 'stripLight']);
+
 function placeOnWall(m, room, wall, at, y) {
   // flat on the wall its shadow can't be seen, and it would only stripe itself (shadow acne)
   m.castShadow = false;
@@ -166,7 +167,7 @@ export function createHouse(canvas, opts) {
   const full = tier === 'full';
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
-  renderer.setPixelRatio(full ? Math.min(devicePixelRatio, 2) : 1);
+  renderer.setPixelRatio(full ? Math.min(devicePixelRatio, 1.5) : 1); // past 1.5 the cost grows faster than the sharpness
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // shadows are redrawn only when something casting one moves (see frame): the lamp's alone costs six renders
@@ -194,11 +195,11 @@ export function createHouse(canvas, opts) {
   fill.position.set(0, 4, 12);
   scene.add(ambient, hemi, lamp, sun, sun.target, fill);
 
-  let composer = null;
+  let composer = null, bloom = null;
   if (full) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.4, 0.7, 0.86));
+    composer.addPass(bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.4, 0.7, 0.86));
     composer.addPass(new OutputPass());
   }
 
@@ -213,11 +214,13 @@ export function createHouse(canvas, opts) {
   let room = null, group = null, items = [], view = [], shaft = [], dust = null, dustSeed = [], lampHalo = null;
   let pos = { x: 0, z: 0 }, facing = { view: 'front', flip: false }, dir = { x: 0, z: 0 }, target = null, targetItem = null;
   let near = null, paused = false, drawn = false, ringUntil = 0, shadowsStale = true, lastTex = null, lastTurn = 0, walkT = 0, lastSpot = 0, light = null, lightAt = 0, first = true, raf = 0, last = performance.now();
-  const look = new THREE.Vector3();
+  const look = new THREE.Vector3(), goal = new THREE.Vector3(), aim = new THREE.Vector3();
+  let framesSeen = 0, lastDraw = 0;
 
   const disposeGroup = () => {
     if (!group) return;
-    group.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose(); }); });
+    // materials are not disposed: that would drop their compiled shaders, recompiled at every door; they hold no GPU memory
+    group.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.map?.dispose()); });
     scene.remove(group);
   };
 
@@ -225,7 +228,11 @@ export function createHouse(canvas, opts) {
   const subOf = (o) => subFor(o, data);
 
   // a thing built from boxes, for depth: each box's top and sides a sprite or a colour
-  const texOf = (s) => pixelTexture(makeSprite(FURNITURE[s].w, FURNITURE[s].h, (p, c) => FURNITURE[s].draw(p, c)));
+  const texOf = (s) => {
+    const { w, h, draw } = FURNITURE[s], t = pixelTexture(makeSprite(w, h, (p, c) => draw(p, c)));
+    t.repeat.set(w / (w + 2), h / (h + 2)); t.offset.set(1 / (w + 2), 1 / (h + 2)); // a face shows the sprite, not makeSprite's 1px border
+    return t;
+  };
   function blocksOf(o) {
     const g = new THREE.Group();
     o.blocks.forEach(({ size: [w, h, d], at: [dx, y, dz], color = '#ffffff', top, side, front, face, faces: each = {} }) => {
@@ -275,7 +282,15 @@ export function createHouse(canvas, opts) {
     const right = new THREE.Mesh(new THREE.PlaneGeometry(d, WALL_H), std(wallTexture(d, null, room.style)));
     right.position.set(w / 2, WALL_H / 2, 0); right.rotation.y = -Math.PI / 2;
     [back, left, right].forEach((m) => { m.receiveShadow = true; });
+    back.castShadow = true; // the sun comes in through the window only (the hole is cut by alphaTest)
     group.add(floor, back, left, right);
+    // the views behind the window are wider than the wall: hide whatever of them shows above or beside the room
+    const mask = new THREE.MeshBasicMaterial({ colorWrite: false });
+    [[60, 40, 0, WALL_H + 20], [40, 60, -w / 2 - 20, 0], [40, 60, w / 2 + 20, 0]].forEach(([mw, mh, x, y]) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), mask);
+      m.position.set(x, y, -d / 2 - 0.01);
+      group.add(m);
+    });
     group.userData.floor = floor;
 
     items = [];
@@ -284,6 +299,7 @@ export function createHouse(canvas, opts) {
     room.decor.forEach((o) => {
       if (o.blocks) { group.add(blocksOf(o)); return; }
       const f = FURNITURE[o.sprite], m = card(makeSprite(f.w, f.h, (p, c) => f.draw(p, c, o.data)), !o.wall);
+      if (LAMPS.has(o.sprite)) m.castShadow = false; // a lamp doesn't shade its own light
       if (o.wall) placeOnWall(m, room, o.wall, o.at, o.y ?? m.userData.H / 2 - 1 / U); // hung at y, or standing on the floor
       else m.position.set(o.x, o.y || 0, o.z); // y: hung from the ceiling
       group.add(m);
@@ -327,7 +343,7 @@ export function createHouse(canvas, opts) {
       VIEWS[room.window.view].layers.forEach((layer) => {
         const r = layerRect(room.window, layer.depth), z = -d / 2 - 0.18 - layer.depth;
         const plane = (dz) => {
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }));
           m.position.set(r.x, r.y, z + dz); m.renderOrder = -10 + layer.depth * -1; group.add(m);
           return m;
         };
@@ -341,7 +357,7 @@ export function createHouse(canvas, opts) {
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         uniforms: { col: { value: new THREE.Color('#ffb070') }, k: { value: 1 } },
         vertexShader: 'varying float t; void main(){ t = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform vec3 col; uniform float k; varying float t; void main(){ gl_FragColor = vec4(col * k * (0.015 + 0.075 * t * t), 1.0); }'
+        fragmentShader: 'uniform vec3 col; uniform float k; varying float t; void main(){ gl_FragColor = vec4(col * k * (0.015 + 0.075 * t * t), 1.0);\n#include <colorspace_fragment>\n}'
       });
       for (let i = 0; i < 4; i++) shaft.push(quad([onWall[i], onWall[(i + 1) % 4], onFloor[(i + 1) % 4], onFloor[i]], shaftMat));
       const printTex = painted(34 / U, 30 / U, (g) => { g.rect(0, 0, 34, 30, '#ffffff'); g.rect(16, 0, 2, 30, '#000000'); g.rect(0, 14, 34, 2, '#000000'); });
@@ -373,11 +389,13 @@ export function createHouse(canvas, opts) {
     lightAt = performance.now();
     ambient.color.set(light.ambient.color); ambient.intensity = light.ambient.intensity;
     lamp.intensity = light.lamp;
-    sun.color.set(light.window.color); sun.intensity = light.window.intensity;
+    if (bloom) bloom.enabled = light.phase !== 'day'; // by day nothing is bright enough to bloom: half the frame saved
+    sun.color.set(light.window.color); sun.intensity = room.window ? light.window.intensity : 0; // no window, no sun
     if (room.window) {
-      sun.position.set(room.window.at - LIGHT_DIR.x * 8, room.window.y - LIGHT_DIR.y * 8, -room.d / 2 - LIGHT_DIR.z * 8);
-      sun.target.position.set(room.window.at, 0, 0);
-    } else sun.position.set(6, 7, 4);
+      const { at, y } = room.window;
+      sun.position.set(at - LIGHT_DIR.x * 8, y - LIGHT_DIR.y * 8, -room.d / 2 - LIGHT_DIR.z * 8);
+      sun.target.position.set(at, y, -room.d / 2); // along LIGHT_DIR, as the shaft is drawn
+    }
     const date = now();
     view.forEach(({ layer, r, base, lights }) => {
       // fewer pixels per unit the further back, so they look the size of the room's
@@ -459,7 +477,7 @@ export function createHouse(canvas, opts) {
 
     const step = moving && !reducedMotion ? [0, 1, 0, 2][Math.floor(walkT / 0.14) % 4] : 0;
     const tex = frames[facing.view][step];
-    me.material.map = tex; me.customDepthMaterial.map = tex;
+    me.material.map = tex;
     me.scale.x = facing.view === 'side' && facing.flip ? -1 : 1;
     me.position.set(pos.x, 0, pos.z);
     blob.position.set(pos.x, 0.015, pos.z);
@@ -470,8 +488,8 @@ export function createHouse(canvas, opts) {
     scene.fog.near = camDist + 3; scene.fog.far = camDist + 20;
     const k = first || reducedMotion ? 1 : 0.06;
     first = false;
-    camera.position.lerp(new THREE.Vector3(...cam.position), k);
-    look.lerp(new THREE.Vector3(...cam.target), k === 1 ? 1 : 0.08);
+    camera.position.lerp(goal.set(...cam.position), k);
+    look.lerp(aim.set(...cam.target), k === 1 ? 1 : 0.08);
     camera.lookAt(look);
     me.rotation.y = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
 
@@ -502,6 +520,11 @@ export function createHouse(canvas, opts) {
     renderer.shadowMap.needsUpdate = shadowsStale || moving || shaking || tex !== lastTex || Math.abs(me.rotation.y - lastTurn) > 1e-4;
     shadowsStale = shaking; // once more when it stops, to put the phone's shadow back
     lastTex = tex; lastTurn = me.rotation.y;
+    // nothing moving: 30 frames a second are enough for the dust and the lamp. Not in the first 60,
+    // which the quality watch times (skipped frames would hide a slow GPU)
+    const still = !moving && !shaking && !renderer.shadowMap.needsUpdate && camera.position.distanceToSquared(goal) < 1e-6;
+    if (still && ++framesSeen > 60 && t - lastDraw < 30) return;
+    lastDraw = t;
     composer ? composer.render() : renderer.render(scene, camera);
   }
 
@@ -549,7 +572,10 @@ export function createHouse(canvas, opts) {
       cancelAnimationFrame(raf);
       disposeGroup();
       Object.values(frames).flat().forEach((t) => t.dispose());
+      composer?.passes.forEach((p) => p.dispose?.());
       composer?.dispose?.();
+      sun.shadow.dispose(); lamp.shadow.dispose();
+      [me, blob].forEach((m) => { m.geometry.dispose(); m.material.dispose(); });
       renderer.dispose();
     }
   };

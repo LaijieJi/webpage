@@ -29,26 +29,24 @@
       </ul>
     </nav>
 
-    <p v-if="note" class="hud hud--note" aria-hidden="true">{{ note }}</p>
-
     <!-- the walk between the flat and the garage, in a line -->
     <p class="via" :class="{ 'via--on': via }" role="status">{{ via }}</p>
 
-    <div v-if="near && tagAt" ref="tagEl" class="tag" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
-      <b>{{ near.name }}</b>
+    <div v-if="near && tagAt && toast?.id !== near.id" ref="tagEl" class="tag paper-card" :style="{ left: `${tagAt.x}px`, top: `${tagAt.y}px` }" aria-hidden="true">
+      <b class="paper-name">{{ near.name }}</b>
       <span v-if="near.sub">{{ near.sub }}</span>
-      <i>{{ near.kind === 'door' ? 'E to go' : near.opens ? 'E to open' : 'E to look' }}</i>
+      <i><kbd class="paper-key">E</kbd> {{ near.kind === 'door' ? 'to go' : near.opens ? 'to open' : 'to look' }}</i>
     </div>
     <p class="visually-hidden" aria-live="polite">{{ near ? `${near.name}. ${near.sub || ''}` : '' }}</p>
 
-    <p class="toast" :class="{ 'toast--on': toast }" role="status">
-      <template v-if="toast"><b>{{ toast.name }}</b> <span v-if="toast.sub">{{ toast.sub }}</span> <i v-if="toast.more">{{ toast.more }}</i></template>
+    <p class="toast paper-card" :class="{ 'toast--on': toast }" role="status">
+      <template v-if="toast"><b class="paper-name">{{ toast.name }}</b> <span v-if="toast.sub">{{ toast.sub }}</span> <i v-if="toast.more">{{ toast.more }}</i></template>
     </p>
 
     <HouseIndex v-model:open="indexOpen" :room="room" @room="goRoom" />
 
-    <button v-if="tier" type="button" class="bagbtn" @click="bagOpen = !bagOpen" :aria-expanded="bagOpen">
-      <img v-if="bagIcon" :src="bagIcon" alt="" width="42" height="36" /> Bag <kbd>I</kbd>
+    <button v-if="tier" type="button" class="bagbtn paper-card" @click="bagOpen = !bagOpen" :aria-expanded="bagOpen">
+      <img v-if="bagIcon" :src="bagIcon" alt="" width="42" height="36" /> Bag <kbd class="paper-key">I</kbd>
     </button>
     <BagInventory :open="bagOpen" @close="bagOpen = false" />
   </div>
@@ -67,6 +65,7 @@ import { loadSpot, saveSpot } from '../../house/spot.js';
 import { layoutFlat, drawFlat } from '../../house/flat.js';
 import { momentFrom } from '../../house/time.js';
 import { lightNote } from '../../house/sky.js';
+import { lightLine } from '../../house/hud.js';
 import { pinFor } from '../../house/pins.js';
 import { phoneAwake } from '../../house/phone.js';
 import { ringOnce, unlockSound } from '../../house/ring.js';
@@ -88,7 +87,6 @@ const near = ref(null);
 const tagAt = ref(null);
 const tagEl = ref(null);
 const toast = ref(null);
-const note = ref('');
 const bagOpen = ref(false);
 const indexOpen = ref(false);
 const bagIcon = ref('');
@@ -286,7 +284,7 @@ onMounted(async () => {
   window.addEventListener('pointerdown', onGesture);
   window.addEventListener('keydown', onGesture);
   // underground, the light has nothing to do with the sky
-  const updateNote = () => (note.value = ROOMS[room.value]?.underground ? lightNote(now()).replace(/^[^|]+/, 'under the street ').replace(/[^|]+$/, ' strip lights') : lightNote(now()));
+  const updateNote = () => (lightLine.value = ROOMS[room.value]?.underground ? lightNote(now()).replace(/^[^|]+/, 'under the street ').replace(/[^|]+$/, ' strip lights') : lightNote(now()));
   watch(room, updateNote);
   updateNote();
   noteTimer = setInterval(updateNote, 60000);
@@ -379,7 +377,7 @@ onBeforeUnmount(() => {
 .things {
   position: absolute;
   left: 50%;
-  top: 72px; /* clear of the light note, the index and the welcome card */
+  top: 72px; /* clear of the name card and the index */
   translate: -50% 0;
   z-index: 3;
 }
@@ -399,8 +397,9 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 6px;
   max-width: min(720px, calc(100vw - 32px));
-  background: var(--frame);
-  border: 2px solid var(--gold);
+  background: var(--panel-paper);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
 }
 
 .things button {
@@ -413,63 +412,56 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.hud--note {
-  position: absolute;
-  left: 16px;
-  top: 16px;
-  font: 400 12px/1.4 var(--font-mono);
-  padding: 8px 12px;
-  background: rgb(18 14 30 / 0.85);
-  color: #d9d0b8;
-  border: 1px solid rgb(184 155 94 / 0.55);
-  pointer-events: none;
-}
 
 .tag {
   position: absolute;
   transform: translate(-50%, calc(-100% - 8px));
   pointer-events: none;
   white-space: nowrap;
-  background: var(--frame);
-  color: #eee4cc;
-  padding: 10px 16px 11px;
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 0 3px rgb(18 14 30 / 0.6);
+  max-width: calc(100vw - 16px);
+  padding: 9px 14px 10px;
 }
 
 .tag b {
   display: block;
-  font: 400 15px/1.3 'Silkscreen', var(--font-mono);
-  color: var(--gold-light);
 }
 
 .tag span {
   display: block;
-  font: 400 13px/1.4 var(--font-mono);
+  white-space: normal; /* a long line wraps rather than run off a phone */
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--muted);
 }
 
 .tag i {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 6px;
   font: 400 12px/1 var(--font-mono);
   font-style: normal;
-  color: #b8e6bf;
+  color: var(--panel-faint);
 }
 
 .toast {
   position: absolute;
   left: 50%;
   top: 20px;
+  width: max-content;
   max-width: min(560px, calc(100vw - 32px));
   transform: translate(-50%, -8px);
   opacity: 0;
   pointer-events: none;
-  background: var(--frame);
-  color: #eee4cc;
-  border: 2px solid var(--gold);
-  padding: 12px 18px;
-  font: 400 14px/1.45 var(--font-mono);
+  padding: 11px 16px;
+  font: 400 13px/1.45 var(--font-mono);
   transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+/* below the name card and the index, where those would cover it */
+@media (max-width: 1000px) {
+  .toast {
+    top: 96px;
+  }
 }
 
 .toast--on {
@@ -478,8 +470,6 @@ onBeforeUnmount(() => {
 }
 
 .toast b {
-  font: 400 14px/1.3 'Silkscreen', var(--font-mono);
-  color: var(--gold-light);
   margin-right: 6px;
 }
 
@@ -514,7 +504,7 @@ onBeforeUnmount(() => {
   margin-top: 6px;
   font: 400 12px/1 var(--font-mono);
   font-style: normal;
-  color: #b8e6bf;
+  color: var(--panel-faint);
 }
 
 .bagbtn {
@@ -525,11 +515,8 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   min-height: 48px;
-  padding: 4px 14px 4px 8px;
-  background: var(--frame);
-  border: 2px solid var(--gold);
-  color: var(--gold-light);
-  font: 400 14px/1 'Silkscreen', var(--font-mono);
+  padding: 4px 12px 4px 8px;
+  font: 400 13px/1 var(--font-mono);
   cursor: pointer;
 }
 
@@ -537,11 +524,6 @@ onBeforeUnmount(() => {
   image-rendering: pixelated;
 }
 
-.bagbtn kbd {
-  font: 500 11px/1 var(--font-mono);
-  padding: 2px 5px;
-  border: 1px solid var(--gold);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .stage,

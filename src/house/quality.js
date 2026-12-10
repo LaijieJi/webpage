@@ -7,7 +7,7 @@ export function pickTier({ webgl, coarsePointer, cores, saveData }) {
 }
 
 // Feed it frame times; it calls onSlow once if the first frames are too slow.
-export function watchFrames(onSlow, { budgetMs = 50, frames = 30 } = {}) {
+export function watchFrames(onSlow, { budgetMs = 34, frames = 30 } = {}) {
   const seen = [];
   let done = false;
   return (ms) => {

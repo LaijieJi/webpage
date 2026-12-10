@@ -241,3 +241,9 @@ test('the console and its phone, the Kallax and the desk are built with depth, i
   const top = Math.max(...table.blocks.map(({ size, at }) => at[1] + size[1]));
   expect(phone.y).toBeCloseTo(top); // standing on the table, not floating in or above it
 });
+
+test('a lamp glow stays inside its room, and the bedroom light sits by its bulb', () => {
+  Object.values(ROOMS).filter((r) => r.built && r.lampGlow).forEach((r) => expect(r.lampGlow[1] + 0.45, r.id).toBeLessThanOrEqual(WALL_H));
+  const { lamp, lampGlow } = ROOMS.bedroom;
+  expect(Math.hypot(...lamp.map((v, i) => v - lampGlow[i]))).toBeLessThan(1.2);
+});

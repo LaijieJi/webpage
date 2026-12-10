@@ -29,3 +29,19 @@ test('each layer covers all you can see through the hole, from anywhere in the r
     }
   }
 });
+
+test('the sky fills its whole canvas: no band of nothing between the gradient steps', async () => {
+  const { recordPen } = await import('./test-utils.js');
+  const { houseLightAt } = await import('./light.js');
+  for (const name of Object.keys(VIEWS)) {
+    const layer = VIEWS[name].layers[0], W = 120, H = 54;
+    for (const when of ['2026-06-21T10:00Z', '2026-06-21T19:20Z', '2026-06-21T23:30Z']) {
+      const { p, calls } = recordPen();
+      const sc = (24 * 18) / (18 + layer.depth); // as scene.js paints it
+      layer.paint(p, { W, H, s: sc, cx: W / 2, cy: H / 2, light: houseLightAt(new Date(when)), date: new Date(when) });
+      const rows = new Set();
+      calls.filter(([k]) => k === 'rect').forEach(([, x, y, w, h]) => { if (x <= 0 && x + w >= W) for (let r = Math.max(0, y); r < Math.min(H, y + h); r++) rows.add(r); });
+      expect(rows.size, `${name} ${when}`).toBe(H);
+    }
+  }
+});

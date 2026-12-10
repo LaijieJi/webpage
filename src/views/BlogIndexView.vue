@@ -142,7 +142,7 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
   position: absolute;
   left: 0;
   top: 12px;
-  font: 400 12px/1 'Silkscreen', var(--font-mono);
+  font: 400 12px/1 var(--font-mono);
   color: var(--panel-faint);
   writing-mode: vertical-rl;
   rotate: 180deg;

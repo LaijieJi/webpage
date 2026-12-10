@@ -32,6 +32,7 @@ function sky(g, { W, H, cy, s, light, date }) {
   const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   // the gradient spans what the window shows, then holds its last colour
   const y0 = cy - s * 1.1, y1 = cy + s * 0.6;
+  g.rect(0, 0, W, H, top); // under the steps, so no row is left empty
   for (let i = 0; i < steps; i++) {
     const y = Math.round(y0 + ((y1 - y0) * i) / steps);
     g.rect(0, i ? y : 0, W, i === steps - 1 ? H : Math.ceil((y1 - y0) / steps) + 1, mix(top, bottom, i / (steps - 1)));

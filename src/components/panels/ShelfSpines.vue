@@ -170,7 +170,7 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 }
 
 .spines__label {
-  font: 400 12px/1 'Silkscreen', var(--font-mono);
+  font: 400 12px/1 var(--font-mono);
   color: var(--panel-faint);
   text-align: center;
   margin-top: 10px;
