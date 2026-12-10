@@ -2,9 +2,9 @@
   <!-- Every page opens over the house, in one of these. Its text is in the
        prerendered HTML; the house loads behind it. -->
   <div class="panel-wrap" @click.self="closePanel">
-    <article ref="el" class="panel" :class="{ 'panel--wide': wide }" data-panel>
-      <button class="panel__close" type="button" @click="closePanel">
-        <span aria-hidden="true">✕</span> Close <kbd>Esc</kbd>
+    <article ref="el" class="panel" data-panel>
+      <button class="panel__close paper-card" type="button" @click="closePanel">
+        <span aria-hidden="true">✕</span> Close <kbd class="paper-key">Esc</kbd>
       </button>
       <slot />
     </article>
@@ -15,8 +15,6 @@
 import { ref, onMounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { usePanel } from '../composables/usePanel.js';
-
-defineProps({ wide: { type: Boolean, default: false } });
 
 const el = ref(null);
 const route = useRoute();
@@ -49,24 +47,22 @@ onMounted(async () => {
 
 .panel {
   position: relative;
-  width: min(720px, 100%);
-  max-height: 100%;
+  /* one frame for every panel: the same size whichever opens */
+  width: min(1100px, 100%);
+  height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--panel-paper);
   color: var(--panel-ink);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 0 4px var(--frame), 0 24px 60px rgb(0 0 0 / 0.5);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35), 0 24px 60px rgb(0 0 0 / 0.45);
   padding: 56px clamp(20px, 5vw, 56px) 48px;
   scrollbar-width: thin;
 }
 
 .panel :deep(h1:focus) {
   outline: none;
-}
-
-.panel--wide {
-  width: min(1040px, 100%);
 }
 
 .panel__close {
@@ -80,9 +76,6 @@ onMounted(async () => {
   min-height: 44px;
   padding: 0 14px;
   font: 500 13px/1 var(--font-mono);
-  color: var(--panel-ink);
-  background: var(--panel-paper);
-  border: 1px solid rgb(42 35 48 / 0.35);
   cursor: pointer;
   z-index: 2;
 }
@@ -93,21 +86,14 @@ onMounted(async () => {
   }
 }
 
-.panel__close kbd {
-  font: inherit;
-  font-size: 11px;
-  padding: 2px 5px;
-  border: 1px solid rgb(42 35 48 / 0.35);
-}
-
 @media (max-width: 640px) {
   .panel-wrap {
     padding: 0;
   }
 
   .panel {
-    height: 100%;
     border: 0;
+    border-radius: 0;
     box-shadow: none;
     padding-top: 64px;
   }

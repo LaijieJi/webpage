@@ -2,19 +2,24 @@
   <!-- What the phone in the entrance opens. It keeps Valencia's hours. -->
   <div class="contact">
     <header class="page-head">
-      <p class="page-label">The phone</p>
+      <p class="page-label">the phone</p>
       <h1 class="page-title">{{ line.title }}</h1>
       <p class="page-lede">{{ line.lede }}</p>
     </header>
 
-    <a class="contact__mail" href="mailto:contact@laijie.dev">contact@laijie.dev</a>
-
-    <p class="page-label contact__or">Or find me on</p>
-    <ul class="contact__links">
-      <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
-      <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
-      <li><a href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
-    </ul>
+    <div class="panel-cols">
+      <div class="panel-main">
+        <a class="contact__mail" href="mailto:contact@laijie.dev">contact@laijie.dev</a>
+      </div>
+      <aside class="panel-side">
+        <p class="page-label">Or find me on</p>
+        <ul class="contact__links">
+          <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
+          <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
+          <li><a href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
+        </ul>
+      </aside>
+    </div>
   </div>
 </template>
 
@@ -40,29 +45,19 @@ onMounted(() => { line.value = phoneLine(momentFrom(window.location.search)); })
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  font: 400 clamp(22px, 4vw, 30px) / 1.2 var(--font-serif);
+  font: 400 clamp(28px, 5vw, 44px) / 1.2 var(--font-serif);
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--gold);
   text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-.contact__mail:hover {
-  text-decoration-color: currentColor;
-}
-
-.contact__or {
-  margin-top: 36px;
+  text-underline-offset: 8px;
+  overflow-wrap: anywhere;
 }
 
 .contact__links {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
 }
 
 .contact__links a {
@@ -76,7 +71,18 @@ onMounted(() => { line.value = phoneLine(momentFrom(window.location.search)); })
   text-underline-offset: 4px;
 }
 
-.contact__links a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .contact__mail:hover,
+  .contact__links a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (max-width: 900px) {
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
 }
 </style>

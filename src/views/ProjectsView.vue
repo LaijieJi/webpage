@@ -1,6 +1,7 @@
 <template>
   <div class="projects">
-    <header class="projects__head page-head">
+    <header class="page-head">
+      <p class="page-label">the desk</p>
       <h1 class="page-title">Projects</h1>
       <p class="page-lede">Things I've built, mostly to learn something.</p>
     </header>
@@ -22,7 +23,6 @@
         >{{ project.label }} →</a>
         <span v-else-if="project.wip" class="proj__wip">in progress -</span>
       </article>
-      <div class="proj__rule"></div>
     </section>
   </div>
 </template>
@@ -39,29 +39,18 @@ useSeo({
 </script>
 
 <style scoped>
-.projects {
-  --muted: var(--panel-faint);
-  --faint: var(--panel-faint);
-  --accent: #3f6a3a;
-  --accent2: #2f5d78;
-  --line: rgb(42 35 48 / 0.15);
-}
-
-.projects__head {
-  max-width: 880px;
-  margin-inline: auto;
-}
-
+/* two projects to a row where there is room; each under a thin rule */
 .projects__list {
-  max-width: 880px;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 56px;
 }
 
-/* The top rule is a background so it can be drawn across as the card arrives. */
 .proj {
-  background: linear-gradient(var(--line), var(--line)) top left / 100% 1px no-repeat;
-  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  padding: 28px 0 36px;
   display: grid;
+  align-content: start;
   gap: 12px;
 }
 
@@ -74,70 +63,67 @@ useSeo({
 }
 
 .proj__name {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: 28px;
-  line-height: 1.1;
+  font: 500 28px/1.1 var(--font-serif);
   margin: 0;
 }
 
 .proj__dates {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
+  font: 400 12px/1 var(--font-mono);
+  color: var(--faint);
   white-space: nowrap;
 }
 
 .proj__tech {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent2);
-}
-
-.proj__summary {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 0;
-  max-width: 64ch;
-}
-
-.proj__link {
-  justify-self: start;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--accent);
-  border-bottom: 1px solid var(--accent);
-  padding-bottom: 2px;
-}
-
-.proj__link:hover,
-.proj__link:focus-visible {
-  color: var(--accent2);
-  border-color: var(--accent2);
-}
-
-.proj__wip {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  letter-spacing: 0.12em;
+  font: 400 12px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--faint);
 }
 
-.proj__rule {
-  border-top: 1px solid var(--line);
+.proj__summary {
+  font: 400 17px/1.6 var(--font-serif);
+  color: var(--muted);
+  margin: 0;
 }
 
-
 .proj__learned {
-  font: 400 16px/1.6 var(--font-serif);
-  max-width: 64ch;
+  font: 400 15px/1.6 var(--font-serif);
   padding-left: 14px;
   border-left: 2px solid var(--gold);
 }
 
+.proj__learned p {
+  margin: 0;
+}
+
+.proj__learned .page-label {
+  margin-bottom: 6px;
+}
+
+.proj__link {
+  justify-self: start;
+  font: 400 13px/1 var(--font-mono);
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .proj__link:hover {
+    border-color: var(--accent);
+  }
+}
+
+.proj__wip {
+  font: 400 12px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+@media (max-width: 900px) {
+  .projects__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

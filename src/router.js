@@ -21,10 +21,10 @@ export const routes = [
   { path: '/projects', name: 'projects', component: ProjectsView },
   { path: '/blog', name: 'blog', component: BlogIndexView },
   // An entry's page waits for its text (meta.load, see loadEntry below).
-  { path: '/blog/:slug', name: 'blog-post', component: BlogPostView, props: true, meta: { load: loadPostBody, wide: true } },
-  { path: '/shelf', name: 'shelf', component: ShelfView, meta: { wide: true } },
-  { path: '/photography', name: 'photography', component: PhotographyIndexView, meta: { wide: true } },
-  { path: '/photography/:slug', name: 'photography-post', component: PhotographyPostView, props: true, meta: { load: loadPhotoBody, wide: true } },
+  { path: '/blog/:slug', name: 'blog-post', component: BlogPostView, props: true, meta: { load: loadPostBody } },
+  { path: '/shelf', name: 'shelf', component: ShelfView },
+  { path: '/photography', name: 'photography', component: PhotographyIndexView },
+  { path: '/photography/:slug', name: 'photography-post', component: PhotographyPostView, props: true, meta: { load: loadPhotoBody } },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',

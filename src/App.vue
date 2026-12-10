@@ -4,7 +4,7 @@
   <HouseStage />
   <main id="main-content" class="app-main" tabindex="-1">
     <RouterView v-slot="{ Component }">
-      <PanelFrame v-if="route.path !== '/'" :key="route.path" :wide="Boolean(route.meta.wide)">
+      <PanelFrame v-if="route.path !== '/'" :key="route.path">
         <component :is="Component" />
       </PanelFrame>
       <component :is="Component" v-else />

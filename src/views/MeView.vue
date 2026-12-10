@@ -1,7 +1,7 @@
 <template>
   <div class="me">
     <header class="page-head">
-      <p class="page-label">who I am</p>
+      <p class="page-label">the nameplate</p>
       <h1 class="page-title">Laijie Ji</h1>
       <p class="page-lede">
         Software developer in Valencia, working through a master's in artificial intelligence at the UPV.
@@ -11,7 +11,8 @@
 
     <LifeRoute />
 
-    <section class="part" aria-labelledby="work-title">
+    <section class="part panel-cols" aria-labelledby="work-title">
+      <div class="panel-main">
       <h2 id="work-title" class="page-label">Work and studies</h2>
       <p>
         I'm a full-stack developer at Wegrant: Vue on the front, Django behind it, Azure and n8n around it.
@@ -19,6 +20,9 @@
         that's harder than it should be and making it easier for the people who deal with it. I don't always
         manage it, but it's the kind of problem I want to work on.
       </p>
+      <p>Some of what I've built is on the <router-link to="/projects">projects</router-link> page.</p>
+      </div>
+      <div class="panel-side">
       <dl class="ledger">
         <template v-for="row in work" :key="row.what">
           <dt>{{ row.what }}<span v-if="row.note">{{ row.note }}</span></dt>
@@ -36,12 +40,15 @@
         <dt>Master's in AI, Pattern Recognition and Digital Imaging, UPV</dt>
         <dd>now</dd>
       </dl>
-      <p>Some of what I've built is on the <router-link to="/projects">projects</router-link> page.</p>
+      </div>
     </section>
 
-    <section class="part" aria-labelledby="now-title">
+    <section class="part panel-cols" aria-labelledby="now-title">
+      <div class="panel-main">
       <h2 id="now-title" class="page-label">Right now</h2>
       <p>Mostly the master's. Between the coursework and its projects, it takes most of the time work doesn't.</p>
+      </div>
+      <div class="panel-side">
       <!-- kept current by the site itself: the reading list, the journal, the photographs -->
       <dl class="ledger">
         <dt>Studying</dt>
@@ -63,6 +70,7 @@
           <dd><router-link :to="`/photography/${lastTrip.slug}`">{{ placeOf(lastTrip) }}</router-link>, {{ monthYear(lastTrip.frontmatter.date) }}</dd>
         </template>
       </dl>
+      </div>
     </section>
 
     <section class="part" aria-labelledby="off-title">
@@ -123,20 +131,16 @@ const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'l
 </script>
 
 <style scoped>
-
-
-
 .part {
-  margin-top: 56px;
+  margin-top: 48px;
   padding-top: 24px;
-  border-top: 2px solid rgb(184 155 94 / 0.5);
+  border-top: 1px solid rgb(42 35 48 / 0.15);
 }
-
 
 .part p {
   font: 400 17px/1.65 var(--font-serif);
-  max-width: 62ch;
-  margin-bottom: 16px;
+  color: var(--panel-ink);
+  margin: 0 0 16px;
 }
 
 .me a {
@@ -146,39 +150,45 @@ const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'l
   text-underline-offset: 3px;
 }
 
-.me a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .me a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
+/* facts beside the prose: each name over its value */
 .ledger {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  margin: 8px 0 24px;
+  margin: 0 0 20px;
 }
 
 .ledger dt,
 .ledger dd {
-  padding: 10px 0;
-  border-top: 1px solid rgb(42 35 48 / 0.15);
   margin: 0;
 }
 
 .ledger dt {
-  font: 400 16px/1.4 var(--font-serif);
+  padding-top: 10px;
+  border-top: 1px solid rgb(42 35 48 / 0.12);
+  font: 400 15px/1.4 var(--font-serif);
+  color: var(--panel-ink);
+}
+
+.ledger dt:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .ledger dt span {
   display: block;
-  font: 400 13px/1.4 var(--font-mono);
+  font: 400 12px/1.4 var(--font-mono);
   color: var(--panel-faint);
   margin-top: 2px;
 }
 
 .ledger dd {
+  padding: 2px 0 10px;
   font: 400 13px/1.4 var(--font-mono);
   color: var(--panel-faint);
-  text-align: right;
-  padding-left: 16px;
 }
 
 .contact {

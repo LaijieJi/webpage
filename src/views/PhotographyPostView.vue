@@ -3,71 +3,61 @@
     <article class="story" v-if="entry">
       <router-link class="story__back" to="/photography">← all photographs</router-link>
 
-      <div class="story__frame">
-        <div class="story__photo">
-          <ResponsiveImg
-            :src="media.image"
-            :webp="media.webp"
-            :ratio="media.ratio"
-            :alt="entry.frontmatter.title"
-            sizes="(max-width: 1040px) 92vw, 960px"
-            priority
-          />
+      <div class="story__photo">
+        <ResponsiveImg
+          :src="media.image"
+          :webp="media.webp"
+          :ratio="media.ratio"
+          :alt="entry.frontmatter.title"
+          sizes="(max-width: 1100px) 92vw, 1000px"
+          priority
+        />
+      </div>
+
+      <header class="page-head story__head">
+        <h1 class="page-title">{{ entry.frontmatter.title }}</h1>
+        <p v-if="entry.frontmatter.excerpt" class="page-lede">{{ entry.frontmatter.excerpt }}</p>
+      </header>
+
+      <div class="panel-cols">
+        <div class="panel-main">
+          <component :is="entry.component" class="story__body" />
         </div>
-      </div>
-      <div class="story__cap">
-        <span class="story__plate">{{ media.place || entry.frontmatter.title }}</span>
-        <span class="story__date">{{ dateLong(entry.frontmatter.date) }}</span>
+
+        <aside class="panel-side story__facts" aria-label="About this trip">
+          <p class="story__place">{{ media.place || entry.frontmatter.title }}</p>
+          <p>{{ dateLong(entry.frontmatter.date) }}</p>
+          <a v-if="igHref" class="story__ig" :href="igHref" target="_blank" rel="noreferrer">See it on Instagram →</a>
+        </aside>
       </div>
 
-      <div class="story__body-col">
-        <h1 class="story__title">{{ entry.frontmatter.title }}</h1>
-        <p v-if="entry.frontmatter.excerpt" class="story__excerpt">{{ entry.frontmatter.excerpt }}</p>
-        <component :is="entry.component" class="story__body" />
-
-        <a
-          v-if="igHref"
-          class="story__ig"
-          :href="igHref"
-          target="_blank"
-          rel="noreferrer"
+      <!-- the trips either side of this one -->
+      <nav v-if="neighbours.length" class="story__filed" aria-label="Neighbouring trips">
+        <router-link
+          v-for="side in neighbours"
+          :key="side.dir"
+          class="trip"
+          :class="`trip--${side.dir}`"
+          :to="`/photography/${side.entry.slug}`"
         >
-          <span class="story__ig-text">
-            <span class="story__ig-label">See it on Instagram</span>
-            <span class="story__ig-handle">@laijie.jpg</span>
-          </span>
-          <span class="story__ig-cta">view post →</span>
-        </a>
-
-        <!-- the trips either side of this one, as prints -->
-        <nav v-if="neighbours.length" class="story__filed" aria-label="Neighbouring trips">
-          <router-link
-            v-for="side in neighbours"
-            :key="side.dir"
-            class="trip"
-            :class="`trip--${side.dir}`"
-            :to="`/photography/${side.entry.slug}`"
-          >
-            <ResponsiveImg
-              :src="mediaFor(side.entry.slug).image"
-              :webp="mediaFor(side.entry.slug).webp"
-              ratio="3 / 2"
-              cover
-              alt=""
-              sizes="300px"
-            />
-            <span class="trip__dir">{{ side.dir }}</span>
-            <span class="trip__title">{{ side.entry.frontmatter.title }}</span>
-          </router-link>
-        </nav>
-
-      </div>
+          <ResponsiveImg
+            :src="mediaFor(side.entry.slug).image"
+            :webp="mediaFor(side.entry.slug).webp"
+            ratio="3 / 2"
+            cover
+            alt=""
+            sizes="300px"
+          />
+          <span class="trip__dir">{{ side.dir }}</span>
+          <span class="trip__title">{{ side.entry.frontmatter.title }}</span>
+        </router-link>
+      </nav>
     </article>
 
     <article class="story story--missing" v-else>
       <router-link class="story__back" to="/photography">← all photographs</router-link>
-      <h1 class="story__title">That trip isn't here.</h1>
-      <p class="story__excerpt">Every trip is on the photographs page.</p>
+      <h1 class="page-title">That trip isn't here.</h1>
+      <p class="page-lede">Every trip is on the photographs page.</p>
     </article>
   </div>
 </template>
@@ -138,92 +128,37 @@ function dateLong(value) {
 </script>
 
 <style scoped>
-.story {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
 .story__back {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  display: inline-block;
+  margin-bottom: 20px;
+  font: 400 12px/1 var(--font-mono);
   color: var(--muted);
 }
 
-.story__back:hover,
-.story__back:focus-visible {
-  color: var(--accent2);
+@media (hover: hover) and (pointer: fine) {
+  .story__back:hover {
+    color: var(--accent);
+  }
 }
 
-.story__frame {
-  margin-top: 22px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 20px;
-  box-shadow: 0 34px 64px -50px rgb(var(--shadow) / 0.55);
-  transform: rotate(-0.7deg);
-}
-
+/* the photo across the frame, as it is: no mount, no tilt */
 .story__photo {
-  view-transition-name: photo-hero; /* a contact-sheet frame grows into this */
   overflow: hidden;
+  border-radius: 2px;
 }
 
-.story__photo img {
+.story__photo :deep(img) {
   width: 100%;
   display: block;
 }
 
-.story__cap {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-top: 14px;
-  padding: 0 2px;
-  gap: 16px;
-}
-
-.story__plate {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent2);
-}
-
-.story__date {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.story__body-col {
-  max-width: 60ch;
-  margin: 46px auto 0;
-}
-
-.story__title {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: clamp(28px, 3.8vw, 44px);
-  line-height: 1.1;
-  margin: 0 0 10px;
-}
-
-.story__excerpt {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 19px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 0 0 28px;
+.story__head {
+  margin-top: 36px;
 }
 
 .story__body {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.68;
+  font: 400 18px/1.68 var(--font-serif);
   color: var(--ink);
 }
 
@@ -254,69 +189,41 @@ function dateLong(value) {
 }
 
 .story__body :deep(a) {
-  color: var(--accent2);
+  color: var(--accent);
   border-bottom: 1px solid var(--line);
 }
 
-.story__ig {
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border: 1px solid var(--line);
-  padding: 18px 20px;
+.story__facts p {
+  margin: 0 0 4px;
 }
 
-.story__ig:hover,
-.story__ig:focus-visible {
-  border-color: var(--accent2);
-}
-
-.story__ig-text {
-  display: grid;
-  gap: 3px;
-}
-
-.story__ig-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.story__ig-handle {
-  font-family: var(--font-serif);
-  font-size: 19px;
+.story__place {
+  font-weight: 500;
   color: var(--ink);
 }
 
-.story__ig-cta {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--accent2);
-  white-space: nowrap;
+.story__ig {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
 }
 
 .story__filed {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 260px));
+  justify-content: space-between;
   gap: 22px;
   margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
-/* a print: the photo in its white border, where and which way written under it */
 .trip {
   display: grid;
   gap: 4px;
   align-content: start;
-  padding: 10px 10px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 22px -18px rgb(var(--shadow) / 0.5);
   color: var(--ink);
-  transition: translate var(--dur-quick) var(--ease-out), box-shadow 300ms ease;
 }
 
 .trip--later {
@@ -327,50 +234,47 @@ function dateLong(value) {
 .trip :deep(.rimg) {
   overflow: hidden;
   margin-bottom: 8px;
-}
-
-.trip :deep(img) {
-  transition: scale 900ms var(--ease-out);
-}
-
-.trip:hover,
-.trip:focus-visible {
-  translate: 0 -2px;
-  box-shadow: 0 20px 26px -18px rgb(var(--shadow) / 0.55);
-}
-
-.trip:hover :deep(img),
-.trip:focus-visible :deep(img) {
-  scale: 1.03;
+  border-radius: 2px;
 }
 
 .trip__dir {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--faint);
 }
 
 .trip__title {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  line-height: 1.25;
-  transition: color var(--transition);
+  font: 400 18px/1.25 var(--font-serif);
 }
 
-.trip:hover .trip__title,
-.trip:focus-visible .trip__title {
-  color: var(--accent2);
+@media (hover: hover) and (pointer: fine) {
+  .trip:hover .trip__title {
+    color: var(--accent);
+  }
 }
 
-.story--missing .story__title {
-  margin-top: 22px;
+@media (max-width: 900px) {
+  .story__facts {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .story__ig {
+    margin-top: 0;
+  }
 }
 
-@media (max-width: 640px) {
-  .story { padding: 30px 18px 64px; }
-  .story__filed { gap: 12px; }
-  .trip__title { font-size: 16px; }
+@media (max-width: 560px) {
+  .story__filed {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .trip__title {
+    font-size: 16px;
+  }
 }
 </style>

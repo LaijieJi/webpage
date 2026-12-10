@@ -1,21 +1,21 @@
 <template>
-  <!-- Prints from the camera on the console, laid out on the table in the
-       order the trips happened. -->
+  <!-- One frame from each trip, in the order the trips happened. -->
   <div class="photos">
     <header class="page-head">
+      <p class="page-label">the camera</p>
       <h1 class="page-title">Photographs</h1>
       <p class="page-lede">One frame from each trip.</p>
     </header>
 
     <ol class="table">
-      <li v-for="(entry, i) in frames" :key="entry.slug" class="print" :style="{ '--tilt': `${tiltOf(entry.slug)}deg` }">
+      <li v-for="(entry, i) in frames" :key="entry.slug" class="print">
         <router-link class="print__link" :to="`/photography/${entry.slug}`">
           <ResponsiveImg
             :src="mediaFor(entry.slug).image"
             :webp="mediaFor(entry.slug).webp"
             :ratio="mediaFor(entry.slug).ratio"
             alt=""
-            sizes="(max-width: 640px) 88vw, 300px"
+            sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 340px"
             :eager="i < 2"
           />
           <span class="print__cap">
@@ -45,8 +45,6 @@ useSeo({
 // oldest trip first, as they happened
 const frames = [...entries].reverse();
 
-// each print lies a little crooked, always the same way (±1.5°)
-const tiltOf = (slug) => ((([...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 31) - 15) / 10);
 
 // Place labels carry a short year ("Trieste | ’26"); the caption gives the full date.
 const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' | ')[0];
@@ -54,40 +52,44 @@ const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: '
 </script>
 
 <style scoped>
+/* plain prints: the picture and its caption, three to a row where there is room */
 .table {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 36px 28px;
 }
 
 .print__link {
   display: block;
-  padding: 10px 10px 0;
-  background: #fbf8f1;
   color: var(--panel-ink);
   text-decoration: none;
-  box-shadow: 0 1px 2px rgb(42 35 48 / 0.25), 0 10px 24px -12px rgb(42 35 48 / 0.45);
-  rotate: var(--tilt);
-  transition: rotate 0.25s var(--ease-out), translate 0.25s var(--ease-out);
 }
 
-.print__link:hover,
-.print__link:focus-visible {
-  rotate: 0deg;
-  translate: 0 -4px;
+.print__link :deep(img) {
+  border: 1px solid rgb(42 35 48 / 0.15);
+  border-radius: 2px;
 }
 
 .print__cap {
   display: block;
-  padding: 10px 2px 14px;
+  padding: 10px 0 0;
 }
 
 .print__cap b {
   display: block;
   font: 500 17px/1.3 var(--font-serif);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .print__link:hover .print__cap b {
+    text-decoration-color: currentColor;
+  }
 }
 
 .print__cap span {
@@ -104,15 +106,15 @@ const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: '
   color: var(--panel-ink);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .print__link {
-    rotate: none;
-    transition: none;
+@media (max-width: 900px) {
+  .table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .print__link:hover,
-  .print__link:focus-visible {
-    translate: none;
+@media (max-width: 560px) {
+  .table {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

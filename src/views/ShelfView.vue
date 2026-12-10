@@ -1,6 +1,7 @@
 <template>
   <div class="shelf">
     <header class="page-head">
+      <p class="page-label">the living room</p>
       <h1 class="page-title">The Shelf</h1>
       <p class="page-lede">
         Every book I've finished, a year to a section. The better I rated one, the taller it stands; the ones

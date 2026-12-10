@@ -1,12 +1,15 @@
 <template>
-  <!-- The notebook from the side table: entries written in by year, newest
-       first. Everything is on the page; nothing waits for a hover. -->
+  <!-- Entries by year, newest first; what he reads next beside them.
+       Everything is on the page; nothing waits for a hover. -->
   <div class="journal">
     <header class="page-head">
+      <p class="page-label">the living room</p>
       <h1 class="page-title">The Journal</h1>
       <p class="page-lede">What I thought of the books I've read, and a few posts about other things.</p>
     </header>
 
+    <div class="panel-cols">
+    <div class="panel-main">
     <div class="tabs" role="group" aria-label="Show entries">
       <button
         v-for="s in SHELVES"
@@ -36,6 +39,9 @@
       </ol>
     </section>
 
+    </div>
+
+    <aside class="panel-side">
     <section class="next">
       <h2 class="page-label">Reading next</h2>
       <p>
@@ -45,6 +51,8 @@
       </p>
       <router-link class="next__shelf" to="/shelf">everything I've read, on the shelf →</router-link>
     </section>
+    </aside>
+    </div>
   </div>
 </template>
 
@@ -92,60 +100,53 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 </script>
 
 <style scoped>
-
-
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
+/* paper toggles: the one that is on gets the ink border and a touch of gold */
 .tab {
   min-height: 44px;
   padding: 0 16px;
   font: 400 14px/1 var(--font-mono);
   color: var(--panel-ink);
   background: transparent;
-  border: 1px solid rgb(42 35 48 / 0.3);
+  border: 1px solid rgb(42 35 48 / 0.25);
+  border-radius: 3px;
   cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+
+.tab:active {
+  transform: scale(0.97);
 }
 
 .tab[aria-pressed='true'] {
-  background: var(--panel-ink);
-  color: var(--panel-paper);
   border-color: var(--panel-ink);
+  background: rgb(184 155 94 / 0.18);
 }
 
 .tab__n {
   font-size: 12px;
-  opacity: 0.75;
+  color: var(--panel-faint);
 }
 
-/* a notebook page: ruled lines, a red margin */
+/* a year: its number in the margin, its entries beside it */
 .page {
-  position: relative;
-  padding: 8px 0 24px 56px;
-  margin-bottom: 24px;
-  background: repeating-linear-gradient(transparent 0 31px, rgb(47 93 120 / 0.16) 31px 32px);
-}
-
-.page::before {
-  content: '';
-  position: absolute;
-  left: 40px;
-  top: 0;
-  bottom: 0;
-  border-left: 1px solid rgb(138 58 46 / 0.45);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 4px 0 20px;
+  border-top: 1px solid rgb(42 35 48 / 0.15);
 }
 
 .page__year {
-  position: absolute;
-  left: 0;
-  top: 12px;
-  font: 400 12px/1 var(--font-mono);
+  margin: 18px 0 0;
+  font: 400 13px/1 var(--font-mono);
   color: var(--panel-faint);
-  writing-mode: vertical-rl;
-  rotate: 180deg;
 }
 
 .page__lines {
@@ -159,7 +160,7 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 }
 
 .line + .line {
-  border-top: 1px dashed rgb(42 35 48 / 0.2);
+  border-top: 1px solid rgb(42 35 48 / 0.08);
 }
 
 .line__link {
@@ -170,7 +171,7 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 
 .line__by {
   display: block;
-  font: 400 13px/1.4 var(--font-mono);
+  font: 400 12px/1.4 var(--font-mono);
   color: var(--panel-faint);
 }
 
@@ -181,8 +182,10 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
   text-underline-offset: 4px;
 }
 
-.line__link:hover .line__title {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .line__link:hover .line__title {
+    text-decoration-color: currentColor;
+  }
 }
 
 .line__meta {
@@ -195,32 +198,27 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 .line__excerpt {
   margin-top: 8px;
   font: 400 16px/1.6 var(--font-serif);
-  max-width: 62ch;
 }
 
 .next {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 2px solid rgb(184 155 94 / 0.5);
-  font: 400 16px/1.6 var(--font-serif);
-}
-
-
-.next__shelf {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font: 400 14px/1 var(--font-mono);
+  font: 400 15px/1.6 var(--font-serif);
   color: var(--panel-ink);
 }
 
-@media (max-width: 480px) {
+.next__shelf {
+  display: inline-block;
+  padding: 10px 0;
+  font: 400 13px/1.5 var(--font-mono);
+  color: var(--panel-ink);
+}
+
+@media (max-width: 560px) {
   .page {
-    padding-left: 36px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .page::before {
-    left: 26px;
+  .page__year {
+    margin-top: 14px;
   }
 }
 </style>

@@ -228,6 +228,33 @@ em { font-style: italic; }
   transform: scale(0.97);
 }
 
+/* Inside every panel: a column to read at a comfortable measure, and beside it
+   the facts (dates, data, lists). The side drops under the main column on narrow screens. */
+.panel-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 66ch) 260px;
+  justify-content: space-between;
+  gap: 32px 56px;
+  align-items: start;
+}
+
+.panel-main {
+  min-width: 0;
+}
+
+.panel-side {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 400 13px/1.5 var(--font-mono);
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .panel-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .paper-card:focus-visible {
   outline-color: var(--panel-ink); /* inside the card: outside, over the room, it would barely show */
   outline-offset: -4px;
@@ -236,17 +263,6 @@ em { font-style: italic; }
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-@keyframes lj-settle {
-  from {
-    opacity: 0;
-    translate: 0 22px;
-    rotate: var(--reveal-rot, -0.8deg);
-  }
-  45% {
-    opacity: 1;
-  }
 }
 
 /* Hand-drawn underline draw-on (paths use pathLength="1"). */
@@ -269,20 +285,6 @@ em { font-style: italic; }
   }
 }
 
-/* Pressed onto the page like a rubber stamp. */
-@keyframes lj-stamp {
-  from {
-    opacity: 0;
-    scale: 1.45;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   /* less motion, not none: fades stay (they say what came and went), movement goes */
