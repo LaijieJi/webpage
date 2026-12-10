@@ -1,10 +1,8 @@
 // The headphones' music: a slow loop made on the spot (no file, no rights),
-// four chords and a melody over them. Off until the visitor turns it on; the
-// choice is remembered.
-const KEY = 'lj-music';
+// four chords and a melody over them. Every visit starts silent.
 const BEAT = 0.85; // seconds
 // how loud: the whole mix, each chord note, the melody
-export const MIX = { LEVEL: 0.5, PAD: 0.16, LEAD: 0.3 };
+export const MIX = { LEVEL: 0.32, PAD: 0.16, LEAD: 0.3 };
 
 export const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
@@ -19,13 +17,6 @@ export const SCORE = {
     [12, 74, 1.5], [13.5, 71, 0.5], [14, 67, 2]
   ]
 };
-
-export function musicOn() {
-  try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
-}
-export function setMusic(on) {
-  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* not remembered: fine */ }
-}
 
 let ctx = null, out = null, timer = 0, bar = 0, t0 = 0;
 export const playing = () => !!timer;

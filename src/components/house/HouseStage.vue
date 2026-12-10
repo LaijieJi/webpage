@@ -69,8 +69,8 @@ import { momentFrom } from '../../house/time.js';
 import { lightNote } from '../../house/sky.js';
 import { pinFor } from '../../house/pins.js';
 import { phoneAwake } from '../../house/phone.js';
-import { ringOnce, unlockSound, audio } from '../../house/ring.js';
-import { musicOn, playing, startMusic, stopMusic } from '../../house/music.js';
+import { ringOnce, unlockSound } from '../../house/ring.js';
+import { stopMusic } from '../../house/music.js';
 import { makeSprite } from '../../house/pixel.js';
 import { shelfCount } from '../../data/shelf.js';
 import photoEntries from '../../data/photography.js';
@@ -140,7 +140,6 @@ function maybeRing() {
 // every key or tap keeps sound unlocked (Safari may suspend it again)
 function onGesture() {
   unlockSound();
-  if (musicOn() && !playing()) startMusic(audio()); // left on last visit: back on at the first key or tap
   if (heard) return;
   heard = true;
   maybeRing();

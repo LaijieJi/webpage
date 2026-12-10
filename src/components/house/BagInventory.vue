@@ -41,7 +41,7 @@ import { useRouter } from 'vue-router';
 import { ITEMS } from '../../house/sprites/items.js';
 import { makeSprite } from '../../house/pixel.js';
 import { unlockSound, audio } from '../../house/ring.js';
-import { playing, startMusic, stopMusic, setMusic } from '../../house/music.js';
+import { playing, startMusic, stopMusic } from '../../house/music.js';
 
 const props = defineProps({ open: Boolean });
 const emit = defineEmits(['close']);
@@ -67,7 +67,6 @@ function use() {
     unlockSound(); // a key press or a tap: sound may start now
     if (playing()) stopMusic(); else startMusic(audio());
     music.value = playing();
-    setMusic(music.value);
     return;
   }
   if (!it.opens) return;
