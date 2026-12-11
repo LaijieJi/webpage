@@ -20,7 +20,7 @@
         that's harder than it should be and making it easier for the people who deal with it. I don't always
         manage it, but it's the kind of problem I want to work on.
       </p>
-      <p>Some of what I've built is on the <router-link to="/projects">projects</router-link> page.</p>
+      <p>Some of what I've built is on the <router-link to="/builds">Builds</router-link> page.</p>
       </div>
       <div class="panel-side">
       <dl class="ledger">
@@ -34,7 +34,7 @@
         <dd>finished 2026</dd>
         <dt>
           Erasmus semester at TUM, Munich
-          <span><router-link to="/blog/a-year-since-munich">A year since Munich</router-link></span>
+          <span><router-link to="/notes/a-year-since-munich">A year since Munich</router-link></span>
         </dt>
         <dd>2025</dd>
         <dt>Master's in AI, Pattern Recognition and Digital Imaging, UPV</dt>
@@ -61,13 +61,13 @@
         </template>
         <template v-if="latestBook">
           <dt>Last finished</dt>
-          <dd><router-link :to="`/blog/${latestBook.slug}`"><em>{{ cardTitle(latestBook) }}</em></router-link>, {{ cardByline(latestBook) }}</dd>
+          <dd><router-link :to="`/books/${latestBook.slug}`"><em>{{ cardTitle(latestBook) }}</em></router-link>, {{ cardByline(latestBook) }}</dd>
         </template>
         <dt>Read so far</dt>
-        <dd><router-link to="/shelf">{{ shelfCount }} books, on the shelf</router-link></dd>
+        <dd><router-link to="/books">{{ shelfCount }} books, on the shelf</router-link></dd>
         <template v-if="lastTrip">
           <dt>Last trip</dt>
-          <dd><router-link :to="`/photography/${lastTrip.slug}`">{{ placeOf(lastTrip) }}</router-link>, {{ dateShort(lastTrip.frontmatter.date) }}</dd>
+          <dd><router-link :to="`/trips/${lastTrip.slug}`">{{ placeOf(lastTrip) }}</router-link>, {{ dateShort(lastTrip.frontmatter.date) }}</dd>
         </template>
       </dl>
       </div>
@@ -77,9 +77,9 @@
       <h2 id="off-title" class="page-label">Off hours</h2>
       <p>
         There isn't much free time at the moment. When there is, I read, and I write about some of the books
-        in the <router-link to="/blog">journal</router-link>. Or I take the camera out, less often than I'd
-        like; one frame from each trip ends up in <router-link to="/photography">photographs</router-link>.
-        And once a week <router-link to="/blog/a-miata-of-my-own">the MX-5</router-link> comes out of the
+        in <router-link to="/books">Books</router-link>. Or I take the camera out, less often than I'd
+        like; one frame from each trip ends up in <router-link to="/trips">Trips</router-link>.
+        And once a week <router-link to="/notes/a-miata-of-my-own">the MX-5</router-link> comes out of the
         garage for a drive to wherever I feel like going.
       </p>
     </section>
@@ -87,10 +87,11 @@
     <section class="part" aria-labelledby="contact-title">
       <h2 id="contact-title" class="page-label">Say hello</h2>
       <ul class="contact">
-        <li><a href="mailto:contact@laijie.dev">contact@laijie.dev</a></li>
-        <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
-        <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
-        <li><a href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
+        <!-- the same row as /contact's -->
+        <li><a class="pill" href="mailto:contact@laijie.dev">contact@laijie.dev</a></li>
+        <li><a class="pill" href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
+        <li><a class="pill" href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
+        <li><a class="pill" href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
       </ul>
     </section>
   </div>
@@ -134,7 +135,7 @@ const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.titl
 <style scoped>
 /* the paragraphs are .prose (main.css): the same text as a post */
 .part {
-  margin-top: 48px;
+  margin-top: var(--space-section);
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
@@ -149,17 +150,8 @@ const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.titl
 }
 
 .me .ledger a,
-.contact a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.22em;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .me .ledger a:hover,
-  .contact a:hover {
+  .me .ledger a:hover {
     text-decoration-color: currentColor;
   }
 }
@@ -205,7 +197,7 @@ const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.titl
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 10px;
 }
 
 .contact a {

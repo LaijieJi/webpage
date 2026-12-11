@@ -4,11 +4,11 @@
   <div class="spines">
     <p class="spines__readout" aria-hidden="true">
       <template v-if="current">
-        <b>{{ current.title }}</b> | {{ current.author }} | {{ current.year }}<template v-if="current.rating"> | {{ current.rating }}/5</template>
+        <b>{{ current.title }}</b> | {{ current.author }} | {{ current.year }}<template v-if="current.rating"> | {{ Number(current.rating).toFixed(1) }}/5</template>
       </template>
       <template v-else>Point at a book, or tab through them.</template>
     </p>
-    <div ref="row" class="spines__row" @pointermove="onMove" @pointerleave="lift = null">
+    <div ref="row" class="spines__row" :style="{ '--books': shelfBooks, '--years': years.length }" @pointermove="onMove" @pointerleave="lift = null">
       <section v-for="y in years" :key="y.year" class="spines__year" :class="{ 'spines__year--empty': !y.books.length }">
         <div class="spines__books">
           <component
@@ -16,7 +16,7 @@
             v-for="book in y.books"
             :key="book.title"
             :ref="(c) => c && (els[book.title] = c.$el || c)"
-            :to="book.slug ? `/blog/${book.slug}` : undefined"
+            :to="book.slug ? `/books/${book.slug}` : undefined"
             :type="book.slug ? undefined : 'button'"
             class="spine"
             :class="{ 'spine--review': book.slug }"
@@ -46,6 +46,7 @@ const lift = ref(null); // pointer x over the row, or null
 const els = {};
 
 // every year from the first book to now, oldest first, empty years included
+const shelfBooks = computed(() => years.value.reduce((n, y) => n + y.books.length, 0));
 const years = computed(() => {
   const by = new Map(shelf.map((y) => [y.year, y.books.toReversed()]));
   const first = Math.min(...by.keys()), last = Math.max(...by.keys());
@@ -78,7 +79,8 @@ function onMove(e) {
   raf = requestAnimationFrame(() => { lift.value = x; });
 }
 
-// newest books are on the right: start there
+// the spines narrow to fit the shelf; only a phone too narrow for that
+// scrolls, and it starts at the newest books, on the right
 onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 </script>
 
@@ -96,6 +98,7 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 }
 
 .spines__row {
+  container-type: inline-size;
   display: flex;
   align-items: flex-end;
   gap: 0;
@@ -120,8 +123,8 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
   min-height: 200px;
   padding-bottom: 6px;
   /* the plank */
-  border-bottom: 8px solid #7a5234;
-  box-shadow: 0 2px 0 #4a301e;
+  border-bottom: 8px solid var(--navy);
+  box-shadow: 0 2px 0 var(--night);
 }
 
 .spines__year:last-child {
@@ -130,11 +133,13 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 
 .spine {
   flex: none;
-  width: 26px;
+  /* the shelf's width shared out: each year's padding and rule, each gap, an
+     allowance for an empty year's note; never thinner than a spine can be */
+  width: clamp(14px, (100cqi - var(--years) * 21px - var(--books) * 3px - 40px) / var(--books), 26px);
   padding: 0;
   border: 0;
   border-radius: 2px 2px 0 0;
-  background: #5b4a6a center / auto 100% no-repeat;
+  background: var(--navy) center / auto 100% no-repeat;
   box-shadow: inset -3px 0 0 rgb(0 0 0 / 0.25), inset 2px 0 0 rgb(255 255 255 / 0.15);
   translate: 0 calc(var(--lift, 0) * -14px);
   transition: translate 0.18s var(--ease-out);
@@ -149,9 +154,11 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 .spine--review::after {
   content: '';
   display: block;
-  height: 5px;
+  height: 9px;
   margin-top: 10px;
   background: var(--gold); /* the band the shelf's line talks about */
+  /* a dark rule either side, so it reads over any cover, light or busy */
+  box-shadow: 0 -1.5px 0 var(--night), 0 1.5px 0 var(--night);
 }
 
 .spine:focus-visible {

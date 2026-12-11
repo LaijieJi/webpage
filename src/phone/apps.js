@@ -1,5 +1,7 @@
 import posts, { cardKicker, cardTitle } from '../data/posts.js';
 import { dateShort } from '../data/dates.js';
+import { asSentence } from '../data/text.js';
+import { postPath, tripPath } from '../data/paths.js';
 import entries from '../data/photography.js';
 import { mediaFor } from '../data/photoMedia.js';
 import { coverFor } from '../data/covers.js';
@@ -16,10 +18,10 @@ const NOTE_COVERS = {
 // The apps on the phone, in the order of its home screen. `list` is the
 // page that lists everything the app holds, for when you put the phone down.
 export const APPS = [
-  { id: 'books', name: 'Books', list: '/shelf' },
-  { id: 'trips', name: 'Trips', list: '/photography' },
-  { id: 'notes', name: 'Notes', list: '/blog?shelf=life' },
-  { id: 'builds', name: 'Builds', list: '/projects' },
+  { id: 'books', name: 'Books', list: '/books' },
+  { id: 'trips', name: 'Trips', list: '/trips' },
+  { id: 'notes', name: 'Notes', list: '/notes' },
+  { id: 'builds', name: 'Builds', list: '/builds' },
   { id: 'me', name: 'Me', list: '/me' },
   { id: 'contact', name: 'Contact', list: '/contact' }
 ];
@@ -32,8 +34,8 @@ const postItem = (post) => ({
   key: post.slug,
   kicker: cardKicker(post),
   title: cardTitle(post),
-  lede: post.frontmatter.excerpt,
-  to: `/blog/${post.slug}`,
+  lede: asSentence(post.frontmatter.excerpt),
+  to: postPath(post),
   date: when(post.frontmatter.date),
   ...(isBook(post) && coverFor(post.slug) ? { image: { src: coverFor(post.slug) } } : {}),
   ...NOTE_COVERS[post.slug]
@@ -48,8 +50,8 @@ const FEEDS = {
       key: e.slug,
       kicker: `${(m.place || e.frontmatter.title).split(' | ')[0]} | ${dateShort(e.frontmatter.date)}`,
       title: e.frontmatter.title,
-      lede: e.frontmatter.excerpt,
-      to: `/photography/${e.slug}`,
+      lede: asSentence(e.frontmatter.excerpt),
+      to: tripPath(e.slug),
       date: when(e.frontmatter.date),
       image: { src: m.image, webp: m.webp, ratio: m.ratio }
     };
@@ -59,7 +61,7 @@ const FEEDS = {
     kicker: `${p.dates} | ${p.tech}`,
     title: p.name,
     lede: p.summary,
-    to: `/projects#${slugOf(p.name)}`,
+    to: `/builds#${slugOf(p.name)}`,
     art: { kind: 'window', repo: p.href.replace('https://github.com/', ''), stack: p.tech.split(' | ') }
   })),
   me: () => CHAPTERS.map((c) => ({ key: `place-${c.year}`, kicker: String(c.year), title: c.place, lede: c.text, to: `/me#place-${c.year}`, art: { kind: 'place', year: c.year } })),
@@ -71,18 +73,10 @@ export function feedItems(id) {
   return FEEDS[id] ? FEEDS[id]() : [];
 }
 
-const BOOK_SLUGS = new Set(posts.filter(isBook).map((p) => p.slug));
-
 // The app a page belongs to: where picking the phone up from it takes you.
 export function appOf(path) {
-  const [, first, slug] = path.split('/');
-  if (first === 'blog') return slug && BOOK_SLUGS.has(slug) ? 'books' : 'notes';
-  if (first === 'shelf') return 'books';
-  if (first === 'photography') return 'trips';
-  if (first === 'projects') return 'builds';
-  if (first === 'me') return 'me';
-  if (first === 'contact') return 'contact';
-  return null;
+  const first = path.split('/')[1];
+  return APPS.some((a) => a.id === first) ? first : null;
 }
 
 // From a page back to the phone: the app it belongs to, at its own item

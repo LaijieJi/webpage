@@ -490,9 +490,9 @@ defineProps({{ light: {{ type: String, default: 'morning' }} }});
 
 .desk[data-light='morning'] .light {{ background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(205 218 238 / 0.35)); }}
 .desk[data-light='afternoon'] .light {{ background: linear-gradient(100deg, rgb(255 205 150 / 0.42), rgb(240 170 120 / 0.3)); }}
-.desk[data-light='evening'] .light {{ background: linear-gradient(rgb(92 98 150 / 0.62), rgb(60 62 105 / 0.7)); }}
+.desk[data-light='evening'] .light {{ background: linear-gradient(100deg, rgb(225 150 120 / 0.42), rgb(120 110 160 / 0.44)); }}
 .desk[data-light='night'] .light {{ background: rgb(20 24 46 / 0.86); }}
-.desk[data-light='evening'] .glow {{ opacity: 0.75; }}
+.desk[data-light='evening'] .glow {{ opacity: 0.45; }}
 .desk[data-light='night'] .glow {{ opacity: 1; }}
 </style>
 '''

@@ -1,7 +1,7 @@
 <template>
   <!-- How to reach him, as an iPhone contact card: his monogram and name, a
        row of ways to reach him, his email. The line keeps Valencia's hours. -->
-  <div class="contact-screen">
+  <div class="contact-screen" @keydown.esc="router.push('/')">
     <header class="contact-screen__bar">
       <router-link v-slot="{ href, navigate }" to="/" custom>
         <a class="contact-screen__back" :href="href" @click="navigate"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Home</a>
@@ -37,6 +37,8 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+const router = useRouter(); // Escape closes it, like the Home link
 import { phoneLine } from '../../data/phone.js';
 // his avatar: a penguin from behind, walking off towards the mountains
 import avatar from '../../assets/media/avatar.svg';

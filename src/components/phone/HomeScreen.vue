@@ -10,7 +10,10 @@
     <section class="widget" aria-labelledby="reading-next">
       <h2 id="reading-next" class="widget__label">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z" /></svg>
-        Reading next
+        <!-- a widget opens its app: the whole card is this link -->
+        <router-link v-slot="{ href, navigate }" :to="{ path: '/', query: { app: 'books' } }" custom>
+          <a class="widget__link" :href="href" @click="navigate">Reading next</a>
+        </router-link>
       </h2>
       <ul class="widget__list">
         <li v-for="b in readingList" :key="b.title"><b>{{ b.title }}</b> {{ b.author }}</li>
@@ -27,13 +30,13 @@
           <router-link v-slot="{ href, navigate }" :to="{ path: '/', query: { app: app.id } }" custom>
             <a class="app-icon" :data-app="app.id" :href="href" @click="navigate">
               <span class="app-icon__tile" :class="`app-icon__tile--${app.id}`" aria-hidden="true">
-                <!-- Lucide icons (lucide-static 1.90.0, ISC licence, (c) Lucide Icons and Contributors) -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Me is his own face; the others are Lucide icons (lucide-static 1.90.0, ISC licence, (c) Lucide Icons and Contributors) -->
+                <img v-if="app.id === 'me'" class="app-icon__face" :src="face" alt="" />
+                <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <g v-if="app.id === 'books'"><rect width="8" height="18" x="3" y="3" rx="1" /><path d="M7 3v18" /><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" /></g>
                   <g v-else-if="app.id === 'trips'"><path d="m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114" /><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /></g>
                   <g v-else-if="app.id === 'notes'"><path d="M2 6h4M2 10h4M2 14h4M2 18h4" /><rect width="16" height="20" x="4" y="2" rx="2" /><path d="M9.5 8h5M9.5 12H16M9.5 16H14" /></g>
                   <g v-else-if="app.id === 'builds'"><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></g>
-                  <g v-else-if="app.id === 'me'"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /><circle cx="18" cy="19" r="3" /><circle cx="6" cy="5" r="3" /></g>
                   <g v-else><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></g>
                 </svg>
               </span>
@@ -55,6 +58,7 @@ import { wallpaperImg } from '../../data/media.js';
 import { readingList } from '../../data/books.js';
 import { usingKeyboard } from '../../phone/modality.js';
 import WeatherWidget from './WeatherWidget.vue';
+import face from '../../assets/media/avatar-small.svg';
 import TripWidget from './TripWidget.vue';
 
 const router = useRouter();
@@ -95,7 +99,7 @@ onMounted(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(14 22 40 / 0.35), rgb(14 22 40 / 0.05) 40%, rgb(14 22 40 / 0.3));
+  background: linear-gradient(rgb(14 22 40 / 0.35), rgb(14 22 40 / 0.18) 40%, rgb(14 22 40 / 0.3));
 }
 
 /* a medium widget: frosted glass over the wallpaper */
@@ -103,7 +107,7 @@ onMounted(() => {
   margin: 0 0 4.6cqw;
   padding: 4.2cqw 4.6cqw;
   border-radius: 5.6cqw;
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(16 26 46 / 0.4); /* dark glass: the sky behind it is pale */
   backdrop-filter: blur(24px) saturate(1.6);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.45), 0 4px 18px rgb(0 0 0 / 0.12);
@@ -115,7 +119,38 @@ onMounted(() => {
   gap: 1.4cqw;
   margin: 0 0 3cqw;
   font: 600 3.4cqw/1 var(--ios);
-  color: #ffd28a;
+  color: var(--sky);
+}
+
+.widget {
+  position: relative;
+  transition: filter 0.25s;
+}
+
+.widget__link {
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.widget__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.widget__link:focus-visible {
+  outline: none;
+}
+
+.widget:has(.widget__link:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.widget:has(.widget__link:active) {
+  filter: brightness(0.8);
+  transition: none;
 }
 
 .widget__label svg {
@@ -131,7 +166,7 @@ onMounted(() => {
   display: grid;
   gap: 2.6cqw;
   font: 400 3.4cqw/1.25 var(--ios);
-  color: rgb(255 255 255 / 0.75);
+  color: rgb(255 255 255 / 0.88);
 }
 
 .widget__list b {
@@ -192,17 +227,23 @@ onMounted(() => {
   height: 52%;
 }
 
-.app-icon__tile--books { background: linear-gradient(160deg, #8d4632, #6a2f20); }
-.app-icon__tile--trips { background: linear-gradient(180deg, #8fa9c9, #3d5f8f); }
-.app-icon__tile--notes { background: var(--foam); color: var(--ink); }
-.app-icon__tile--builds { background: #1d2333; color: var(--teal); }
-.app-icon__tile--me { background: var(--teal); color: var(--ink); }
-.app-icon__tile--contact { background: #e9e2cf; color: var(--navy); }
+/* the icons in the site's colours: gold for books, sky to navy, paper, night */
+.app-icon__tile--books { background: linear-gradient(160deg, #dcc07a, var(--gold)); color: var(--night); }
+.app-icon__tile--trips { background: linear-gradient(180deg, var(--haze), var(--navy)); }
+.app-icon__tile--notes { background: var(--foam); color: var(--navy); }
+.app-icon__tile--builds { background: var(--night); color: var(--sky); }
+.app-icon__tile--me { background: #cfdbe8; overflow: hidden; }
+
+.app-icon__face {
+  width: 100%;
+  height: 100%;
+}
+.app-icon__tile--contact { background: var(--surface); color: var(--navy); }
 
 .app-icon__name {
   font: 400 max(11px, 2.9cqw)/1 var(--ios);
   letter-spacing: 0.01em;
-  text-shadow: 0 0.5px 3px rgb(0 0 0 / 0.35);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 0 8px rgb(0 0 0 / 0.35);
 }
 
 /* in the dock the name is only read out */

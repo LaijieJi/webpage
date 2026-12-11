@@ -6,7 +6,9 @@ import path from 'node:path';
 
 const slugs = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 const posts = slugs('src/posts');
-const routes = ['/', '/me', '/contact', '/projects', '/blog', '/shelf', '/photography', ...posts.map((s) => `/blog/${s}`), ...slugs('src/photography').map((s) => `/photography/${s}`)];
+const isBook = (s) => /^book:/m.test(fs.readFileSync(`src/posts/${s}.md`, 'utf8'));
+const postRoutes = posts.map((s) => `/${isBook(s) ? 'books' : 'notes'}/${s}`);
+const routes = ['/', '/me', '/contact', '/builds', '/books', '/notes', '/trips', ...postRoutes, ...slugs('src/photography').map((s) => `/trips/${s}`)];
 
 // curly and straight quotes count as the same (the markdown is set with smart quotes)
 const quotes = (s) => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
@@ -32,11 +34,17 @@ for (const route of routes) {
   if (!html.includes('rel="canonical"')) fail('no canonical');
   if (route !== '/' && !html.includes('data-reading')) fail('not in the reading layout');
   if ((route === '/' || route === '/me') && !html.includes('"@type":"Person"')) fail('no Person JSON-LD');
-  if (route === '/') ['/shelf', '/projects', '/me'].forEach((to) => html.includes(`href="${to}"`) || fail(`no index link to ${to}`));
-  if (route.startsWith('/blog/')) {
-    const start = firstParagraph(route.slice(6));
+  if (route === '/') ['/books', '/builds', '/me'].forEach((to) => html.includes(`href="${to}"`) || fail(`no index link to ${to}`));
+  if (postRoutes.includes(route)) {
+    const start = firstParagraph(route.split('/')[2]);
     if (!start || !quotes(text(html)).includes(quotes(start))) fail(`post text missing ("${start}")`);
   }
+}
+
+// the earlier addresses still lead somewhere
+for (const old of ['/blog', '/shelf', '/projects', '/photography', ...posts.map((s) => `/blog/${s}`)]) {
+  const file = path.join('dist', old, 'index.html');
+  if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').includes('http-equiv="refresh"')) failures.push(`${old}: no redirect page`);
 }
 
 if (failures.length) {

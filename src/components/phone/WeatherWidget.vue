@@ -4,7 +4,6 @@
   <section class="weather" :class="`weather--${sky}`" aria-label="Weather in Valencia">
     <p class="weather__city">
       Valencia
-      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 1 1 5.2l4.6 1.2L6.8 11z" /></svg>
     </p>
     <p class="weather__temp">{{ failed ? time : w ? `${w.temp}°` : '--' }}</p>
     <div class="weather__foot">
@@ -66,11 +65,14 @@ onMounted(async () => {
   color: #fff;
   font-family: var(--ios);
   box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.3), 0 4px 18px rgb(0 0 0 / 0.12);
+  /* the same glass as Reading next, tinted by the sky */
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
 }
 
-.weather--day { background: linear-gradient(#2f6fbf, #5f9ad9); }
-.weather--grey { background: linear-gradient(#5d7590, #8fa3ba); }
-.weather--night { background: linear-gradient(#0d1730, #2a3b66); }
+.weather--day { background: linear-gradient(rgb(36 92 168 / 0.66), rgb(70 130 200 / 0.56)); }
+.weather--grey { background: linear-gradient(rgb(70 88 110 / 0.66), rgb(110 128 150 / 0.56)); }
+.weather--night { background: linear-gradient(rgb(16 26 46 / 0.52), rgb(30 44 84 / 0.46)); }
 
 .weather p { margin: 0; }
 
@@ -79,12 +81,6 @@ onMounted(async () => {
   align-items: center;
   gap: 1cqw;
   font: 600 3.6cqw/1.2 var(--ios);
-}
-
-.weather__city svg {
-  width: 2.4cqw;
-  height: 2.4cqw;
-  fill: currentColor;
 }
 
 .weather__temp {

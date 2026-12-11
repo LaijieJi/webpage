@@ -2,18 +2,19 @@
   <!-- One frame from each trip, in the order the trips happened. -->
   <div class="photos">
     <header class="page-head">
-      <p class="page-label">Trips</p>
-      <h1 class="page-title">Photographs</h1>
+      <p class="page-label">{{ frames.length }} trips</p>
+      <h1 class="page-title">Trips</h1>
       <p class="page-lede">One frame from each trip.</p>
     </header>
 
     <ol class="table">
       <li v-for="(entry, i) in frames" :key="entry.slug" class="print">
-        <router-link class="print__link" :to="`/photography/${entry.slug}`">
+        <router-link class="print__link" :to="`/trips/${entry.slug}`">
           <ResponsiveImg
             :src="mediaFor(entry.slug).image"
             :webp="mediaFor(entry.slug).webp"
-            :ratio="mediaFor(entry.slug).ratio"
+            ratio="4 / 3"
+            cover
             alt=""
             sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 340px"
             :eager="i < 2"
@@ -38,13 +39,13 @@ import { dateShort } from '../data/dates.js';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
-  title: 'Photography - Laijie Ji',
-  description: 'Photographs - one frame from each trip.',
-  path: '/photography'
+  title: 'Trips - Laijie Ji',
+  description: 'One frame from each trip.',
+  path: '/trips'
 });
 
-// oldest trip first, as they happened
-const frames = entries.toReversed();
+// newest trip first, as on the phone
+const frames = entries;
 
 
 // Place labels carry a short year ("Trieste | ’26"); the caption gives the full date.
@@ -102,7 +103,7 @@ const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.titl
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 32px;
+  margin-top: var(--space-block);
   font: 400 14px/1 var(--font-sans);
 }
 

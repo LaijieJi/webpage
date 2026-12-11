@@ -16,7 +16,7 @@ test('the scene is drawn, not rendered', () => {
 });
 
 test('the scene is decoration; only the phone screen is reachable', async () => {
-  const html = await renderToString(createSSRApp({ render: () => h(PhoneScene, null, { screen: () => h('a', { href: '/blog', id: 'probe' }, 'probe') }) }));
+  const html = await renderToString(createSSRApp({ render: () => h(PhoneScene, null, { screen: () => h('a', { href: '/notes', id: 'probe' }, 'probe') }) }));
   const probe = html.indexOf('id="probe"');
   expect(probe).toBeGreaterThan(-1);
   // every aria-hidden block closes before the screen starts or opens after it

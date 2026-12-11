@@ -88,7 +88,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); removeEventListener('pointerm
 // the status bar's clock: his phone's time, the way an iPhone shows it (9:41)
 const time = ref('');
 let tickClock = 0;
-const setTime = () => { time.value = new Date().toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' }); };
+const setTime = () => { time.value = new Date().toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Madrid' }); };
 onMounted(() => { setTime(); tickClock = setInterval(setTime, 15000); });
 onBeforeUnmount(() => clearInterval(tickClock));
 </script>
@@ -107,7 +107,7 @@ onBeforeUnmount(() => clearInterval(tickClock));
 }
 
 .scene[data-light='evening'] :deep(.hand) {
-  filter: brightness(0.84) saturate(0.9);
+  filter: brightness(0.9) sepia(0.12);
 }
 
 .scene[data-light='night'] :deep(.hand) {

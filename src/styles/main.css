@@ -1,6 +1,13 @@
 /* The palette comes from two things of his: the Great Wave on his desk mat,
    and his photo from the Herzogstand (blue ridges in haze). Text pairs pass AA
-   on --foam: ink 13:1, muted 7.9:1, faint 5.1:1, navy 9.3:1, teal-ink 5.2:1. */
+   on --foam: ink 13:1, muted 7.9:1, faint 5.1:1, navy 9.3:1.
+
+   One colour system for the whole site, paper and phone alike:
+   - paper (foam/surface): text ink, muted, faint; ONE accent, navy, for
+     links, labels and every tint (back controls, counters, focus).
+   - night (the dark apps): text foam, ONE accent, sky.
+   - gold only means books (a reviewed spine, the Books icon); Soul Red only
+     draws the MX-5 itself. Teal is the illustrations' (desk, waves), never text. */
 :root {
   color-scheme: light;
 
@@ -11,6 +18,9 @@
   --desk: #47474c;
   --haze: #8fa9c9;
   --ink: #1d2333;
+  --night: #141831;           /* every dark app's ground */
+  --sky: #cfe0ec;             /* the accent on night, as navy is on paper */
+  --on-night-muted: rgb(241 234 216 / 0.78);
 
   /* Literata to read; Schibsted Grotesk for titles, labels, facts and the phone. */
   --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
@@ -22,9 +32,9 @@
   --faint: #56627a;           /* facts: dates, counts, labels */
   --line: rgb(33 58 107 / 0.16);
   --line-strong: rgb(33 58 107 / 0.3);
+  --line-link: rgb(33 58 107 / 0.62); /* a link's underline: 3:1 on the paper */
   --gold: #c9a85a;            /* the band on a reviewed book's spine */
   --accent: var(--navy);      /* links */
-  --accent2: #2a6b62;         /* small labels: the wave's teal, dark enough to read */
   --garage: #a4161a;          /* the MX-5's Soul Red, its post only */
   --paper: var(--foam);
   --surface: #f7f2e6;
@@ -39,6 +49,10 @@
   --card-rule: var(--line);
   --card-line: var(--line);
   --mat: var(--foam);
+
+  /* the page's two vertical steps: between sections, and between blocks inside one */
+  --space-section: 48px;
+  --space-block: 32px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -153,7 +167,7 @@ em { font-style: italic; }
 .prose :where(blockquote) {
   margin: 36px 0;
   padding: 2px 0 2px 22px;
-  border-left: 2px solid var(--teal);
+  border-left: 2px solid var(--accent);
   font: italic 400 22px/1.45 var(--font-serif);
 }
 .prose :where(blockquote p) { margin: 0; }
@@ -161,7 +175,7 @@ em { font-style: italic; }
 /* Every section page opens the same way: its name, the one the nav uses,
    and a line under it. The page's own metaphor starts below. */
 .page-head {
-  margin-bottom: 36px;
+  margin-bottom: var(--space-block);
 }
 
 /* One type scale for every page: a small label, a grotesk title, a Literata
@@ -170,7 +184,7 @@ em { font-style: italic; }
   font: 600 11.5px/1 var(--font-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent2);
+  color: var(--accent);
   margin: 0 0 10px;
 }
 
@@ -213,7 +227,7 @@ em { font-style: italic; }
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--line-link); /* the line is what says "link" */
   text-underline-offset: 0.22em;
   transition: text-decoration-color var(--transition), color var(--transition);
 }
@@ -305,4 +319,16 @@ em { font-style: italic; }
     animation-delay: 0ms !important;
   }
   html { scroll-behavior: auto; }
+}
+
+/* no word left alone: titles balanced, running text without orphans */
+.page-title,
+.item-title,
+.prose :where(h2, h3) {
+  text-wrap: balance;
+}
+
+.page-lede,
+.prose :where(p, li) {
+  text-wrap: pretty;
 }

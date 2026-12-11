@@ -20,10 +20,10 @@ test('no ruled notebook, no black chips, no polaroids', () => {
   expect(read('src/views/PhotographyPostView.vue')).toContain('panel-cols');
 });
 
-test('projects in two columns with plain tech; contact and /me use the side column', () => {
+test('projects in two columns with plain tech; /me uses the side column; /contact is the phone card put down', () => {
   const p = read('src/views/ProjectsView.vue');
   expect(p).toContain('grid-template-columns: repeat(2');
   expect(rule(p, '.proj__tech')).not.toContain('background');
-  expect(read('src/views/ContactView.vue')).toContain('panel-cols');
+  expect(read('src/views/ContactView.vue')).toMatch(/class="contact__avatar"[\s\S]*class="contact__mail"/);
   expect(read('src/views/MeView.vue')).toContain('panel-cols');
 });

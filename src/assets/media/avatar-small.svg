@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 82 124 124">
+  <defs><clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="256" height="256" fill="#cfdbe8"/>
+    <g transform="translate(0 -16)">
+    <!-- the range, and the one mountain he is heading for -->
+    <path d="M-10 156 L30 136 L58 146 L96 118 L120 134 L166 84 L198 120 L222 110 L266 136 V290 H-10Z" fill="#8fa9c9"/>
+    <path d="M166 84 L178.8 98.4 L171 96 L164 102 L155.9 95Z" fill="#f1ead8"/>
+    <path d="M-10 166 L50 152 L110 162 L180 150 L266 164 V290 H-10Z" fill="#6d8db5"/>
+    <path d="M-10 172 Q128 160 266 172 V290 H-10Z" fill="#f4f7fa"/>
+    <!-- his footprints, from where we stand to where he is -->
+    <g fill="#c6d0db">
+      <ellipse cx="98" cy="250" rx="6" ry="3"/><ellipse cx="116" cy="241" rx="5.6" ry="2.8"/>
+      <ellipse cx="104" cy="231" rx="5.2" ry="2.6"/><ellipse cx="120" cy="223" rx="4.8" ry="2.4"/>
+      <ellipse cx="110" cy="215" rx="4.4" ry="2.2"/>
+    </g>
+    <ellipse cx="130" cy="206" rx="26" ry="5" fill="#c6d0db"/>
+    <!-- him, from behind, mid-waddle -->
+    <g transform="rotate(-6 128 170)" fill="#1d2333">
+      <!-- feet first, so the body sits on them: one planted, one mid-step (its sole to us) -->
+      <ellipse cx="116" cy="204.5" rx="9" ry="4.2" fill="#d98b84"/>
+      <ellipse cx="142" cy="207" rx="8" ry="3.6" transform="rotate(18 142 207)" fill="#c97a74"/>
+      <path d="M104 150C94 162 90 176 92 188C98 180 104 170 108 158Z"/>
+      <path d="M152 150C162 162 166 176 164 188C158 180 152 170 148 158Z"/>
+      <path d="M128 126C108 126 100 150 100 172C100 192 112 204 128 204C144 204 156 192 156 172C156 150 148 126 128 126Z"/>
+      <circle cx="128" cy="128" r="18"/>
+      <path d="M143 125L153 124L144 132Z"/>
+      <path d="M123 201L128 210L133 201Z"/>
+    </g>
+  </g>
+  </g>
+</svg>

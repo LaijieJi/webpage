@@ -19,7 +19,7 @@ test('the home is a real page without JavaScript', async () => {
   const html = await render('/');
   expect(html).toMatch(/<h1[^>]*>Laijie Ji<\/h1>/);
   expect(html).toContain("Software developer in Valencia, working through a master&#39;s in AI at the UPV.");
-  for (const to of ['/shelf', '/blog?shelf=life', '/photography', '/projects', '/me', '/contact']) expect(html, to).toContain(`href="${to}"`);
+  for (const to of ['/books', '/notes', '/trips', '/builds', '/me', '/contact']) expect(html, to).toContain(`href="${to}"`);
 });
 
 test('the home screen is the first thing the phone shows', async () => {

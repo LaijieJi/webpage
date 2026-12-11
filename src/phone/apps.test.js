@@ -6,15 +6,15 @@ const time = (item) => item.date;
 
 test('every app is one of six, with its list page', () => {
   expect(APPS.map((a) => [a.id, a.list])).toEqual([
-    ['books', '/shelf'], ['trips', '/photography'], ['notes', '/blog?shelf=life'],
-    ['builds', '/projects'], ['me', '/me'], ['contact', '/contact']
+    ['books', '/books'], ['trips', '/trips'], ['notes', '/notes'],
+    ['builds', '/builds'], ['me', '/me'], ['contact', '/contact']
   ]);
   for (const a of APPS) expect(a.name).toMatch(/\S/);
 });
 
 test('books are the reviews, notes the rest', () => {
   const books = feedItems('books').map((i) => i.to), notes = feedItems('notes').map((i) => i.to);
-  const isBook = new Set(posts.filter((p) => p.frontmatter.book).map((p) => `/blog/${p.slug}`));
+  const isBook = new Set(posts.filter((p) => p.frontmatter.book).map((p) => `/books/${p.slug}`));
   expect(books.every((to) => isBook.has(to))).toBe(true);
   expect(notes.some((to) => isBook.has(to))).toBe(false);
   expect(new Set([...books, ...notes]).size).toBe(posts.length);
@@ -27,7 +27,7 @@ test('feeds are newest first and end', () => {
   }
   expect(feedItems('contact')).toEqual([]);
   expect(feedItems('me').every((i) => i.to === `/me#${i.key}`)).toBe(true);
-  expect(feedItems('builds').every((i) => i.to.startsWith('/projects#'))).toBe(true);
+  expect(feedItems('builds').every((i) => i.to.startsWith('/builds#'))).toBe(true);
 });
 
 test('every item says what it is and where it goes', () => {
@@ -40,21 +40,21 @@ test('every item says what it is and where it goes', () => {
 });
 
 test('a direct visit can pick the phone up at its own item', () => {
-  expect(pickUpTarget('/blog/book-to-live')).toEqual({ path: '/', query: { app: 'books', item: 'book-to-live' } });
-  expect(pickUpTarget('/blog/a-miata-of-my-own')).toEqual({ path: '/', query: { app: 'notes', item: 'a-miata-of-my-own' } });
-  expect(pickUpTarget('/photography/trieste')).toEqual({ path: '/', query: { app: 'trips', item: 'trieste' } });
-  expect(pickUpTarget('/photography')).toEqual({ path: '/', query: { app: 'trips' } });
+  expect(pickUpTarget('/books/book-to-live')).toEqual({ path: '/', query: { app: 'books', item: 'book-to-live' } });
+  expect(pickUpTarget('/notes/a-miata-of-my-own')).toEqual({ path: '/', query: { app: 'notes', item: 'a-miata-of-my-own' } });
+  expect(pickUpTarget('/trips/trieste')).toEqual({ path: '/', query: { app: 'trips', item: 'trieste' } });
+  expect(pickUpTarget('/trips')).toEqual({ path: '/', query: { app: 'trips' } });
   expect(pickUpTarget('/nowhere')).toEqual({ path: '/', query: {} });
 });
 
 test('which app a page belongs to', () => {
-  expect(appOf('/blog/book-to-live')).toBe('books');
-  expect(appOf('/shelf')).toBe('books');
-  expect(appOf('/blog/a-year-since-munich')).toBe('notes');
-  expect(appOf('/blog')).toBe('notes');
-  expect(appOf('/photography')).toBe('trips');
-  expect(appOf('/photography/prague')).toBe('trips');
-  expect(appOf('/projects')).toBe('builds');
+  expect(appOf('/books/book-to-live')).toBe('books');
+  expect(appOf('/books')).toBe('books');
+  expect(appOf('/notes/a-year-since-munich')).toBe('notes');
+  expect(appOf('/notes')).toBe('notes');
+  expect(appOf('/trips')).toBe('trips');
+  expect(appOf('/trips/prague')).toBe('trips');
+  expect(appOf('/builds')).toBe('builds');
   expect(appOf('/me')).toBe('me');
   expect(appOf('/contact')).toBe('contact');
   expect(appOf('/')).toBe(null);
@@ -67,7 +67,7 @@ test('every build has its place on the projects page', async () => {
 });
 
 test('picking up from a place on a page opens the feed at it', () => {
-  expect(pickUpTarget('/projects', '#flow')).toEqual({ path: '/', query: { app: 'builds', item: 'flow' } });
+  expect(pickUpTarget('/builds', '#flow')).toEqual({ path: '/', query: { app: 'builds', item: 'flow' } });
   const me = feedItems('me');
   expect(me[0].to).toBe(`/me#${me[0].key}`);
   expect(pickUpTarget('/me', `#${me[0].key}`)).toEqual({ path: '/', query: { app: 'me', item: me[0].key } });

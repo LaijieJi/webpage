@@ -91,7 +91,7 @@ defineProps({ art: { type: Object, required: true } });
   overflow: hidden;
   border: 1px solid #39425a;
   border-radius: 12px;
-  background: #141926;
+  background: var(--night);
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.4);
 }
 
@@ -134,7 +134,7 @@ defineProps({ art: { type: Object, required: true } });
 
 .win__name::before {
   content: '~/';
-  color: var(--teal);
+  color: var(--sky);
 }
 
 .win__stack {
@@ -145,10 +145,10 @@ defineProps({ art: { type: Object, required: true } });
 
 .win__stack span {
   padding: 5px 9px;
-  border: 1px solid rgb(111 177 166 / 0.45);
+  border: 1px solid rgb(207 224 236 / 0.45);
   border-radius: 999px;
   font: 500 11px/1 var(--font-sans);
-  color: var(--teal);
+  color: var(--sky);
 }
 
 /* a place: the whole screen */

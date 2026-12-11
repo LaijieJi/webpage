@@ -53,7 +53,7 @@ const place = (media.place || trip.frontmatter.title).split(' | ')[0];
   content: '';
   position: absolute;
   inset: 40% 0 0;
-  background: linear-gradient(transparent, rgb(8 14 22 / 0.7));
+  background: linear-gradient(transparent, rgb(20 24 49 / 0.7));
 }
 
 .trip__text {

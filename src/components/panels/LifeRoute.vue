@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .life {
-  --red: var(--accent2);
+  --mark: var(--accent);
   --dot: 11px;
   --dot-y: 14px; /* the dot's centre, level with the year */
 }
@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
 }
 
 .chapter__when b {
-  font: 400 26px/1.1 var(--font-serif);
+  font: 500 26px/1.1 var(--font-serif);
   font-variant-numeric: tabular-nums;
 }
 
@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
   font: 600 11.5px/1 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--red);
+  color: var(--mark);
 }
 
 .chapter__text {

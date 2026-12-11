@@ -1,13 +1,15 @@
 <template>
   <!-- An app: one thing per screen, swipe or arrow to the next. It ends. -->
-  <div class="feed" :class="`feed--${app}`">
+  <div class="feed" :class="`feed--${app}`" @keydown.esc="router.push('/')">
     <header class="feed__bar">
       <router-link v-slot="{ href, navigate }" to="/" custom><a class="feed__home" :href="href" @click="navigate"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Home</a></router-link>
       <h2 class="feed__app">{{ name }}</h2>
+      <!-- where you are in it, as the item's number (the list itself tells a screen reader) -->
+      <span v-if="where" class="feed__pos" aria-hidden="true">{{ where }}</span>
     </header>
-    <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey">
+    <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey" @scroll.passive="onScroll">
       <li v-if="app === 'books'" class="feed__item feed__profile" data-key="__shelf">
-        <BooksShelf @open="open($event, { key: '__shelf', to: '/shelf' })" />
+        <BooksShelf @open="open($event, { key: '__shelf', to: '/books' })" />
       </li>
       <li v-for="(item, i) in items" :key="item.key" class="feed__item" :data-key="item.key">
         <article class="card">
@@ -20,23 +22,26 @@
             <p class="card__kicker">{{ item.kicker }}</p>
             <h3 class="card__title"><a :href="item.to" @click="open($event, item)">{{ item.title }}</a></h3>
             <p v-if="item.lede" class="card__lede">{{ item.lede }}</p>
-            <span class="card__read pill" aria-hidden="true">Read →</span>
+            <span class="card__read pill" aria-hidden="true">{{ ACTION[app] }} →</span>
           </div>
         </article>
       </li>
       <li class="feed__item feed__end" data-key="__end">
-        <p class="feed__end-title">That's all of it.</p>
-        <p class="feed__end-line">There's nothing more to scroll here.</p>
-        <a class="feed__end-out pill pill--solid" :href="list" @click="open($event, { key: '__end', to: list })">Put the phone down</a>
+        <p class="feed__end-title">{{ END[app].title }}</p>
+        <p class="feed__end-line">{{ END[app].line }}</p>
+        <a class="feed__end-out pill pill--solid" :href="list" @click="open($event, { key: '__end', to: list })">{{ END[app].out }}</a>
       </li>
     </ol>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
 import { APPS, feedItems } from '../../phone/apps.js';
 import BooksShelf from './BooksShelf.vue';
+// what the card's pill says it does: reading, or looking
+const ACTION = { books: 'Read', notes: 'Read', trips: 'See the photos', builds: 'See the project', me: 'Read more' };
 import FeedCover from './FeedCover.vue';
 import { usingKeyboard } from '../../phone/modality.js';
 
@@ -47,6 +52,28 @@ const meta = computed(() => APPS.find((a) => a.id === props.app));
 const name = computed(() => meta.value?.name || '');
 const list = computed(() => meta.value?.list || '/');
 const items = computed(() => feedItems(props.app));
+
+// each app's last screen: that it ends, and the page that holds all of it
+const END = {
+  books: { title: "That's every review.", line: 'Every book I have finished, reviewed or not, is on one page.', out: 'All books, on one page' },
+  trips: { title: "That's every trip.", line: 'All of them are on one page too, a photo each.', out: 'All trips, on one page' },
+  notes: { title: "That's every note.", line: 'They are on one page too, by year.', out: 'All notes, on one page' },
+  builds: { title: "That's everything I've built.", line: 'All of it on one page, with what each taught me.', out: 'All builds, on one page' },
+  me: { title: "That's me, so far.", line: 'The same story is on one page, with work and studies.', out: 'All of it, on one page' }
+};
+
+// where you are: "3 of 16" on an item; on the Books shelf, how many reviews
+// follow it; nothing on the end screen
+const at = ref(0); // the screen showing, counting the shelf
+const shelfFirst = computed(() => props.app === 'books');
+const where = computed(() => {
+  const i = at.value - (shelfFirst.value ? 1 : 0);
+  if (i === -1) return `${items.value.length} reviews ↓`;
+  return i >= 0 && i < items.value.length ? `${i + 1} of ${items.value.length}` : '';
+});
+function onScroll(e) {
+  at.value = Math.round(e.target.scrollTop / e.target.clientHeight);
+}
 
 // a click opens the item by putting the phone down; a middle click or a
 // modified one keeps doing what links do
@@ -72,6 +99,9 @@ function go(to) {
   all[i].querySelector('a')?.focus({ preventScroll: true });
 }
 
+// Escape closes the app, like the Home link
+const router = useRouter();
+
 function onKey(e) {
   const keys = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
   if (e.key in keys) { e.preventDefault(); go(current() + keys[e.key]); }
@@ -85,6 +115,7 @@ async function toItem() {
   await nextTick();
   const li = props.item && listRef()?.querySelector(`[data-key="${CSS.escape(props.item)}"]`);
   if (li) listRef().scrollTop = li.offsetTop;
+  if (listRef()) onScroll({ target: listRef() });
   if (!usingKeyboard()) return;
   (li ? li.querySelector('a') : listRef())?.focus({ preventScroll: true });
 }
@@ -96,12 +127,12 @@ watch(() => props.item, toItem);
 .feed {
   position: relative;
   height: 100%;
-  --bg: #1d2333;
+  --bg: var(--night);
   --fg: var(--foam);
   --pill: var(--fg); /* the pills (main.css), in the app's own ink */
   --pill-on: var(--bg);
-  --kick: var(--teal);
-  --focus: var(--teal);
+  --kick: var(--sky);
+  --focus: var(--sky);
   background: var(--bg);
   color: var(--fg);
 }
@@ -124,7 +155,7 @@ watch(() => props.item, toItem);
   position: absolute;
   inset: 0 0 -4cqw;
   z-index: -1;
-  background: linear-gradient(color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--bg) var(--bar-mix, 78%), transparent) 55%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   mask: linear-gradient(#000 60%, transparent);
@@ -171,6 +202,15 @@ watch(() => props.item, toItem);
   color: inherit;
 }
 
+.feed__pos {
+  position: absolute;
+  right: 4.5cqw;
+  bottom: 0;
+  font: 400 3.6cqw/11cqw var(--ios);
+  font-variant-numeric: tabular-nums;
+  color: var(--kick);
+}
+
 .feed__list {
   position: relative; /* the items' offsetTop is measured from here */
   list-style: none;
@@ -200,7 +240,7 @@ watch(() => props.item, toItem);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: calc(var(--top) + 14cqw) 22px calc(var(--bottom) + 7cqw);
+  padding: calc(var(--top) + 14cqw) 5.6cqw calc(var(--bottom) + 7cqw);
   overflow: hidden;
 }
 
@@ -213,16 +253,17 @@ watch(() => props.item, toItem);
 }
 
 .card__kicker {
-  margin: 0 0 8px;
-  font: 600 11.5px/1.3 var(--font-sans); /* .page-label's (main.css), in the app's colour */
+  margin: 0 0 2cqw;
+  font: 600 max(11px, 2.95cqw)/1.3 var(--font-sans); /* .page-label's (main.css), in the app's colour */
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--kick);
 }
 
 .card__title {
-  margin: 0 0 10px;
-  font: 650 28px/1.08 var(--font-sans);
+  margin: 0 0 2.6cqw;
+  font: 650 7.2cqw/1.08 var(--font-sans);
+  text-wrap: balance;
   letter-spacing: -0.02em;
   color: inherit;
 }
@@ -249,8 +290,9 @@ watch(() => props.item, toItem);
 }
 
 .card__lede {
-  margin: 0 0 16px;
-  font: 400 16px/1.45 var(--font-serif);
+  margin: 0 0 4.1cqw;
+  font: 400 max(14px, 4.1cqw)/1.45 var(--font-serif);
+  text-wrap: pretty;
   opacity: 0.9;
 }
 
@@ -262,17 +304,16 @@ watch(() => props.item, toItem);
 }
 
 /* Books: warm, the cover large */
-.feed--books { --bg: #24160f; --kick: #d9b77a; }
 .feed--books .card__image {
   align-self: center;
   width: 54%;
-  margin: auto 0 22px;
+  margin: auto 0 5.6cqw;
   aspect-ratio: 2 / 3;
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
 }
 
 /* Trips: the photo, full bleed */
-.feed--trips { --bg: #0f1820; --kick: #cfe0ec; }
+.feed--trips { --bar-mix: 50%; }
 .feed--trips .card__image {
   position: absolute;
   inset: 0;
@@ -281,25 +322,24 @@ watch(() => props.item, toItem);
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 40%, rgb(8 14 22 / 0.85));
+  background: linear-gradient(transparent 40%, rgb(20 24 49 / 0.85)); /* night */
 }
 
 /* Notes: text first, on paper; the cover above it */
-.feed--notes { --bg: var(--foam); --fg: var(--ink); --kick: var(--accent2); --focus: var(--navy); }
+.feed--notes { --bg: var(--foam); --fg: var(--ink); --kick: var(--navy); --focus: var(--navy); /* paper: navy, as Contact */ }
 .feed--notes .feed__item { justify-content: center; }
 .feed--notes .card__image,
-.feed--notes .card__art { margin: 0 0 22px; }
-.feed--notes .card__image { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; box-shadow: 0 14px 30px rgb(29 35 51 / 0.2); }
+.feed--notes .card__art { margin: 0 0 5.6cqw; }
+.feed--notes .card__image { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3.6cqw; box-shadow: 0 14px 30px rgb(29 35 51 / 0.2); }
 
 /* Builds: plain and technical; the repository as a window */
-.feed--builds { --bg: #1d2333; --kick: var(--teal); }
 .feed--builds .feed__item { justify-content: center; }
-.feed--builds .card__art { margin: 0 0 24px; }
-.feed--builds .card__lede { color: #c9cfdb; }
+.feed--builds .card__art { margin: 0 0 6.2cqw; }
+.feed--builds .card__lede { color: var(--on-night-muted); }
 
 /* Me: one place per screen, its year large */
-.feed--me { --bg: #141831; --kick: var(--foam); }
-.feed--me .card__kicker { font: 650 64px/1 var(--font-sans); letter-spacing: -0.03em; text-transform: none; }
+.feed--me { --bar-mix: 50%; }
+.feed--me .card__kicker { font: 650 16.4cqw/1 var(--font-sans); letter-spacing: -0.03em; text-transform: none; }
 
 /* Books' profile: the shelf */
 .feed__profile { justify-content: center; }
@@ -311,14 +351,14 @@ watch(() => props.item, toItem);
 }
 
 .feed__end-title {
-  margin: 0 0 8px;
-  font: 650 30px/1.05 var(--font-sans);
+  margin: 0 0 2cqw;
+  font: 650 7.7cqw/1.05 var(--font-sans);
   letter-spacing: -0.02em;
 }
 
 .feed__end-line {
-  margin: 0 0 24px;
-  font: italic 400 17px/1.45 var(--font-serif);
+  margin: 0 0 6.2cqw;
+  font: italic 400 max(14px, 4.35cqw)/1.45 var(--font-serif);
   opacity: 0.78;
 }
 

@@ -1,8 +1,8 @@
 <template>
   <div class="projects">
     <header class="page-head">
-      <p class="page-label">Builds</p>
-      <h1 class="page-title">Projects</h1>
+      <p class="page-label">{{ projects.length }} projects</p>
+      <h1 class="page-title">Builds</h1>
       <p class="page-lede">Things I've built, mostly to learn something.</p>
     </header>
     <section class="projects__list">
@@ -32,9 +32,9 @@ import projects from '../data/projects.json';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
-  title: 'Projects - Laijie Ji',
+  title: 'Builds - Laijie Ji',
   description: "Things I've built, mostly to learn something.",
-  path: '/projects'
+  path: '/builds'
 });
 </script>
 
@@ -75,7 +75,7 @@ useSeo({
 .proj__learned {
   font: 400 15px/1.6 var(--font-serif);
   padding-left: 14px;
-  border-left: 2px solid var(--teal);
+  border-left: 2px solid var(--line-strong);
 }
 
 .proj__learned p {

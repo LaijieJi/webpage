@@ -15,12 +15,13 @@
       <header class="page-head story__head">
         <p class="page-label">{{ placeOf(entry) }} | {{ dateShort(entry.frontmatter.date) }}</p>
         <h1 class="page-title">{{ entry.frontmatter.title }}</h1>
-        <p v-if="entry.frontmatter.excerpt" class="page-lede">{{ entry.frontmatter.excerpt }}</p>
+        <p v-if="entry.frontmatter.excerpt" class="page-lede">{{ asSentence(entry.frontmatter.excerpt) }}</p>
       </header>
 
       <div class="panel-cols">
         <div class="panel-main">
           <component :is="entry.component" class="prose story__body" />
+          <EntryEnd ask="Something here you want to talk about? Write to me." :title="entry.frontmatter.title" :sides="neighbours" label="Neighbouring trips" />
         </div>
 
         <!-- the place and the date are over the title already -->
@@ -29,34 +30,13 @@
         </aside>
       </div>
 
-      <!-- the trips either side of this one -->
-      <nav v-if="neighbours.length" class="story__filed" aria-label="Neighbouring trips">
-        <router-link
-          v-for="side in neighbours"
-          :key="side.dir"
-          class="trip"
-          :class="`trip--${side.dir}`"
-          :to="`/photography/${side.entry.slug}`"
-        >
-          <ResponsiveImg
-            :src="mediaFor(side.entry.slug).image"
-            :webp="mediaFor(side.entry.slug).webp"
-            ratio="3 / 2"
-            cover
-            alt=""
-            sizes="300px"
-          />
-          <span class="meta-label">{{ side.dir }}</span>
-          <span class="trip__title item-title item-title--small">{{ side.entry.frontmatter.title }}</span>
-        </router-link>
-      </nav>
     </article>
 
     <NotFound
       v-else
       title="That trip isn't here."
-      lede="Every trip is on the photographs page."
-      :links="[{ to: '/photography', label: 'Photographs' }]"
+      lede="Every trip is in Trips."
+      :links="[{ to: '/trips', label: 'Trips' }]"
     />
   </div>
 </template>
@@ -67,7 +47,9 @@ import { useRoute } from 'vue-router';
 import entries, { getPhotoEntryBySlug } from '../data/photography.js';
 import ResponsiveImg from '../components/ResponsiveImg.vue';
 import NotFound from '../components/NotFound.vue';
+import EntryEnd from '../components/EntryEnd.vue';
 import { dateShort } from '../data/dates.js';
+import { asSentence } from '../data/text.js';
 import { mediaFor } from '../data/photoMedia.js';
 import { useSeo, pageUrl, SITE_URL } from '../composables/useSeo.js';
 
@@ -80,14 +62,14 @@ const neighbours = computed(() => {
   const i = entries.findIndex((e) => e.slug === route.params.slug);
   if (i === -1) return [];
   return [
-    entries[i + 1] && { dir: 'earlier', entry: entries[i + 1] },
-    entries[i - 1] && { dir: 'later', entry: entries[i - 1] }
+    entries[i + 1] && { dir: 'earlier', to: `/trips/${entries[i + 1].slug}`, title: entries[i + 1].frontmatter.title },
+    entries[i - 1] && { dir: 'later', to: `/trips/${entries[i - 1].slug}`, title: entries[i - 1].frontmatter.title }
   ].filter(Boolean);
 });
 
 if (entry.value) {
   const fm = entry.value.frontmatter;
-  const path = `/photography/${route.params.slug}`;
+  const path = `/trips/${route.params.slug}`;
   const url = pageUrl(path);
   // The story's lead photograph is its share image too.
   const image = new URL(media.value.image, SITE_URL).href;
@@ -134,50 +116,18 @@ const placeOf = (e) => (mediaFor(e.slug).place || e.frontmatter.title).split(' |
 
 .story__photo :deep(img) {
   width: 100%;
+  max-height: 62vh;
+  object-fit: cover;
   display: block;
 }
 
 .story__head {
-  margin-top: 36px;
+  margin-top: var(--space-block);
 }
 
 /* the body is .prose (main.css) */
 .story__ig {
   display: inline-block;
-}
-
-.story__filed {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 260px));
-  justify-content: space-between;
-  gap: 22px;
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-
-.trip {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  color: var(--ink);
-}
-
-.trip--later {
-  grid-column: 2;
-  text-align: right;
-}
-
-.trip :deep(.rimg) {
-  overflow: hidden;
-  margin-bottom: 8px;
-  border-radius: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .trip:hover .trip__title {
-    color: var(--accent);
-  }
 }
 
 @media (max-width: 900px) {
@@ -189,14 +139,4 @@ const placeOf = (e) => (mediaFor(e.slug).place || e.frontmatter.title).split(' |
   }
 }
 
-@media (max-width: 560px) {
-  .story__filed {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .trip__title {
-    font-size: 16px; /* two across a phone */
-  }
-}
 </style>

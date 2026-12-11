@@ -9,3 +9,11 @@ test("the desk's light follows the hour in Valencia", () => {
   expect(lightAt(new Date('2026-12-11T22:00:00Z'))).toBe('night');     // 23:00
   expect(lightAt(new Date('2026-12-11T05:00:00Z'))).toBe('night');     // 6:00
 });
+
+import { asSentence } from './text.js';
+test('an excerpt shown as a lede ends with a full stop, once', () => {
+  expect(asSentence('They keep on living')).toBe('They keep on living.');
+  expect(asSentence('Already done.')).toBe('Already done.');
+  expect(asSentence('Why?')).toBe('Why?');
+  expect(asSentence('')).toBe('');
+});

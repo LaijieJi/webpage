@@ -5,8 +5,8 @@ const hourIn = (date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Eu
 export const phoneAwake = (date) => { const h = hourIn(date); return h >= 8 && h < 23; };
 
 export const phoneLine = (date) => (phoneAwake(date)
-  ? { title: 'Leave a message', lede: 'Email is the quickest way to reach me.' }
-  : { title: "It's late here", lede: "Leave a message anyway. I'll read it in the morning." });
+  ? { title: 'Write to me', lede: 'Email is the quickest way to reach me.' }
+  : { title: "It's late here", lede: "Write anyway. I'll read it in the morning." });
 
 // The desk's light keeps Valencia's hours too: the morning through the window,
 // the warm afternoon, dusk, and night with only the laptop's screen on.

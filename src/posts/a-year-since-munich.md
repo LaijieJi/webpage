@@ -50,15 +50,15 @@ For the first three days we stayed in a hotel, until we could move into the flat
 
 After that, the days became quiet and fairly routine. Depending on the day, I would take the S-Bahn to Marienplatz and then the U-Bahn to class. In the afternoon I did my shift for work, at the time with EBHealth3, either sitting at some table in the faculty or back at home. I spent time with other Erasmus students, but most of it was with my flatmate.
 
-In the building that became our base at the TUM, there was always an NB Miata parked outside, and more than once I stopped just to look at it. Munich is full of cars I had only ever seen in pictures, and somewhere in those months I stopped seeing cars as just a way of getting from point A to point B. That shift ended up somewhere [I did not expect](/blog/a-miata-of-my-own).
+In the building that became our base at the TUM, there was always an NB Miata parked outside, and more than once I stopped just to look at it. Munich is full of cars I had only ever seen in pictures, and somewhere in those months I stopped seeing cars as just a way of getting from point A to point B. That shift ended up somewhere [I did not expect](/notes/a-miata-of-my-own).
 
 On weekends I tried to walk somewhere new. My favourite place in the city was, and still is, the Englischer Garten. The Monopteros monument had very nice views, and it had a charm that attracted you whenever you passed next to it. Funny enough, it was the place I immediately went to after finishing the last exam I had. We sat there, enjoying the first strong rays of sun after the cold winter, while we were starting to feel better emotionally.
 
 ## Outside the city
 
-Outside Munich I went to Starnberger See, to Schliersee and from there on to Tegernsee, and later, with the exams over, to [Herzogstand and Eibsee](/photography/hiking-bavaria). The two that stayed with me are Starnberger See, for how beautiful and calm it is, and Herzogstand, for the views, and because it was the first real hike of that kind I had ever done.
+Outside Munich I went to Starnberger See, to Schliersee and from there on to Tegernsee, and later, with the exams over, to [Herzogstand and Eibsee](/trips/hiking-bavaria). The two that stayed with me are Starnberger See, for how beautiful and calm it is, and Herzogstand, for the views, and because it was the first real hike of that kind I had ever done.
 
-I also think it woke something up that has not gone back to sleep. A few months after coming home, one Sunday, I booked a trip to [Trieste](/photography/trieste) for the next day, on my own and without much of a plan. I do not think I would have done that before Munich.
+I also think it woke something up that has not gone back to sleep. A few months after coming home, one Sunday, I booked a trip to [Trieste](/trips/trieste) for the next day, on my own and without much of a plan. I do not think I would have done that before Munich.
 
 ## A year later
 

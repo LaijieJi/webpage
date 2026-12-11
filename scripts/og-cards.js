@@ -1,7 +1,7 @@
 // Share images for journal entries: each post's catalogue card, rendered at
 // build time to a 1200x630 PNG (og/blog/<slug>.png). Satori lays the card out
-// from plain element objects, resvg rasterises it. Colours are the alpine
-// light values from src/styles/main.css.
+// from plain element objects, resvg rasterises it. Colours are the site's
+// paper palette from src/styles/main.css; the mark is his penguin (favicon).
 import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
@@ -11,18 +11,19 @@ import { OG_CARD_SIZE } from '../src/composables/useSeo.js';
 const FONTS_DIR = path.resolve('brand/fonts');
 // JPEG twins of src/assets/covers: satori and resvg don't draw WebP.
 const COVERS_DIR = path.resolve('brand/covers');
-const MARK_URI = `data:image/svg+xml;base64,${fs.readFileSync(path.resolve('brand/laijie-mark.svg')).toString('base64')}`;
+const MARK_URI = `data:image/svg+xml;base64,${fs.readFileSync(path.resolve('public/favicon.svg')).toString('base64')}`;
 
+// the site's paper palette (src/styles/main.css): ink on cream, navy the one accent
 const C = {
-  mat: '#e3e4db',
-  card: '#fbfaf3',
-  ink: '#232a27',
-  muted: '#555b55',
-  faint: '#5f655e',
-  accent: '#4c6b4a',
-  accent2: '#3f6e84',
-  rule: 'rgba(164, 22, 26, 0.55)',
-  line: 'rgba(63, 110, 132, 0.18)'
+  mat: '#e6dcc4',
+  card: '#f7f2e6',
+  ink: '#1d2333',
+  muted: '#3a4660',
+  faint: '#56627a',
+  accent: '#213a6b',
+  accent2: '#213a6b',
+  rule: 'rgba(33, 58, 107, 0.55)',
+  line: 'rgba(33, 58, 107, 0.16)'
 };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -123,7 +124,7 @@ export function card({ byline, title, genre, stamp, excerpt, cover }) {
       h('div', { display: 'flex', height: 84, alignItems: 'center', justifyContent: 'space-between' },
         h('div', { fontFamily: 'Spline Sans Mono', fontSize: 20, color: C.faint }, genre || ' '),
         h('div', { display: 'flex', alignItems: 'center' },
-          { type: 'img', props: { src: MARK_URI, width: 19, height: 44 } },
+          { type: 'img', props: { src: MARK_URI, width: 36, height: 36 } },
           h('div', { fontFamily: 'Spline Sans Mono', fontSize: 20, color: C.faint, marginLeft: 12 }, 'laijie.dev')
         )
       )

@@ -4,21 +4,14 @@
       <header class="page-head">
         <p class="page-label">{{ cardKicker(post) }}</p>
         <h1 class="page-title">{{ cardTitle(post) }}</h1>
-        <p v-if="post.frontmatter.excerpt" class="page-lede">{{ post.frontmatter.excerpt }}</p>
+        <p v-if="post.frontmatter.excerpt" class="page-lede">{{ asSentence(post.frontmatter.excerpt) }}</p>
       </header>
 
       <div class="panel-cols">
         <div class="panel-main">
           <component :is="post.component" class="prose post__body" />
 
-          <p class="post__reply">{{ replyAsk }} <a class="link" :href="replyHref">contact@laijie.dev</a></p>
-
-          <nav v-if="newer || older" class="post__filed" aria-label="Neighbouring entries">
-            <router-link v-for="side in neighbours" :key="side.dir" class="filed" :to="`/blog/${side.post.slug}`">
-              <span class="meta-label">{{ side.dir }}</span>
-              <span class="filed__title item-title item-title--small">{{ cardTitle(side.post) }}</span>
-            </router-link>
-          </nav>
+          <EntryEnd :ask="replyAsk" :title="cardTitle(post)" :sides="neighbours" />
         </div>
 
         <!-- the facts beside the text: on phones they come first, in one short block -->
@@ -36,8 +29,8 @@
     <NotFound
       v-else
       title="We couldn't find that entry."
-      lede="It may have been renamed. Every entry is in the journal."
-      :links="[{ to: '/blog', label: 'The journal' }]"
+      lede="It may have been renamed. Every review is in Books, every note in Notes."
+      :links="[{ to: '/books', label: 'Books' }, { to: '/notes', label: 'Notes' }]"
     />
   </div>
 </template>
@@ -47,6 +40,9 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { getPostBySlug, getAdjacentPosts, cardKicker, cardTitle, cardGenre, cardStamp } from '../data/posts.js';
 import NotFound from '../components/NotFound.vue';
+import EntryEnd from '../components/EntryEnd.vue';
+import { asSentence } from '../data/text.js';
+import { postPath } from '../data/paths.js';
 import { coverFor } from '../data/covers.js';
 import { useSeo, pageUrl, SITE_URL, OG_CARD_SIZE } from '../composables/useSeo.js';
 
@@ -56,20 +52,18 @@ const adjacent = computed(() => getAdjacentPosts(route.params.slug));
 const newer = computed(() => adjacent.value.newer);
 const older = computed(() => adjacent.value.older);
 const neighbours = computed(() => [
-  older.value && { dir: 'earlier', post: older.value },
-  newer.value && { dir: 'later', post: newer.value }
+  older.value && { dir: 'earlier', to: postPath(older.value), title: cardTitle(older.value) },
+  newer.value && { dir: 'later', to: postPath(newer.value), title: cardTitle(newer.value) }
 ].filter(Boolean));
 
-const genre = computed(() => (post.value ? cardGenre(post.value) : ''));
+// a book's genre; a note's subject is in its label already
+const genre = computed(() => (post.value?.frontmatter.book ? cardGenre(post.value) : ''));
 const cover = computed(() => coverFor(post.value?.slug));
 
 const replyAsk = computed(() =>
   post.value?.frontmatter.book
     ? 'Read it too, or saw it differently? Write to me.'
     : 'Something here you want to talk about? Write to me.'
-);
-const replyHref = computed(() =>
-  post.value ? `mailto:contact@laijie.dev?subject=${encodeURIComponent(`Re: ${cardTitle(post.value)}`)}` : undefined
 );
 const isoDate = computed(() => {
   const time = post.value && Date.parse(post.value.frontmatter.date);
@@ -79,7 +73,7 @@ const isoDate = computed(() => {
 // The view is keyed by route.path in App.vue, so setup re-runs per slug.
 if (post.value) {
   const fm = post.value.frontmatter;
-  const path = `/blog/${route.params.slug}`;
+  const path = postPath(post.value);
   const url = pageUrl(path);
   // The entry's catalogue card, rendered at build time (scripts/og-cards.js).
   const image = `${SITE_URL}/og/blog/${route.params.slug}.png`;
@@ -138,41 +132,6 @@ if (post.value) {
 
 <style scoped>
 /* the body is .prose (main.css); what is particular to a post follows */
-.post__reply {
-  margin: 48px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font: italic 400 18px/1.5 var(--font-serif);
-  color: var(--muted);
-}
-
-.post__reply a {
-  font-style: normal;
-}
-
-.post__filed {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: 32px;
-}
-
-.filed {
-  display: grid;
-  gap: 6px;
-  max-width: 45%;
-}
-
-.filed:last-child:not(:first-child) {
-  text-align: right;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .filed:hover .filed__title {
-    color: var(--accent);
-  }
-}
-
 .post__fact-lines span {
   display: block;
   margin: 0 0 4px;
@@ -210,24 +169,10 @@ if (post.value) {
 }
 
 @media (max-width: 560px) {
-  .post__filed {
-    flex-direction: column;
-  }
-
-  .filed {
-    max-width: none;
-  }
-
-  .filed:last-child:not(:first-child) {
-    text-align: left;
-  }
 }
 
-/* ---- Garage variant: Soul Red for its links, and its plate as one plain line of facts ---- */
-.post--garage {
-  --accent: var(--garage);
-  --accent2: #7d1417;
-}
+/* ---- Garage variant: its plate as one plain line of facts; the site's colours,
+   the car's red only in its swatch ---- */
 
 .post__body :deep(.plate) {
   margin: 0 0 32px;
@@ -240,7 +185,7 @@ if (post.value) {
   font: 600 11.5px/1.3 var(--font-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--garage);
+  color: var(--accent);
 }
 
 .post__body :deep(.plate__odo) {

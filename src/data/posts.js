@@ -102,7 +102,8 @@ export function cardStamp(post) {
 // a book's author and rating; anything else, its byline.
 export function cardKicker(post) {
   const fm = post.frontmatter;
-  return fm.book ? `${fm.bookAuthor}${fm.rating ? ` | ${fm.rating}/5` : ''}` : cardByline(post);
+  // one decimal always, so "4.0/5" sits beside "4.4/5" as the same kind of number
+  return fm.book ? `${fm.bookAuthor}${fm.rating ? ` | ${Number(fm.rating).toFixed(1)}/5` : ''}` : cardByline(post);
 }
 
 function toTime(value) {

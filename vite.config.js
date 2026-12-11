@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue';
 import Markdown from 'unplugin-vue-markdown/vite';
 import matter from 'gray-matter';
 import { renderPostCard, readFrontmatter } from './scripts/og-cards.js';
+import { postPath, tripPath, MOVED } from './src/data/paths.js';
 
 const SITE_URL = 'https://laijie.dev';
 
@@ -15,17 +16,21 @@ const slugsIn = (dir) =>
 
 // Every prerenderable route. Feeds both the sitemap and vite-ssg's route list;
 // per-route meta/OG/JSON-LD now live in the app itself (src/composables/useSeo.js).
+// A post's address depends on whether it's a review (/books) or a note (/notes).
+const postsOnDisk = () =>
+  slugsIn(path.resolve('src/posts')).map((slug) => ({ slug, frontmatter: readFrontmatter(fs.readFileSync(path.resolve('src/posts', `${slug}.md`), 'utf8')) }));
+
 function allRoutePaths() {
   return [
     '/',
     '/me',
     '/contact',
-    '/projects',
-    '/blog',
-    '/shelf',
-    '/photography',
-    ...slugsIn(path.resolve('src/posts')).map((s) => `/blog/${s}`),
-    ...slugsIn(path.resolve('src/photography')).map((s) => `/photography/${s}`)
+    '/builds',
+    '/books',
+    '/notes',
+    '/trips',
+    ...postsOnDisk().map(postPath),
+    ...slugsIn(path.resolve('src/photography')).map(tripPath)
   ];
 }
 
@@ -88,9 +93,9 @@ const withSlash = (p) => (p.endsWith('/') ? p : `${p}/`);
 
 // When an entry was last touched, for the sitemap: its frontmatter date.
 function lastModified(routePath) {
-  const m = routePath.match(/^\/(blog|photography)\/(.+)$/);
+  const m = routePath.match(/^\/(books|notes|trips)\/(.+)$/);
   if (!m) return null;
-  const dir = m[1] === 'blog' ? 'src/posts' : 'src/photography';
+  const dir = m[1] === 'trips' ? 'src/photography' : 'src/posts';
   const { date } = readFrontmatter(fs.readFileSync(path.resolve(dir, `${m[2]}.md`), 'utf8'));
   const time = Date.parse(date || '');
   return Number.isNaN(time) ? null : new Date(time).toISOString().slice(0, 10);
@@ -151,11 +156,12 @@ function ogCards() {
 // is the index - who this is and a link to every entry - and llms-full.txt the
 // entries themselves, whole. Book reviews are the journal entries with a `book:`.
 function llmsTxt() {
-  const entries = (dir, base) =>
+  const entries = (dir, at) =>
     slugsIn(path.resolve(dir))
       .map((slug) => {
         const raw = fs.readFileSync(path.resolve(dir, `${slug}.md`), 'utf8');
-        return { ...readFrontmatter(raw), url: `${SITE_URL}${base}/${slug}/`, body: plainBody(raw) };
+        const fm = readFrontmatter(raw);
+        return { ...fm, url: `${SITE_URL}${at({ slug, frontmatter: fm })}/`, body: plainBody(raw) };
       })
       .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
 
@@ -171,15 +177,15 @@ function llmsTxt() {
   }
 
   const link = (e) => `- [${e.title}](${e.url})${e.excerpt ? `: ${e.excerpt}` : ''}`;
-  const stamp = (e) => [e.date, e.bookAuthor && `${e.book} by ${e.bookAuthor}`, e.rating && `rated ${e.rating}/5`].filter(Boolean).join(' · ');
+  const stamp = (e) => [e.date, e.bookAuthor && `${e.book} by ${e.bookAuthor}`, e.rating && `rated ${e.rating}/5`].filter(Boolean).join(' | ');
 
   return clientBuildOnly({
     name: 'lj-llms-txt',
     generateBundle() {
-      const journal = entries('src/posts', '/blog');
+      const journal = entries('src/posts', postPath);
       const reviews = journal.filter((e) => e.book);
       const essays = journal.filter((e) => !e.book);
-      const photos = entries('src/photography', '/photography');
+      const photos = entries('src/photography', (e) => tripPath(e.slug));
 
       const intro = [
         '# Laijie Ji',
@@ -192,8 +198,10 @@ function llmsTxt() {
         '## Pages',
         '',
         `- [Me](${SITE_URL}/): who he is, what he works on`,
-        `- [Projects](${SITE_URL}/projects/): things he has built`,
-        `- [The shelf](${SITE_URL}/shelf/): every book he has finished, by year, with ratings`,
+        `- [Builds](${SITE_URL}/builds/): things he has built`,
+        `- [Books](${SITE_URL}/books/): every book he has finished, by year, with ratings`,
+        `- [Notes](${SITE_URL}/notes/): posts about things other than books`,
+        `- [Trips](${SITE_URL}/trips/): one photograph from each trip`,
         '',
         '## Journal',
         '',
@@ -223,6 +231,32 @@ function llmsTxt() {
   });
 }
 
+// The earlier addresses (/blog/..., /shelf, /photography/..., /projects).
+// GitHub Pages can't redirect, so each gets a small page that sends you on,
+// with its new address as canonical, so search engines move the page too.
+function oldAddresses() {
+  const page = (to, script = `location.replace(${JSON.stringify(withSlash(to))} + location.hash)`) =>
+    `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Moved - Laijie Ji</title>`
+    + `<link rel="canonical" href="${SITE_URL}${withSlash(to)}">`
+    + `<meta http-equiv="refresh" content="0; url=${withSlash(to)}"><script>${script}</script></head>`
+    + `<body><p>This page has moved to <a href="${withSlash(to)}">${SITE_URL}${withSlash(to)}</a>.</p></body></html>\n`;
+  const moves = [
+    ...Object.entries(MOVED).map(([from, to]) => [from, to]),
+    ...postsOnDisk().map((p) => [`/blog/${p.slug}`, postPath(p)]),
+    ...slugsIn(path.resolve('src/photography')).map((s) => [`/photography/${s}`, tripPath(s)])
+  ];
+  return clientBuildOnly({
+    name: 'lj-old-addresses',
+    generateBundle() {
+      for (const [from, to] of moves) {
+        // /blog?shelf=books listed the reviews: those are in Books now
+        const script = from === '/blog' ? `location.replace(/shelf=books/.test(location.search) ? '/books/' : '/notes/')` : undefined;
+        this.emitFile({ type: 'asset', fileName: `${from.slice(1)}/index.html`, source: page(to, script) });
+      }
+    }
+  });
+}
+
 export default defineConfig({
   base: '/',
   plugins: [
@@ -242,7 +276,8 @@ export default defineConfig({
     entryMeta(),
     sitemap(),
     ogCards(),
-    llmsTxt()
+    llmsTxt(),
+    oldAddresses()
   ],
   ssgOptions: {
     dirStyle: 'nested',

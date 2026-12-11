@@ -39,6 +39,7 @@ import ContactScreen from '../components/phone/ContactScreen.vue';
 import { APPS } from '../phone/apps.js';
 import posts, { cardTitle } from '../data/posts.js';
 import trips from '../data/photography.js';
+import { postPath, tripPath } from '../data/paths.js';
 import { dateShort } from '../data/dates.js';
 import { stage, begin, end, alive, putDown, pickUp } from '../phone/timeline.js';
 import { playPutDown, playPickUp } from '../phone/runner.js';
@@ -58,8 +59,8 @@ const item = computed(() => (typeof query.value.item === 'string' ? query.value.
 
 // the newest entry or trip (both lists are newest first)
 const latest = [
-  posts[0] && { to: `/blog/${posts[0].slug}`, title: cardTitle(posts[0]), at: posts[0].frontmatter.date },
-  trips[0] && { to: `/photography/${trips[0].slug}`, title: trips[0].frontmatter.title, at: trips[0].frontmatter.date }
+  posts[0] && { to: postPath(posts[0]), title: cardTitle(posts[0]), at: posts[0].frontmatter.date },
+  trips[0] && { to: tripPath(trips[0].slug), title: trips[0].frontmatter.title, at: trips[0].frontmatter.date }
 ].filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map((e) => ({ ...e, date: dateShort(e.at) }))[0];
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -178,7 +179,7 @@ useSeo({
   max-width: min(360px, calc(50vw - 200px));
   padding: 12px 14px;
   border-radius: 6px;
-  background: rgb(241 234 216 / 0.88);
+  background: rgb(241 234 216 / 0.94);
   color: var(--ink);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
   backdrop-filter: blur(6px);
@@ -199,24 +200,24 @@ useSeo({
 .site-line__latest {
   margin: 0 0 8px;
   font: 400 13px/1.45 var(--font-sans);
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .site-line__latest .meta-label {
   margin-right: 6px;
-  color: var(--accent2);
+  color: var(--accent);
 }
 
 .site-line__lead {
   margin: 0;
-  font: 400 12.5px/1.5 var(--font-sans);
+  font: 400 13px/1.5 var(--font-sans);
   color: var(--muted);
 }
 
 .site-line__links {
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font: 500 12.5px/1.8 var(--font-sans);
+  font: 500 14px/1.8 var(--font-sans);
   color: var(--faint);
 }
 

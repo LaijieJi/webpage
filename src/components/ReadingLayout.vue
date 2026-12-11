@@ -6,10 +6,10 @@
     <header class="reading__bar" :class="{ 'reading__bar--away': away }">
       <div class="reading__bar-in">
         <button class="reading__back pill" type="button" @click="pickUpPhone">
-          <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Pick up the phone
+          <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>{{ stage.puts ? 'Pick up the phone' : 'Home' }}
         </button>
         <router-link v-if="crumb" class="reading__crumb link" :to="crumb.to">{{ crumb.label }}</router-link>
-        <router-link class="reading__name" to="/"><img class="reading__avatar" :src="avatar" alt="" width="32" height="32" />Laijie Ji</router-link>
+        <router-link class="reading__name" to="/"><img class="reading__avatar" :src="avatar" alt="" width="32" height="32" /><span class="reading__name-text">Laijie Ji</span></router-link>
       </div>
     </header>
     <div ref="el" class="reading__page">
@@ -23,7 +23,7 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { stage, begin } from '../phone/timeline.js';
 import { pickUpTarget, appOf } from '../phone/apps.js';
-import avatar from '../assets/media/avatar.svg';
+import avatar from '../assets/media/avatar-small.svg';
 
 const el = ref(null);
 const route = useRoute();
@@ -31,9 +31,9 @@ const router = useRouter();
 
 // on an entry, the rest of its app: every note, every book, every trip
 const CRUMBS = {
-  notes: { to: { path: '/blog', query: { shelf: 'life' } }, label: 'All notes' },
-  books: { to: '/shelf', label: 'All books' },
-  trips: { to: '/photography', label: 'All trips' }
+  notes: { to: '/notes', label: 'All notes' },
+  books: { to: '/books', label: 'All books' },
+  trips: { to: '/trips', label: 'All trips' }
 };
 const crumb = computed(() => (route.path.split('/')[2] ? CRUMBS[appOf(route.path)] : null));
 
@@ -51,11 +51,11 @@ function onScroll() {
 }
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll));
 
-// back to the phone, at this page's own item: picked up again if you put it
-// down this visit, straight there if you came in from outside
+// back to the phone, at this page's own item, if you put it down this visit;
+// in from outside (a search, a shared link) you never saw it: Home, its home screen
 function pickUpPhone() {
+  if (!stage.puts) return router.push('/');
   const target = pickUpTarget(route.path, route.hash);
-  if (!stage.puts) return router.push(target);
   if (!begin('up')) return;
   stage.target = target; // App mounts the phone under the page; HomeView plays the rest
 }
@@ -63,7 +63,7 @@ function pickUpPhone() {
 onMounted(async () => {
   if (!CSS.supports('container-type', 'scroll-state')) window.addEventListener('scroll', onScroll, { passive: true });
   await nextTick();
-  // a hash (/projects#flow) scrolls there; otherwise keyboard and
+  // a hash (/builds#flow) scrolls there; otherwise keyboard and
   // screen-reader users land on the heading
   const target = route.hash && el.value.querySelector(route.hash);
   if (target) target.scrollIntoView();
@@ -101,9 +101,11 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px 20px;
-  max-width: 1100px;
+  /* the text column's width, so its line ends where the text does */
+  --gutter: clamp(20px, 5vw, 56px);
+  width: min(100% - 2 * var(--gutter), 1100px - 2 * var(--gutter));
   margin: 0 auto;
-  padding: 12px clamp(20px, 5vw, 56px);
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -122,6 +124,7 @@ onMounted(async () => {
 }
 
 .reading__crumb {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -155,6 +158,18 @@ onMounted(async () => {
 
 .reading__page :deep(h1:focus) {
   outline: none;
+}
+
+/* a narrow phone: the avatar alone says whose site it is */
+@media (max-width: 420px) {
+  .reading__name-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 </style>
 

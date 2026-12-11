@@ -1,8 +1,8 @@
 <template>
   <div class="shelf">
     <header class="page-head">
-      <p class="page-label">Books</p>
-      <h1 class="page-title">The Shelf</h1>
+      <p class="page-label">{{ shelfCount }} read</p>
+      <h1 class="page-title">Books</h1>
       <p class="page-lede">
         Every book I've finished, a year to a section. The better I rated one, the taller it stands; the ones
         with a gold band have a review.
@@ -28,11 +28,11 @@
             <img v-if="coverFor(book.cover || book.slug)" class="book__cover" :src="coverFor(book.cover || book.slug)" alt="" loading="lazy" decoding="async" width="28" height="42" />
             <span v-else class="book__cover book__cover--none" aria-hidden="true"></span>
             <span class="book__title">
-              <router-link v-if="book.slug" class="link" :to="`/blog/${book.slug}`">{{ book.title }}</router-link>
+              <router-link v-if="book.slug" class="link" :to="`/books/${book.slug}`">{{ book.title }}</router-link>
               <template v-else>{{ book.title }}</template>
             </span>
             <span class="book__author">{{ book.author }}</span>
-            <span v-if="book.rating" class="book__rating" :aria-label="`rated ${book.rating} out of 5`">{{ book.rating }}</span>
+            <span v-if="book.rating" class="book__rating" :aria-label="`rated ${book.rating} out of 5`">{{ Number(book.rating).toFixed(1) }}</span>
             <span v-else class="book__rating book__rating--none" aria-hidden="true">-</span>
           </li>
         </ol>
@@ -59,15 +59,15 @@ import ShelfSpines from '../components/panels/ShelfSpines.vue';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
-  title: 'The Shelf - Laijie Ji',
+  title: 'Books - Laijie Ji',
   description: `Every book I've finished (${shelfCount} so far), by year and with a rating, linked to the review where I wrote one.`,
-  path: '/shelf'
+  path: '/books'
 });
 </script>
 
 <style scoped>
 .as-list {
-  margin-top: 32px;
+  margin-top: var(--space-block);
 }
 
 .as-list summary {
@@ -141,7 +141,7 @@ useSeo({
   padding-bottom: 8px;
   font-family: var(--font-serif);
   font-weight: 500;
-  font-size: 24px;
+  font-size: 22px; /* .item-title's (main.css) */
   color: var(--ink);
 }
 
@@ -194,7 +194,7 @@ useSeo({
   font: 600 13px/1.3 var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  color: var(--accent2);
+  color: var(--accent);
 }
 
 .book__rating--none {
@@ -203,7 +203,7 @@ useSeo({
 
 /* ---- On the pile -------------------------------------------------------- */
 .pile {
-  margin-top: 48px;
+  margin-top: var(--space-section);
 }
 
 

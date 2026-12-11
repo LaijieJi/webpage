@@ -5,7 +5,7 @@
     <div class="mini-shelf__row" aria-hidden="true">
       <span v-for="(b, i) in books" :key="i" class="mini-shelf__spine" :class="{ 'mini-shelf__spine--review': b.slug }" :style="{ height: `${spineHeight(b.rating) / 2.2}px` }"></span>
     </div>
-    <a class="mini-shelf__link pill" href="/shelf" @click="$emit('open', $event)">The whole shelf →</a>
+    <a class="mini-shelf__link pill" href="/books" @click="$emit('open', $event)">All books →</a>
   </div>
 </template>
 
@@ -21,17 +21,17 @@ const books = shelf.toReversed().flatMap((y) => y.books.toReversed());
 <style scoped>
 .mini-shelf {
   display: grid;
-  gap: 18px;
+  gap: 4.6cqw;
 }
 
 .mini-shelf__count {
   margin: 0;
-  font: 400 15px/1.3 var(--font-sans);
+  font: 400 max(13px, 3.85cqw)/1.3 var(--font-sans);
 }
 
 .mini-shelf__count b {
   display: block;
-  font: 650 56px/1 var(--font-sans);
+  font: 650 14.4cqw/1 var(--font-sans);
   letter-spacing: -0.03em;
 }
 
@@ -40,7 +40,7 @@ const books = shelf.toReversed().flatMap((y) => y.books.toReversed());
   align-items: flex-end;
   gap: 2px;
   padding-bottom: 6px;
-  border-bottom: 4px solid #8a5a3c;
+  border-bottom: 4px solid var(--on-night-muted);
 }
 
 .mini-shelf__spine {

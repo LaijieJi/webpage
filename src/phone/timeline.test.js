@@ -53,8 +53,8 @@ test('one transition at a time', () => {
 test('a route change ends a transition left half way, but not its own', () => {
   end();
   begin('down');
-  stage.expect = '/blog/book-to-live';
-  onRoute('/blog/book-to-live');
+  stage.expect = '/books/book-to-live';
+  onRoute('/books/book-to-live');
   expect(stage.mode).toBe('down');
   onRoute('/');
   expect(stage.mode).toBe('idle');
@@ -66,7 +66,7 @@ test('a transition knows when it has been overtaken', async () => {
   const first = begin('down');
   expect(first).toBeTruthy();
   expect(alive(first)).toBe(true);
-  stage.expect = '/blog/x';
+  stage.expect = '/notes/x';
   onRoute('/'); // Back pressed half way
   expect(alive(first)).toBe(false);
   const second = begin('down');

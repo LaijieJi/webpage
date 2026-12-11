@@ -7,25 +7,25 @@
       <p class="page-lede">{{ line.lede }}</p>
     </header>
 
-    <div class="panel-cols">
-      <div class="panel-main">
-        <a class="contact__mail" href="mailto:contact@laijie.dev">contact@laijie.dev</a>
-      </div>
-      <aside class="panel-side">
-        <p class="page-label">Or find me on</p>
-        <ul class="contact__links">
-          <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
-          <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
-          <li><a href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
-        </ul>
-      </aside>
+    <!-- the phone's contact card, put down: his avatar and email, then the other ways -->
+    <div class="contact__card">
+      <img class="contact__avatar" :src="avatar" alt="" width="88" height="88" />
+      <a class="contact__mail" href="mailto:contact@laijie.dev">contact@laijie.dev</a>
     </div>
+    <p class="contact__what">About a book, something I built, a trip, or nothing in particular: all of it is welcome.</p>
+    <p class="page-label contact__or">Or find me on</p>
+    <ul class="contact__links">
+      <li><a class="pill" href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
+      <li><a class="pill" href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
+      <li><a class="pill" href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
+    </ul>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
 import { phoneLine } from '../data/phone.js';
+import avatar from '../assets/media/avatar.svg';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
@@ -40,6 +40,21 @@ onMounted(() => { line.value = phoneLine(new Date()); });
 </script>
 
 <style scoped>
+.contact__card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.contact__avatar {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(var(--shadow) / 0.12);
+}
+
 .contact__mail {
   display: inline-flex;
   align-items: center;
@@ -47,42 +62,35 @@ onMounted(() => { line.value = phoneLine(new Date()); });
   font: 400 clamp(28px, 5vw, 44px) / 1.2 var(--font-serif);
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--teal);
+  text-decoration-color: var(--line-link);
   text-decoration-thickness: 2px;
   text-underline-offset: 8px;
   overflow-wrap: anywhere;
 }
 
-.contact__links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.contact__links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font: 400 15px/1 var(--font-sans);
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.22em;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .contact__mail:hover,
-  .contact__links a:hover {
+  .contact__mail:hover {
     text-decoration-color: currentColor;
   }
 }
 
-@media (max-width: 900px) {
-  .contact__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 28px;
-  }
+.contact__what {
+  max-width: 34em;
+  margin: 20px 0 0;
+  font: 400 18px/1.6 var(--font-serif);
+  color: var(--muted);
+}
+
+.contact__or {
+  margin: var(--space-section) 0 14px;
+}
+
+.contact__links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
 }
 </style>
