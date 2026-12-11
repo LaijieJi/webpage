@@ -1,8 +1,7 @@
 <template>
-  <!-- What the phone in the entrance opens. It keeps Valencia's hours. -->
+  <!-- How to reach me. The line keeps Valencia's hours. -->
   <div class="contact">
     <header class="page-head">
-      <p class="page-label">the phone</p>
       <h1 class="page-title">{{ line.title }}</h1>
       <p class="page-lede">{{ line.lede }}</p>
     </header>
@@ -25,8 +24,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { phoneLine } from '../house/phone.js';
-import { momentFrom } from '../house/time.js';
+import { phoneLine } from '../data/phone.js';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
@@ -37,7 +35,7 @@ useSeo({
 
 // prerendered as daytime; the visitor's own moment applies once mounted
 const line = ref(phoneLine(new Date('2026-01-01T12:00:00Z')));
-onMounted(() => { line.value = phoneLine(momentFrom(window.location.search)); });
+onMounted(() => { line.value = phoneLine(new Date()); });
 </script>
 
 <style scoped>

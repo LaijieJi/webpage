@@ -26,7 +26,12 @@ import schneeberg1280 from '../assets/media/schneeberg-1280.webp';
 
 export const munichImg = { src: munichJpg, webp: `${munich640} 640w, ${munich1024} 1024w`, ratio: '1024 / 768' };
 export const leafImg = { src: leafJpg, webp: `${leaf640} 640w, ${leaf1024} 1024w`, ratio: '1024 / 768' };
+import wallpaperJpg from '../assets/media/wallpaper.jpeg';
+import wallpaper768 from '../assets/media/wallpaper-768.webp';
+
+// his phone's wallpaper: a lake in autumn, his own photo
+export const wallpaperImg = { src: wallpaperJpg, webp: `${wallpaper768} 768w`, ratio: '768 / 1024' };
 export const bavariaImg = { src: bavariaJpg, webp: `${bavaria640} 640w, ${bavaria1280} 1280w`, ratio: '1280 / 853' };
 export const triesteImg = { src: triesteJpg, webp: `${trieste640} 640w, ${trieste1280} 1280w`, ratio: '1280 / 1024' };
-export const pragueImg = { src: pragueJpg, webp: `${prague640} 640w, ${prague1280} 1280w`, ratio: '1280 / 769', small: prague640 }; // small: the house's frame draws it at 28×18 px
+export const pragueImg = { src: pragueJpg, webp: `${prague640} 640w, ${prague1280} 1280w`, ratio: '1280 / 769' };
 export const schneebergImg = { src: schneebergJpg, webp: `${schneeberg640} 640w, ${schneeberg1280} 1280w`, ratio: '1280 / 854' };

@@ -1,13 +1,12 @@
 <template>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <!-- the house is always there; every page opens over it -->
-  <HouseStage />
   <main id="main-content" class="app-main" tabindex="-1">
+    <!-- the phone stays up while a page arrives over it, or while you pick it up again -->
+    <HomeView v-if="route.path === '/' || stage.mode !== 'idle'" />
     <RouterView v-slot="{ Component }">
-      <PanelFrame v-if="route.path !== '/'" :key="route.path">
+      <ReadingLayout v-if="route.path !== '/'" :key="route.path">
         <component :is="Component" />
-      </PanelFrame>
-      <component :is="Component" v-else />
+      </ReadingLayout>
     </RouterView>
   </main>
 </template>
@@ -15,8 +14,9 @@
 <script setup>
 import { RouterView, useRoute } from 'vue-router';
 import { useHead } from '@unhead/vue';
-import HouseStage from './components/house/HouseStage.vue';
-import PanelFrame from './components/PanelFrame.vue';
+import ReadingLayout from './components/ReadingLayout.vue';
+import HomeView from './views/HomeView.vue';
+import { stage } from './phone/timeline.js';
 
 const route = useRoute();
 
@@ -32,14 +32,6 @@ useHead({
 </script>
 
 <style>
-/* main sits over the house but lets clicks through, except where a panel or
-   card catches them */
-.app-main {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-}
-
 .app-main:focus {
   outline: none;
 }

@@ -1,7 +1,6 @@
 <template>
   <div class="me">
     <header class="page-head">
-      <p class="page-label">the nameplate</p>
       <h1 class="page-title">Laijie Ji</h1>
       <p class="page-lede">
         Software developer in Valencia, working through a master's in artificial intelligence at the UPV.

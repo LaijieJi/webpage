@@ -1,9 +1,8 @@
-import HomeView from './views/HomeView.vue';
 import { loadPostBody } from './data/posts.js';
 import { loadPhotoBody } from './data/photography.js';
 
-// Every other view loads on demand. HomeView stays eager: it is the entry route,
-// so splitting it would only add a round trip before the first paint.
+// The home (the phone) is drawn by App.vue itself, so it can stay up while a
+// page arrives over it. Every other view loads on demand.
 const MeView = () => import('./views/MeView.vue');
 const ContactView = () => import('./views/ContactView.vue');
 const ProjectsView = () => import('./views/ProjectsView.vue');
@@ -15,7 +14,7 @@ const PhotographyPostView = () => import('./views/PhotographyPostView.vue');
 const NotFoundView = () => import('./views/NotFoundView.vue');
 
 export const routes = [
-  { path: '/', name: 'home', component: HomeView },
+  { path: '/', name: 'home', component: { render: () => null } },
   { path: '/me', name: 'me', component: MeView },
   { path: '/contact', name: 'contact', component: ContactView },
   { path: '/projects', name: 'projects', component: ProjectsView },
@@ -40,7 +39,9 @@ export function loadEntry(to) {
   if (to.meta.load) return to.meta.load(to.params.slug).then(() => {}, () => {});
 }
 
-// The window never scrolls: the house is fixed and each panel scrolls itself.
-export function scrollBehavior() {
-  return false;
+// A new page opens at its top (or at its hash); Back returns to where you were.
+export function scrollBehavior(to, from, saved) {
+  if (saved) return saved;
+  if (to.hash) return { el: to.hash };
+  return { top: 0 };
 }

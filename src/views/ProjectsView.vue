@@ -1,12 +1,11 @@
 <template>
   <div class="projects">
     <header class="page-head">
-      <p class="page-label">the desk</p>
       <h1 class="page-title">Projects</h1>
       <p class="page-lede">Things I've built, mostly to learn something.</p>
     </header>
     <section class="projects__list">
-      <article v-for="project in projects" :key="project.name" class="proj">
+      <article v-for="project in projects" :id="slugOf(project.name)" :key="project.name" class="proj">
         <div class="proj__head">
           <h2 class="proj__name">{{ project.name }}</h2>
           <span class="proj__dates">{{ project.dates }}</span>
@@ -28,6 +27,7 @@
 </template>
 
 <script setup>
+import { slugOf } from '../phone/apps.js';
 import projects from '../data/projects.json';
 import { useSeo } from '../composables/useSeo.js';
 

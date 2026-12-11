@@ -1,7 +1,6 @@
 <template>
   <div class="shelf">
     <header class="page-head">
-      <p class="page-label">the living room</p>
       <h1 class="page-title">The Shelf</h1>
       <p class="page-lede">
         Every book I've finished, a year to a section. The better I rated one, the taller it stands; the ones
@@ -160,10 +159,16 @@ useSeo({
   transition: color var(--transition), border-color var(--transition);
 }
 
-.book__title a:hover,
 .book__title a:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book__title a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 }
 
 .book__author {

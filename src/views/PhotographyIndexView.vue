@@ -2,7 +2,6 @@
   <!-- One frame from each trip, in the order the trips happened. -->
   <div class="photos">
     <header class="page-head">
-      <p class="page-label">the camera</p>
       <h1 class="page-title">Photographs</h1>
       <p class="page-lede">One frame from each trip.</p>
     </header>

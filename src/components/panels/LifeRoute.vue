@@ -1,12 +1,13 @@
 <template>
   <!-- The places I've lived, as chapters. The line beside them draws down to
-       the middle of the panel as you read; a dot fills once the line reaches
+       the middle of the screen as you read; a dot fills once the line reaches
        it. Without that (prerendered, reduced motion) the line is whole. -->
   <section id="places" ref="el" class="life" :class="{ 'life--walking': walking }" aria-labelledby="places-title">
     <h2 id="places-title" class="page-label">Where I'm from</h2>
     <ol ref="list" class="chapters">
       <li
         v-for="(c, k) in CHAPTERS"
+        :id="`place-${c.year}`"
         :key="c.year"
         class="chapter"
         :class="{ on: k < rail.lit }"
@@ -49,7 +50,7 @@ function update() {
   const page = box === document.scrollingElement;
   const boxTop = page ? 0 : box.getBoundingClientRect().top;
   const height = page ? window.innerHeight : box.clientHeight;
-  // at the end of the panel the last dot may never reach the middle: draw it all
+  // at the end of the page the last dot may never reach the middle: draw it all
   const atEnd = box.scrollTop + height >= box.scrollHeight - 1;
   rail.value = railAt(atEnd ? Infinity : boxTop + height / 2 - top, dots.value);
 }
@@ -58,13 +59,13 @@ const onScroll = () => { raf ||= requestAnimationFrame(update); };
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   walking.value = true;
-  box = el.value.closest('[data-panel]') || document.scrollingElement;
-  box.addEventListener('scroll', onScroll, { passive: true });
+  box = document.scrollingElement; // the page itself scrolls; its scroll events reach the window
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   update();
 });
 onBeforeUnmount(() => {
-  box?.removeEventListener('scroll', onScroll);
+  window.removeEventListener('scroll', onScroll);
   window.removeEventListener('resize', onScroll);
   cancelAnimationFrame(raf);
 });
@@ -72,7 +73,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .life {
-  --red: #8a3a2e;
+  --red: var(--accent2);
   --dot: 11px;
   --dot-y: 14px; /* the dot's centre, level with the year */
 }
@@ -108,7 +109,7 @@ onBeforeUnmount(() => {
 }
 
 .chapter::after {
-  background: var(--panel-ink);
+  background: var(--ink);
   transform-origin: top;
 }
 
@@ -122,15 +123,15 @@ onBeforeUnmount(() => {
   top: calc(var(--dot-y) - var(--dot) / 2);
   width: var(--dot);
   height: var(--dot);
-  border: 2px solid var(--panel-ink);
+  border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--panel-ink);
+  background: var(--ink);
   z-index: 1;
   transition: background-color 0.3s var(--ease-out);
 }
 
 .life--walking .chapter:not(.on) .chapter__dot {
-  background: var(--panel-paper);
+  background: var(--foam);
 }
 
 .chapter__when {

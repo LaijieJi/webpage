@@ -46,15 +46,27 @@ useHead({ title: 'Lost - Laijie Ji', meta: [{ name: 'robots', content: 'noindex'
   padding-bottom: 2px;
 }
 
-.nf__link:hover,
 .nf__link:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.nf__link--alt:hover,
+@media (hover: hover) and (pointer: fine) {
+  .nf__link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
 .nf__link--alt:focus-visible {
   border-color: var(--accent2);
   color: var(--accent2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nf__link--alt:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
 }
 </style>

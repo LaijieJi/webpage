@@ -151,7 +151,7 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
   display: block;
   height: 5px;
   margin-top: 10px;
-  background: var(--gold);
+  background: #c9a85a; /* the gold band the shelf's line talks about */
 }
 
 .spine:focus-visible {

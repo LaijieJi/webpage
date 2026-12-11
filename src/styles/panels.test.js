@@ -6,19 +6,6 @@ const root = path.resolve(__dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const rule = (src, sel) => (src.match(new RegExp(`\\n${sel.replace('.', '\\.')} \\{([^}]*)\\}`)) || [])[1] || '';
 
-test('one frame for every panel', () => {
-  expect(read('src/components/PanelFrame.vue')).toContain('min(1100px');
-  expect(read('src/components/PanelFrame.vue')).not.toContain('panel--wide');
-  expect(read('src/router.js')).not.toMatch(/wide:/);
-  expect(read('src/App.vue')).not.toContain(':wide');
-});
-
-test('every panel opens with a label naming its place in the house', () => {
-  for (const [view, label] of [['MeView', 'the nameplate'], ['ProjectsView', 'the desk'], ['BlogIndexView', 'the living room'], ['ShelfView', 'the living room'], ['PhotographyIndexView', 'the camera'], ['ContactView', 'the phone']]) {
-    expect(read(`src/views/${view}.vue`), view).toContain(`class="page-label">${label}<`);
-  }
-});
-
 test('a blog post is a page, not a catalogue card', () => {
   const v = read('src/views/BlogPostView.vue');
   for (const gone of ['post__card', 'post__stamp', 'post__lined', 'post__sheet', 'first-letter']) expect(v, gone).not.toContain(gone);

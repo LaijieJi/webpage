@@ -3,7 +3,6 @@
        Everything is on the page; nothing waits for a hover. -->
   <div class="journal">
     <header class="page-head">
-      <p class="page-label">the living room</p>
       <h1 class="page-title">The Journal</h1>
       <p class="page-lede">What I thought of the books I've read, and a few posts about other things.</p>
     </header>

@@ -30,7 +30,7 @@ for (const route of routes) {
   const fail = (why) => failures.push(`${route}: ${why}`);
   if (!/<title>[^<]+<\/title>/.test(html)) fail('no <title>');
   if (!html.includes('rel="canonical"')) fail('no canonical');
-  if (route !== '/' && !html.includes('data-panel')) fail('not in a panel');
+  if (route !== '/' && !html.includes('data-reading')) fail('not in the reading layout');
   if ((route === '/' || route === '/me') && !html.includes('"@type":"Person"')) fail('no Person JSON-LD');
   if (route === '/') ['/shelf', '/projects', '/me'].forEach((to) => html.includes(`href="${to}"`) || fail(`no index link to ${to}`));
   if (route.startsWith('/blog/')) {
