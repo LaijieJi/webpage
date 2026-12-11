@@ -2,6 +2,7 @@
   <!-- One frame from each trip, in the order the trips happened. -->
   <div class="photos">
     <header class="page-head">
+      <p class="page-label">Trips</p>
       <h1 class="page-title">Photographs</h1>
       <p class="page-lede">One frame from each trip.</p>
     </header>
@@ -18,14 +19,14 @@
             :eager="i < 2"
           />
           <span class="print__cap">
-            <b>{{ entry.frontmatter.title }}</b>
-            <span>{{ placeOf(entry) }}, {{ dateLong(entry.frontmatter.date) }}</span>
+            <b class="item-title item-title--small">{{ entry.frontmatter.title }}</b>
+            <span>{{ placeOf(entry) }} | {{ dateShort(entry.frontmatter.date) }}</span>
           </span>
         </router-link>
       </li>
     </ol>
 
-    <a class="photos__ig" href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">More photos on Instagram →</a>
+    <a class="photos__ig link" href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">More photos on Instagram →</a>
   </div>
 </template>
 
@@ -33,6 +34,7 @@
 import entries from '../data/photography.js';
 import { mediaFor } from '../data/photoMedia.js';
 import ResponsiveImg from '../components/ResponsiveImg.vue';
+import { dateShort } from '../data/dates.js';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
@@ -42,12 +44,12 @@ useSeo({
 });
 
 // oldest trip first, as they happened
-const frames = [...entries].reverse();
+const frames = entries.toReversed();
 
 
 // Place labels carry a short year ("Trieste | ’26"); the caption gives the full date.
 const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' | ')[0];
-const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
 </script>
 
 <style scoped>
@@ -68,7 +70,7 @@ const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: '
 }
 
 .print__link :deep(img) {
-  border: 1px solid rgb(42 35 48 / 0.15);
+  border: 1px solid var(--line);
   border-radius: 2px;
 }
 
@@ -79,7 +81,7 @@ const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: '
 
 .print__cap b {
   display: block;
-  font: 500 17px/1.3 var(--font-serif);
+  margin-bottom: 4px;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 4px;
@@ -92,8 +94,8 @@ const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: '
 }
 
 .print__cap span {
-  font: 400 13px/1.4 var(--font-mono);
-  color: var(--panel-faint);
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--faint);
 }
 
 .photos__ig {
@@ -101,8 +103,7 @@ const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: '
   align-items: center;
   min-height: 44px;
   margin-top: 32px;
-  font: 400 14px/1 var(--font-mono);
-  color: var(--panel-ink);
+  font: 400 14px/1 var(--font-sans);
 }
 
 @media (max-width: 900px) {

@@ -2,16 +2,17 @@ import { reactive } from 'vue';
 
 // Putting the phone down, step by step (ms). The screen goes off, the hand
 // lowers the phone out of the picture while your eyes refocus on the desk,
-// a breath on the desk, then you lean into the laptop and the page comes up.
+// a breath on the desk, then you lean into the laptop and the page comes up
+// once the lean has mostly happened (any sooner and it hides it).
 const FIRST = [
-  { name: 'screen-off', at: 0, ms: 200 },
-  { name: 'lower', at: 180, ms: 520 },
-  { name: 'focus', at: 240, ms: 580 },
-  { name: 'hold', at: 820, ms: 260 },
-  { name: 'lean', at: 1080, ms: 420 },
-  { name: 'page-in', at: 1180, ms: 320 }
+  { name: 'screen-off', at: 0, ms: 180 },
+  { name: 'lower', at: 150, ms: 480 },
+  { name: 'focus', at: 200, ms: 520 },
+  { name: 'hold', at: 720, ms: 250 },
+  { name: 'lean', at: 970, ms: 420 },
+  { name: 'page-in', at: 1230, ms: 270 }
 ];
-const REPEAT = 0.55; // the same gesture, quicker, once you know it
+const REPEAT = 0.75; // the same gesture, quicker, once you know it (not so quick the lean is lost)
 
 export function putDown({ repeat, reduced }) {
   if (reduced) return [{ name: 'page-in', at: 0, ms: 200 }];

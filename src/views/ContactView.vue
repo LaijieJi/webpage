@@ -2,6 +2,7 @@
   <!-- How to reach me. The line keeps Valencia's hours. -->
   <div class="contact">
     <header class="page-head">
+      <p class="page-label">Contact</p>
       <h1 class="page-title">{{ line.title }}</h1>
       <p class="page-lede">{{ line.lede }}</p>
     </header>
@@ -46,7 +47,7 @@ onMounted(() => { line.value = phoneLine(new Date()); });
   font: 400 clamp(28px, 5vw, 44px) / 1.2 var(--font-serif);
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--teal);
   text-decoration-thickness: 2px;
   text-underline-offset: 8px;
   overflow-wrap: anywhere;
@@ -62,11 +63,12 @@ onMounted(() => { line.value = phoneLine(new Date()); });
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font: 400 15px/1 var(--font-mono);
-  color: var(--ink);
+  font: 400 15px/1 var(--font-sans);
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.22em;
 }
 
 @media (hover: hover) and (pointer: fine) {

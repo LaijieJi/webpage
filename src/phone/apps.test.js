@@ -6,7 +6,7 @@ const time = (item) => item.date;
 
 test('every app is one of six, with its list page', () => {
   expect(APPS.map((a) => [a.id, a.list])).toEqual([
-    ['books', '/shelf'], ['trips', '/photography'], ['notes', '/blog'],
+    ['books', '/shelf'], ['trips', '/photography'], ['notes', '/blog?shelf=life'],
     ['builds', '/projects'], ['me', '/me'], ['contact', '/contact']
   ]);
   for (const a of APPS) expect(a.name).toMatch(/\S/);

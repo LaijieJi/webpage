@@ -1,34 +1,44 @@
 <template>
-  <!-- The phone's home screen, over a photo of his: what he is reading now, and his apps. -->
+  <!-- The phone's home screen, as an iPhone lays it out, over a photo of his:
+       a widget with what he is reading now, the apps in a grid of four, and
+       the dock. -->
   <div class="home-screen">
     <picture class="home-screen__wall" aria-hidden="true">
       <source type="image/webp" :srcset="wallpaperImg.webp" sizes="360px" />
       <img :src="wallpaperImg.src" alt="" decoding="async" />
     </picture>
-    <p class="home-screen__clock" aria-hidden="true">{{ clock }}</p>
-    <section class="reading-now" aria-labelledby="reading-now">
-      <h2 id="reading-now" class="reading-now__label">Reading now</h2>
-      <ul class="reading-now__list">
+    <section class="widget" aria-labelledby="reading-next">
+      <h2 id="reading-next" class="widget__label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z" /></svg>
+        Reading next
+      </h2>
+      <ul class="widget__list">
         <li v-for="b in readingList" :key="b.title"><b>{{ b.title }}</b> {{ b.author }}</li>
       </ul>
     </section>
+    <div class="widgets">
+      <WeatherWidget />
+      <TripWidget />
+    </div>
     <nav aria-label="Apps">
-      <ul class="home-screen__apps">
-        <li v-for="app in APPS" :key="app.id">
+      <ul v-for="(row, r) in [GRID, DOCK]" :key="r" :class="r ? 'dock' : 'home-screen__apps'">
+        <li v-for="app in row" :key="app.id">
           <!-- custom: router-link ignores the query and would mark every app as the current page -->
           <router-link v-slot="{ href, navigate }" :to="{ path: '/', query: { app: app.id } }" custom>
             <a class="app-icon" :data-app="app.id" :href="href" @click="navigate">
               <span class="app-icon__tile" :class="`app-icon__tile--${app.id}`" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <g v-if="app.id === 'books'"><path d="M5 4h3v16H5zM10 4h3v16h-3z" /><path d="M15.5 5.2l2.9-.8 3.6 15-2.9.8z" /></g>
-                  <g v-else-if="app.id === 'trips'"><path d="M2 19l6.5-10 4 6 2.5-3.5L22 19z" /><circle cx="17" cy="6" r="2" /></g>
-                  <g v-else-if="app.id === 'notes'"><path d="M6 3h9l4 4v14H6z" /><path d="M9 11h7M9 14.5h7M9 18h4" /></g>
-                  <g v-else-if="app.id === 'builds'"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" /></g>
-                  <g v-else-if="app.id === 'me'"><circle cx="6" cy="5" r="2" /><circle cx="18" cy="12" r="2" /><circle cx="7" cy="19" r="2" /><path d="M7.7 6.1l8.6 4.8M16.3 13.1l-7.6 4.8" /></g>
-                  <g v-else><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3.5 7l8.5 6.5L20.5 7" /></g>
+                <!-- Lucide icons (lucide-static 1.90.0, ISC licence, (c) Lucide Icons and Contributors) -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <g v-if="app.id === 'books'"><rect width="8" height="18" x="3" y="3" rx="1" /><path d="M7 3v18" /><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" /></g>
+                  <g v-else-if="app.id === 'trips'"><path d="m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114" /><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /></g>
+                  <g v-else-if="app.id === 'notes'"><path d="M2 6h4M2 10h4M2 14h4M2 18h4" /><rect width="16" height="20" x="4" y="2" rx="2" /><path d="M9.5 8h5M9.5 12H16M9.5 16H14" /></g>
+                  <g v-else-if="app.id === 'builds'"><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></g>
+                  <g v-else-if="app.id === 'me'"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /><circle cx="18" cy="19" r="3" /><circle cx="6" cy="5" r="3" /></g>
+                  <g v-else><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></g>
                 </svg>
               </span>
-              <span class="app-icon__name">{{ app.name }}</span>
+              <!-- in the dock, as on an iPhone, the name is not shown, only read out -->
+              <span class="app-icon__name" :class="{ 'app-icon__name--dock': r }">{{ app.name }}</span>
             </a>
           </router-link>
         </li>
@@ -38,17 +48,20 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { APPS } from '../../phone/apps.js';
 import { wallpaperImg } from '../../data/media.js';
 import { readingList } from '../../data/books.js';
 import { usingKeyboard } from '../../phone/modality.js';
+import WeatherWidget from './WeatherWidget.vue';
+import TripWidget from './TripWidget.vue';
 
-const clock = ref('');
 const router = useRouter();
+// the apps in the grid; the two that reach him, in the dock
+const DOCK = APPS.filter((a) => a.id === 'me' || a.id === 'contact');
+const GRID = APPS.filter((a) => !DOCK.includes(a));
 onMounted(() => {
-  clock.value = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   // back from an app: focus stays where you were, on that app's icon
   const from = router.options.history.state?.back;
   const app = typeof from === 'string' && new URLSearchParams(from.split('?')[1] || '').get('app');
@@ -58,12 +71,12 @@ onMounted(() => {
 
 <style scoped>
 .home-screen {
-  position: relative;
   isolation: isolate;
   height: 100%;
-  padding: 14% 8% 0;
+  padding: calc(var(--top) + 3cqw) 6.5cqw 0;
   background: var(--navy);
-  color: var(--foam);
+  color: #fff;
+  font-family: var(--ios);
 }
 
 .home-screen__wall,
@@ -77,84 +90,101 @@ onMounted(() => {
   object-position: 50% 40%;
 }
 
-/* the photo stays, the text stays legible over it */
+/* the photo stays, the white over it stays legible */
 .home-screen__wall::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(14 22 40 / 0.45), rgb(14 22 40 / 0.15) 35%, rgb(14 22 40 / 0.55));
+  background: linear-gradient(rgb(14 22 40 / 0.35), rgb(14 22 40 / 0.05) 40%, rgb(14 22 40 / 0.3));
 }
 
-.home-screen__clock {
-  min-height: 1em;
-  margin: 0 0 12%;
-  font: 600 clamp(40px, 9vh, 64px)/1 var(--font-sans);
-  letter-spacing: -0.03em;
-  text-align: center;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.25);
+/* a medium widget: frosted glass over the wallpaper */
+.widget {
+  margin: 0 0 4.6cqw;
+  padding: 4.2cqw 4.6cqw;
+  border-radius: 5.6cqw;
+  background: rgb(255 255 255 / 0.2);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.45), 0 4px 18px rgb(0 0 0 / 0.12);
 }
 
-.reading-now {
-  margin: 0 0 12%;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: rgb(241 234 216 / 0.16);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+.widget__label {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  margin: 0 0 3cqw;
+  font: 600 3.4cqw/1 var(--ios);
+  color: #ffd28a;
 }
 
-.reading-now__label {
-  margin: 0 0 8px;
-  font: 600 10.5px/1 var(--font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.85;
+.widget__label svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  fill: currentColor;
 }
 
-.reading-now__list {
+.widget__list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
-  font: 400 12px/1.3 var(--font-sans);
+  gap: 2.6cqw;
+  font: 400 3.4cqw/1.25 var(--ios);
+  color: rgb(255 255 255 / 0.75);
 }
 
-.reading-now__list b {
+.widget__list b {
   display: block;
-  font: 500 14px/1.25 var(--font-serif);
+  font: 600 4cqw/1.2 var(--ios);
+  color: #fff;
 }
 
+/* two small widgets under the medium one, as an iPhone stacks them */
+.widgets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.6cqw;
+  margin: 0 0 6cqw;
+}
+
+/* the grid: four across, as on an iPhone */
 .home-screen__apps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px 12px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6cqw 0;
 }
 
 .app-icon {
   display: grid;
   justify-items: center;
-  gap: 6px;
-  color: var(--foam);
+  gap: 1.6cqw;
+  color: #fff;
   text-decoration: none;
-  transition: transform 160ms var(--ease-out);
-}
-
-.app-icon:active {
-  transform: scale(0.95);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app-icon__tile {
   display: grid;
   place-items: center;
-  width: min(60px, 17vw);
+  width: 16cqw;
   aspect-ratio: 1;
-  border-radius: 24%;
+  border-radius: 22.5%;
   color: var(--foam);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 6px 14px rgb(0 0 0 / 0.25);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.3), 0 1px 4px rgb(0 0 0 / 0.18);
+}
+
+/* pressed: the icon darkens at once, as on an iPhone, and lets go gently */
+.app-icon__tile {
+  transition: filter 0.25s;
+}
+
+.app-icon:active .app-icon__tile {
+  filter: brightness(0.7);
+  transition: none;
 }
 
 .app-icon__tile svg {
@@ -170,7 +200,81 @@ onMounted(() => {
 .app-icon__tile--contact { background: #e9e2cf; color: var(--navy); }
 
 .app-icon__name {
-  font: 500 12px/1 var(--font-sans);
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+  font: 400 max(11px, 2.9cqw)/1 var(--ios);
+  letter-spacing: 0.01em;
+  text-shadow: 0 0.5px 3px rgb(0 0 0 / 0.35);
+}
+
+/* in the dock the name is only read out */
+.app-icon__name--dock {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the dock: a slab of glass at the foot, its icons without names */
+.dock {
+  position: absolute;
+  left: 3.2cqw;
+  right: 3.2cqw;
+  bottom: calc(var(--bottom) - 3cqw);
+  list-style: none;
+  margin: 0;
+  padding: 4cqw 0;
+  display: flex;
+  justify-content: center;
+  gap: 8cqw;
+  border-radius: 8.5cqw;
+  background: rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.4);
+}
+
+/* a short screen: the home screen grows and scrolls instead of clipping its apps */
+@media (max-height: 560px) {
+  .home-screen {
+    height: auto;
+    min-height: 100%;
+    padding-bottom: 28px;
+  }
+
+  .dock {
+    position: static;
+    margin-top: 6cqw;
+  }
+}
+
+/* a phone: its own status bar and home indicator, their own spaces */
+@media (max-width: 640px) {
+  .home-screen {
+    padding-top: calc(var(--top) + 6cqw);
+  }
+
+  /* the line with his name sits at the foot here: no dock, its two apps are one more row */
+  .dock {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 6cqw;
+    padding: 0;
+    gap: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .app-icon__name--dock {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
 }
 </style>

@@ -1,26 +1,26 @@
 <template>
   <div class="projects">
     <header class="page-head">
+      <p class="page-label">Builds</p>
       <h1 class="page-title">Projects</h1>
       <p class="page-lede">Things I've built, mostly to learn something.</p>
     </header>
     <section class="projects__list">
       <article v-for="project in projects" :id="slugOf(project.name)" :key="project.name" class="proj">
         <div class="proj__head">
-          <h2 class="proj__name">{{ project.name }}</h2>
-          <span class="proj__dates">{{ project.dates }}</span>
+          <h2 class="proj__name item-title">{{ project.name }}</h2>
         </div>
-        <div class="proj__tech">{{ project.tech }}</div>
+        <p class="meta-label">{{ project.dates }} | {{ project.tech }}</p>
         <p class="proj__summary">{{ project.summary }}</p>
         <div v-if="project.learned" class="proj__learned"><p class="page-label">What I learned</p><p>{{ project.learned }}</p></div>
         <a
           v-if="project.href"
-          class="proj__link"
+          class="proj__link link"
           :href="project.href"
           target="_blank"
           rel="noreferrer"
         >{{ project.label }} →</a>
-        <span v-else-if="project.wip" class="proj__wip">in progress -</span>
+        <span v-else-if="project.wip" class="meta-label">In progress</span>
       </article>
     </section>
   </div>
@@ -63,21 +63,7 @@ useSeo({
 }
 
 .proj__name {
-  font: 500 28px/1.1 var(--font-serif);
   margin: 0;
-}
-
-.proj__dates {
-  font: 400 12px/1 var(--font-mono);
-  color: var(--faint);
-  white-space: nowrap;
-}
-
-.proj__tech {
-  font: 400 12px/1.4 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--faint);
 }
 
 .proj__summary {
@@ -89,7 +75,7 @@ useSeo({
 .proj__learned {
   font: 400 15px/1.6 var(--font-serif);
   padding-left: 14px;
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--teal);
 }
 
 .proj__learned p {
@@ -102,23 +88,8 @@ useSeo({
 
 .proj__link {
   justify-self: start;
-  font: 400 13px/1 var(--font-mono);
-  color: var(--accent);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 3px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .proj__link:hover {
-    border-color: var(--accent);
-  }
-}
-
-.proj__wip {
-  font: 400 12px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font: 400 14px/1 var(--font-sans);
+  padding: 6px 0;
 }
 
 @media (max-width: 900px) {

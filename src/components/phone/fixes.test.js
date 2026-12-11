@@ -54,3 +54,11 @@ test('opening a feed moves focus only for someone on the keyboard (no ring after
   const v = read('src/components/phone/AppFeed.vue');
   expect(v).toMatch(/if \(!usingKeyboard\(\)\) return;/);
 });
+
+test("a feed's last screen wears its own app's colours, so the bar over it matches", () => {
+  const v = read('src/components/phone/AppFeed.vue');
+  expect(rule(v, '.feed__end') || '').not.toMatch(/background|color:/);
+  // the way out is the solid pill (main.css), solid in the app's own ink
+  expect(v).toMatch(/class="feed__end-out pill pill--solid"/);
+  expect(rule(v, '.feed') || '').toMatch(/--pill: var\(--fg\)/);
+});

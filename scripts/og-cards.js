@@ -45,7 +45,8 @@ export function readFrontmatter(raw) {
 // Mirrors lifeByline in src/data/posts.js (which can't load here: it needs Vite).
 const lifeByline = (tag) => (tag ? `Life | ${tag[0].toUpperCase()}${tag.slice(1)}` : '');
 
-// Mirrors cardByline / cardTitle / cardGenre / cardStamp in src/data/posts.js.
+// Mirrors cardByline / cardTitle / cardGenre in src/data/posts.js; the date is
+// set in capitals here, like a library stamp on the card.
 export function cardFields(fm) {
   const tags = Array.isArray(fm.tags) ? fm.tags : [];
   const d = new Date(fm.date);

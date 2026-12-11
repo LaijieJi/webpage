@@ -179,8 +179,11 @@ for i in range(16):
         s.append(f'<ellipse cx="{rx:.1f}" cy="{ry:.1f}" rx="5" ry="2.6" fill="#8f7a4c" opacity="0.7"/>')
 # the castle of San Juan, standing on the hilltop
 top = min(y for _, y in cast)
-s.append(house(108, top + 6, 40, 14, '#d4b384', '#a8875e', None, True, roof_h=0))
-s.append(house(138, top + 2, 12, 24, '#d9ba8c', '#ab8a60', None, True, roof_h=0))
+# each block goes down to the hill under it (it falls away to the sides), its walls into the rock
+def foot(x, w): return max(at(cast, xx) for xx in range(x, x + w + 1)) + 3
+for x, w, crown, wall, shade in [(108, 40, top - 8, '#d4b384', '#a8875e'), (138, 12, top - 22, '#d9ba8c', '#ab8a60')]:
+    g = foot(x, w)
+    s.append(house(x, g, w, g - crown, wall, shade, None, True, roof_h=0))
 for x in range(108, 148, 6):
     s.append(f'<rect x="{x}" y="{top - 11:.1f}" width="3" height="4" fill="#d4b384"/>')
 # the town round its foot, down to the water
@@ -194,54 +197,92 @@ s.append('<path d="M-5 404 C 80 396 200 402 305 394" stroke="#f4f0e6" stroke-wid
 s.append('<path d="M-5 409 C 80 401 200 407 305 399" stroke="#b9a37c" stroke-width="3" fill="none" opacity="0.6"/>')
 SCENES[2007] = (sky, ('#1f6a9c', '#6fb0d0'), '#10283d', s)
 
-# ----------------------------------------------------------------- 2013 Ribarroja, afternoon: the Turia through the orange groves
+# ----------------------------------------------------------------- 2013 Riba-roja, afternoon: the old town on its cliff over the Turia
+# (from photos of it seen from the river: the church's two towers and blue dome
+# over the houses at the cliff's edge, the castle's square tower, reeds and the
+# red arch of a footbridge below, pine hills behind)
 s = []
-sky = ('#dcc9a0', '#f0e6cc')
-HZ = 268
-s.append(land(ridge(31, 252, 8, n=6), mix('#8c9a78', sky[1], 0.5)))
-s.append(land(ridge(32, HZ, 4, n=5), '#9aae7c'))
-s.append(f'<rect x="-5" y="{HZ + 4}" width="{W + 10}" height="{H}" fill="#88a266"/>')
-VP = (150, HZ)
+sky = ('#9dbcd4', '#efe2c4')
+s.append(land(hill(250, 196, 120, 262, 41, rough=4, power=1.2), mix('#4f6b47', sky[1], 0.45)))   # the pine hills, hazy
+rnd = random.Random(40)
+pines = hill(250, 196, 120, 262, 41, rough=4, power=1.2)
+for k in range(70):                                                  # the pines on them, small and dark
+    x = rnd.uniform(140, 305); top = at(pines, x)
+    y = rnd.uniform(top + 3, 262); r = rnd.uniform(2, 3.6)
+    s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{r:.1f}" ry="{r * 0.75:.1f}" fill="{mix("#3a5136", sky[1], 0.35)}"/>')
+s.append(land(ridge(42, 250, 5, n=5), mix('#6d7f55', sky[1], 0.4)))
+# the cliff: the town's ground along its top, the rock face down to the river bed
+RIVER = 318
+CT = [(x, 262 + 3 * math.sin(x / 23) + (0 if x < 200 else (x - 200) * 0.9)) for x in range(-10, 262, 6)]
+cliff = CT + [(262, RIVER), (-10, RIVER)]
+s.append(f'<path d="{d(cliff)}" fill="#b99b73"/>')
+rnd = random.Random(43)
+for k in range(40):                                                  # the rock's vertical seams and shade
+    x = rnd.uniform(-5, 250); top = at(CT, x) + rnd.uniform(2, 10); ln = rnd.uniform(10, RIVER - top)
+    s.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{rnd.uniform(1, 3.5):.1f}" height="{ln:.1f}" fill="#8f7150" opacity="{rnd.uniform(0.25, 0.5):.2f}"/>')
+s.append(f'<path d="{d([(x, y + 1) for x, y in CT] + [(262, RIVER), (262, RIVER - 8), (230, 286)], False)}" stroke="#7f6345" stroke-width="2" fill="none" opacity="0.35"/>')
+for k in range(14):                                                  # scrub clinging to the face
+    x = rnd.uniform(0, 250); y = rnd.uniform(at(CT, x) + 12, RIVER - 6)
+    s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rnd.uniform(3, 6):.1f}" ry="{rnd.uniform(2, 3.5):.1f}" fill="#5f6b3c" opacity="0.85"/>')
 
+# the church of the Asunción: its nave, two twin towers, the blue tiled dome
+g = at(CT, 100)
+cream, cream_lit, cream_dk = '#e9d6ad', '#f4e6c6', '#c9b084'
+s.append(f'<rect x="54" y="{g - 46:.1f}" width="104" height="47" fill="{cream_dk}"/>')
+for tx in (56, 88):                                                  # the towers
+    top = 150
+    s.append(f'<rect x="{tx}" y="{top}" width="16" height="{g - top:.1f}" fill="{cream}"/>')
+    s.append(f'<rect x="{tx}" y="{top}" width="5" height="{g - top:.1f}" fill="{cream_lit}"/>')
+    s.append(f'<rect x="{tx - 2}" y="{top + 30}" width="20" height="3" fill="{cream_dk}"/>')
+    s.append(f'<rect x="{tx - 2}" y="{top - 2}" width="20" height="3" fill="{cream_dk}"/>')
+    s.append(f'<path d="M{tx + 5} {top + 26} L{tx + 5} {top + 14} Q{tx + 8} {top + 9} {tx + 11} {top + 14} L{tx + 11} {top + 26} Z" fill="#5b4a3a"/>')   # the belfry's arch
+    s.append(f'<path d="M{tx + 1} {top - 2} Q{tx + 8} {top - 16} {tx + 15} {top - 2} Z" fill="{cream}"/>')        # its little cupola
+    s.append(f'<rect x="{tx + 7.2}" y="{top - 24}" width="1.6" height="10" fill="#6b5a44"/>')
+    s.append(f'<circle cx="{tx + 8}" cy="{top - 24}" r="1.6" fill="#6b5a44"/>')
+s.append(f'<rect x="116" y="{g - 66:.1f}" width="34" height="22" fill="{cream}"/>')          # the dome's drum
+for wx in (121, 130, 139):
+    s.append(f'<rect x="{wx}" y="{g - 61:.1f}" width="4" height="10" rx="2" fill="#7a6650"/>')
+dy = g - 66
+s.append(f'<path d="M112 {dy:.1f} C 112 {dy - 26:.1f} 125 {dy - 34:.1f} 133 {dy - 34:.1f} C 141 {dy - 34:.1f} 154 {dy - 26:.1f} 154 {dy:.1f} Z" fill="#2f6496"/>')
+s.append(f'<path d="M112 {dy:.1f} C 112 {dy - 26:.1f} 125 {dy - 34:.1f} 133 {dy - 34:.1f} C 125 {dy - 28:.1f} 120 {dy - 16:.1f} 121 {dy:.1f} Z" fill="#4f88bd"/>')
+for rib in (-12, 0, 12):                                             # the tiles' ribs
+    s.append(f'<path d="M{133 + rib * 1.4:.1f} {dy:.1f} Q{133 + rib * 0.9:.1f} {dy - 24:.1f} 133 {dy - 34:.1f}" stroke="#e8d9b0" stroke-width="1" fill="none" opacity="0.7"/>')
+s.append(f'<rect x="130" y="{dy - 44:.1f}" width="6" height="11" fill="{cream}"/><path d="M129 {dy - 44:.1f} L133 {dy - 50:.1f} L137 {dy - 44:.1f} Z" fill="#2f6496"/>')
 
-def ground_y(z):          # z: distance, 1 near .. far
-    return HZ + 230 / z
+# the castle: its square tower, crenellated
+cx, cw = 178, 22
+cg = at(CT, cx + cw)
+s.append(house(cx, cg, cw, 58, '#d8b27b', '#b08a58', None, True, roof_h=0))
+for mx in range(cx, cx + cw, 6):
+    s.append(f'<rect x="{mx}" y="{cg - 64:.1f}" width="3.5" height="6" fill="#d8b27b"/>')
+s.append(f'<rect x="{cx + 8}" y="{cg - 44:.1f}" width="5" height="9" rx="2.5" fill="#6e5538"/>')
 
+# the houses along the cliff's edge, in front of the church's foot
+rnd = random.Random(44)
+x = -6
+walls = ['#f3ece0', '#ecd9b3', '#f6f1e8', '#e2c99d', '#efe2c8', '#e8cfa6']
+while x < 236:
+    w = rnd.uniform(13, 23); h = rnd.uniform(20, 36)
+    if 46 < x < 152: h = rnd.uniform(13, 21)                          # lower in front of the church, so it shows
+    if 168 < x < 205: h = rnd.uniform(11, 17)
+    gy = max(at(CT, x), at(CT, x + w)) + 1
+    s.append(house(x, gy, w, h, rnd.choice(walls), '#c2ab88', rnd.choice(['#b4553e', '#a6513c']), True, roof_h=rnd.choice([0, 0, 4.5])))
+    for _ in range(rnd.randint(1, 3)):
+        s.append(f'<rect x="{x + rnd.uniform(2, w - 6):.1f}" y="{gy - h + rnd.uniform(3, max(4, h - 8)):.1f}" width="3" height="4.5" fill="#5f5246" opacity="0.8"/>')
+    x += w + rnd.uniform(-1.5, 0.5)                                    # one continuous front, as in the photos
 
-# the river: wide near, narrowing into the distance, curving
-left, right = [], []
-for i in range(30):
-    z = 1.0 + i * 0.6
-    cx = 150 + 60 * math.sin(z * 0.45) / z * 2
-    half = 70 / z
-    y = ground_y(z)
-    left.append((cx - half, y)); right.append((cx + half, y))
-s.append(f'<path d="{d(left + right[::-1])}" fill="#6aa3c2"/>')
-s.append(f'<path d="{d(left, False)}" stroke="#d6e6ec" stroke-width="1.5" fill="none" opacity="0.7"/>')
-s.append(f'<path d="{d(right, False)}" stroke="#4c7a45" stroke-width="2" fill="none" opacity="0.6"/>')
-river = {round(y): (l[0], r[0]) for l, r, y in zip(left, right, [p[1] for p in left])}
-
-
-def in_river(x, y):
-    ys = sorted(river)
-    k = min(ys, key=lambda v: abs(v - y))
-    l, r = river[k]
-    return l - 8 <= x <= r + 8
-
-
-# orange trees in rows, far ones small and pale, each with its shadow on the ground
-trees = []
-for row in range(14, 0, -1):
-    z = 1.0 + row * 0.55
-    y = ground_y(z)
-    r = 16 / z
-    for k in range(-9, 10):
-        x = VP[0] + k * 60 / z
-        if -10 < x < 310 and not in_river(x, y) and y < 470:
-            t = min(1, (z - 1) / 7)
-            trees.append(tree(x, y, r, mix('#4f7d3e', '#9fb47e', t * 0.6), mix('#2f5a2a', '#88a06a', t * 0.6), fruit='#f0a23b' if z < 5 else None, seed=row * 31 + k, shadow_dx=r * 0.4))
-s += trees
-SCENES[2013] = (sky, None, '#1c2e1a', s)
+# the river bed below: the water, reeds along it, the red arch of a footbridge
+s.append(f'<rect x="-5" y="{RIVER}" width="{W + 10}" height="{H - RIVER}" fill="#8f9a5e"/>')
+s.append(f'<rect x="-5" y="{RIVER + 18}" width="{W + 10}" height="14" fill="#7fa5b8"/>')
+s.append(f'<rect x="-5" y="{RIVER + 18}" width="{W + 10}" height="2" fill="#d7e5ea" opacity="0.6"/>')
+rnd = random.Random(45)
+for k in range(260):                                                 # reeds
+    x = rnd.uniform(-5, 305); base = RIVER + 18 + rnd.uniform(-1, 2); hgt = rnd.uniform(10, 26)
+    col = rnd.choice(['#b9a865', '#a99a55', '#c8b878', '#8e8a4c'])
+    s.append(f'<rect x="{x:.1f}" y="{base - hgt:.1f}" width="1.3" height="{hgt:.1f}" fill="{col}" opacity="0.9"/>')
+s.append(f'<path d="M214 {RIVER + 20} Q 250 {RIVER - 24} 286 {RIVER + 20}" stroke="#c25a3c" stroke-width="5" fill="none"/>')
+s.append(f'<path d="M214 {RIVER + 20} Q 250 {RIVER - 24} 286 {RIVER + 20}" stroke="#e08a66" stroke-width="1.5" fill="none" transform="translate(-1 -2)"/>')
+SCENES[2013] = (sky, None, '#26281a', s)
 
 # ----------------------------------------------------------------- 2025 Munich: the Alps behind on a clear day, the roofs, the Frauenkirche
 s = []
@@ -283,14 +324,15 @@ for i in range(18):
 GROUND = 340
 dark, lit = '#2b3157', '#3b4272'
 # the Micalet: octagonal tower, the belfry, the little bell gable on top
-s.append(f'<rect x="64" y="176" width="40" height="{GROUND - 176}" fill="{dark}"/>')
-s.append(f'<rect x="64" y="176" width="13" height="{GROUND - 176}" fill="{lit}"/>')
+STREET = GROUND + 28  # where the roofs in front stand: everything goes down to it, behind them
+s.append(f'<rect x="64" y="176" width="40" height="{STREET - 176}" fill="{dark}"/>')
+s.append(f'<rect x="64" y="176" width="13" height="{STREET - 176}" fill="{lit}"/>')
 s.append('<rect x="60" y="170" width="48" height="8" fill="#353c68"/>')
 for bx in (70, 84):
     s.append(f'<rect x="{bx}" y="184" width="8" height="22" rx="4" fill="#f2c477" opacity="0.85"/>')
 s.append('<path d="M74 170 L74 154 L94 154 L94 170 Z" fill="#2b3157"/><path d="M78 154 L84 144 L90 154 Z" fill="#2b3157"/>')
 # the cathedral: its body, the drum, the dome
-s.append(f'<rect x="120" y="268" width="120" height="{GROUND - 268}" fill="{dark}"/>')
+s.append(f'<rect x="120" y="268" width="120" height="{STREET - 268}" fill="{dark}"/>')
 s.append(f'<rect x="150" y="236" width="56" height="34" fill="{dark}"/>')
 s.append('<path d="M146 238 C 146 206 164 192 178 192 C 192 192 210 206 210 238 Z" fill="#323a66"/>')
 s.append('<path d="M146 238 C 146 206 164 192 178 192 C 170 200 162 214 162 238 Z" fill="#454d82"/>')
@@ -307,6 +349,7 @@ while x < 306:
         if rnd.random() < 0.6:
             s.append(f'<rect x="{x + rnd.uniform(3, w - 8):.1f}" y="{GROUND + 28 - h + rnd.uniform(5, h - 12):.1f}" width="4" height="6" fill="#f2c477" opacity="0.85"/>')
     x += w + rnd.uniform(0, 4)
+s.append(f'<rect x="-5" y="{STREET}" width="310" height="{H - STREET}" fill="#1a1e3a"/>')  # the street they stand on
 SCENES[2026] = (sky, None, '#141831', s)
 
 # ----------------------------------------------------------------- write the component

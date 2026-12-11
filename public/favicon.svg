@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t"><title id="t">Laijie Ji</title><rect width="256" height="256" rx="56" fill="#fbfaf3"/><path fill="#d6d8cc" fill-rule="evenodd" d="M56 0 H200 A56 56 0 0 1 256 56 V200 A56 56 0 0 1 200 256 H56 A56 56 0 0 1 0 200 V56 A56 56 0 0 1 56 0 Z M56 5 H200 A51 51 0 0 1 251 56 V200 A51 51 0 0 1 200 251 H56 A51 51 0 0 1 5 200 V56 A51 51 0 0 1 56 5 Z"/><path fill="#232a27" d="M131.33 174.72 143.15 178.31V181.64H82.84V178.31L94.65 174.72V48.18Q93.24 47.07 90.72 45.07Q88.19 43.08 84.71 40.32Q81.23 37.56 76.99 34.16V31.22L129.39 19.56H131.33V41.38Z M149.76 96.27Q148.56 95.05 146.66 93.23Q144.76 91.41 142.19 88.83Q139.61 86.25 136.24 82.87V79.93L184.5 66.95H186.44V89.67V168.84Q186.44 176 185.59 181.42Q184.74 186.84 182.06 191.74Q179.38 196.65 173.88 202.09Q168.38 207.54 159.21 214.59Q150.04 221.64 136.12 231.56L133.97 229.1Q139.57 222.15 142.75 217.39Q145.94 212.62 147.41 208.55Q148.89 204.47 149.33 199.7Q149.76 194.94 149.76 188.01Z"/><circle cx="166.63" cy="38.26" r="20.51" fill="#4c6b4a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t"><title id="t">Laijie Ji</title>
+  <!-- the favicon cut of his avatar: the penguin, from behind, and the peak it walks to -->
+  <rect width="256" height="256" rx="56" fill="#cfdbe8"/>
+  <path d="M0 150 L70 104 L100 122 L172 46 L256 140 V200 H0Z" fill="#8fa9c9"/>
+  <path d="M172 46 L194 70 L180 66 L170 76 L156 63Z" fill="#f1ead8"/>
+  <path d="M0 176 Q128 156 256 176 V200 A56 56 0 0 1 200 256 H56 A56 56 0 0 1 0 200Z" fill="#f4f7fa"/>
+  <g transform="rotate(-6 122 170) translate(-6 -10)" fill="#1d2333">
+    <ellipse cx="112" cy="216" rx="12" ry="5.5" fill="#d98b84"/>
+    <ellipse cx="146" cy="219" rx="11" ry="5" transform="rotate(18 146 219)" fill="#c97a74"/>
+    <path d="M94 146C80 162 74 182 77 198C86 187 94 173 100 158Z"/>
+    <path d="M162 146C176 162 182 182 179 198C170 187 162 173 156 158Z"/>
+    <path d="M128 108C100 108 90 142 90 172C90 200 106 216 128 216C150 216 166 200 166 172C166 142 156 108 128 108Z"/>
+    <circle cx="128" cy="112" r="25"/>
+    <path d="M150 106L164 104L152 116Z"/>
+  </g>
+</svg>

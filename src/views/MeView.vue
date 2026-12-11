@@ -1,6 +1,7 @@
 <template>
   <div class="me">
     <header class="page-head">
+      <p class="page-label">Me</p>
       <h1 class="page-title">Laijie Ji</h1>
       <p class="page-lede">
         Software developer in Valencia, working through a master's in artificial intelligence at the UPV.
@@ -11,7 +12,7 @@
     <LifeRoute />
 
     <section class="part panel-cols" aria-labelledby="work-title">
-      <div class="panel-main">
+      <div class="panel-main prose">
       <h2 id="work-title" class="page-label">Work and studies</h2>
       <p>
         I'm a full-stack developer at Wegrant: Vue on the front, Django behind it, Azure and n8n around it.
@@ -43,7 +44,7 @@
     </section>
 
     <section class="part panel-cols" aria-labelledby="now-title">
-      <div class="panel-main">
+      <div class="panel-main prose">
       <h2 id="now-title" class="page-label">Right now</h2>
       <p>Mostly the master's. Between the coursework and its projects, it takes most of the time work doesn't.</p>
       </div>
@@ -66,13 +67,13 @@
         <dd><router-link to="/shelf">{{ shelfCount }} books, on the shelf</router-link></dd>
         <template v-if="lastTrip">
           <dt>Last trip</dt>
-          <dd><router-link :to="`/photography/${lastTrip.slug}`">{{ placeOf(lastTrip) }}</router-link>, {{ monthYear(lastTrip.frontmatter.date) }}</dd>
+          <dd><router-link :to="`/photography/${lastTrip.slug}`">{{ placeOf(lastTrip) }}</router-link>, {{ dateShort(lastTrip.frontmatter.date) }}</dd>
         </template>
       </dl>
       </div>
     </section>
 
-    <section class="part" aria-labelledby="off-title">
+    <section class="part prose" aria-labelledby="off-title">
       <h2 id="off-title" class="page-label">Off hours</h2>
       <p>
         There isn't much free time at the moment. When there is, I read, and I write about some of the books
@@ -87,9 +88,9 @@
       <h2 id="contact-title" class="page-label">Say hello</h2>
       <ul class="contact">
         <li><a href="mailto:contact@laijie.dev">contact@laijie.dev</a></li>
-        <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">github</a></li>
-        <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">linkedin</a></li>
-        <li><a href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">instagram</a></li>
+        <li><a href="https://github.com/LaijieJi" target="_blank" rel="noreferrer">GitHub</a></li>
+        <li><a href="https://linkedin.com/in/laijie-ji" target="_blank" rel="noreferrer">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/laijie.jpg/" target="_blank" rel="noreferrer">Instagram</a></li>
       </ul>
     </section>
   </div>
@@ -102,6 +103,7 @@ import { shelfCount } from '../data/shelf.js';
 import photoEntries from '../data/photography.js';
 import { mediaFor } from '../data/photoMedia.js';
 import LifeRoute from '../components/panels/LifeRoute.vue';
+import { dateShort } from '../data/dates.js';
 import { useSeo, pageUrl, OG_IMAGE, PERSON } from '../composables/useSeo.js';
 
 useSeo({
@@ -126,31 +128,38 @@ const lastTrip = photoEntries[0];
 
 // Place labels carry a short year ("Praha | ’26"); keep just the place.
 const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.title).split(' | ')[0];
-const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+
 </script>
 
 <style scoped>
+/* the paragraphs are .prose (main.css): the same text as a post */
 .part {
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid rgb(42 35 48 / 0.15);
+  border-top: 1px solid var(--line);
 }
 
-.part p {
-  font: 400 17px/1.65 var(--font-serif);
-  color: var(--panel-ink);
-  margin: 0 0 16px;
+.part .page-label {
+  margin-bottom: 14px;
 }
 
-.me a {
-  color: var(--panel-ink);
+.part > p,
+.part .panel-main > p {
+  max-width: 66ch;
+}
+
+.me .ledger a,
+.contact a {
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: rgb(42 35 48 / 0.35);
-  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.22em;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .me a:hover {
+  .me .ledger a:hover,
+  .contact a:hover {
     text-decoration-color: currentColor;
   }
 }
@@ -167,9 +176,9 @@ const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'l
 
 .ledger dt {
   padding-top: 10px;
-  border-top: 1px solid rgb(42 35 48 / 0.12);
+  border-top: 1px solid var(--line);
   font: 400 15px/1.4 var(--font-serif);
-  color: var(--panel-ink);
+  color: var(--ink);
 }
 
 .ledger dt:first-child {
@@ -179,15 +188,15 @@ const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'l
 
 .ledger dt span {
   display: block;
-  font: 400 12px/1.4 var(--font-mono);
-  color: var(--panel-faint);
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--faint);
   margin-top: 2px;
 }
 
 .ledger dd {
   padding: 2px 0 10px;
-  font: 400 13px/1.4 var(--font-mono);
-  color: var(--panel-faint);
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--faint);
 }
 
 .contact {
@@ -202,6 +211,6 @@ const monthYear = (value) => new Date(value).toLocaleString('en-GB', { month: 'l
 .contact a {
   display: inline-block;
   padding: 10px 0;
-  font: 400 15px/1.3 var(--font-mono);
+  font: 400 15px/1.3 var(--font-sans);
 }
 </style>

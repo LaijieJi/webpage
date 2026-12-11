@@ -1,6 +1,7 @@
 <template>
   <div class="shelf">
     <header class="page-head">
+      <p class="page-label">Books</p>
       <h1 class="page-title">The Shelf</h1>
       <p class="page-lede">
         Every book I've finished, a year to a section. The better I rated one, the taller it stands; the ones
@@ -12,7 +13,7 @@
 
     <!-- the same books as a register, for reading down a list -->
     <details class="as-list">
-      <summary>All of them, as a list</summary>
+      <summary class="pill">All of them, as a list</summary>
     <div class="register">
       <p class="register__cols" aria-hidden="true">
         <span>title</span><span>author</span><span>rated</span>
@@ -20,14 +21,14 @@
       <section v-for="entry in shelf" :key="entry.year" class="year">
         <h2 class="year__label">
           {{ entry.year }}
-          <span class="year__n">{{ entry.books.length }} {{ entry.books.length === 1 ? 'book' : 'books' }}</span>
+          <span class="meta-label">{{ entry.books.length }} {{ entry.books.length === 1 ? 'book' : 'books' }}</span>
         </h2>
         <ol class="year__books">
           <li v-for="book in entry.books" :key="book.title" class="book">
             <img v-if="coverFor(book.cover || book.slug)" class="book__cover" :src="coverFor(book.cover || book.slug)" alt="" loading="lazy" decoding="async" width="28" height="42" />
             <span v-else class="book__cover book__cover--none" aria-hidden="true"></span>
             <span class="book__title">
-              <router-link v-if="book.slug" :to="`/blog/${book.slug}`">{{ book.title }}</router-link>
+              <router-link v-if="book.slug" class="link" :to="`/blog/${book.slug}`">{{ book.title }}</router-link>
               <template v-else>{{ book.title }}</template>
             </span>
             <span class="book__author">{{ book.author }}</span>
@@ -70,11 +71,33 @@ useSeo({
 }
 
 .as-list summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font: 400 14px/1 var(--font-mono);
   cursor: pointer;
+  list-style: none;
+}
+
+.as-list summary::-webkit-details-marker {
+  display: none;
+}
+
+/* a pill with a chevron that turns when the list is open */
+.as-list summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 4px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  rotate: 45deg;
+  transition: rotate 200ms var(--ease-out);
+}
+
+.as-list[open] summary::after {
+  margin-top: 3px;
+  rotate: 225deg;
+}
+
+.as-list[open] summary {
+  margin-bottom: 16px;
 }
 
 /* ---- The register: a ruled page, red double rule under the column heads -- */
@@ -82,7 +105,7 @@ useSeo({
   --row: 44px;
   --cols: minmax(0, 1.4fr) minmax(0, 1fr) 52px;
 
-  margin-top: 44px;
+  margin-top: 0;
   padding: 22px 34px 30px;
   background: var(--card-paper);
   border-radius: 5px;
@@ -96,9 +119,9 @@ useSeo({
   margin: 0;
   padding-bottom: 10px;
   border-bottom: 4px double var(--card-rule);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font: 600 11.5px/1.3 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--faint);
 }
 
@@ -122,13 +145,6 @@ useSeo({
   color: var(--ink);
 }
 
-.year__n {
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 12px;
-  color: var(--faint);
-}
-
 .year__books {
   list-style: none;
   margin: 0;
@@ -148,33 +164,15 @@ useSeo({
 
 .book__title {
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.3;
   color: var(--ink);
 }
 
-.book__title a {
-  color: inherit;
-  border-bottom: 1px solid var(--line);
-  transition: color var(--transition), border-color var(--transition);
-}
-
-.book__title a:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .book__title a:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-}
-
 .book__author {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--faint);
 }
 
 .book__cover {
@@ -193,8 +191,8 @@ useSeo({
 
 /* the rating, written in the margin in the librarian's blue */
 .book__rating {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font: 600 13px/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--accent2);
 }
@@ -205,7 +203,7 @@ useSeo({
 
 /* ---- On the pile -------------------------------------------------------- */
 .pile {
-  margin-top: 46px;
+  margin-top: 48px;
 }
 
 
@@ -223,10 +221,6 @@ useSeo({
 
 /* Phones: the author drops under the title; the rating stays in the margin. */
 @media (max-width: 640px) {
-  .shelf {
-    padding: 44px 16px 64px;
-  }
-
   .register {
     --cols: minmax(0, 1fr) 40px;
     padding: 18px 18px 24px;

@@ -2,24 +2,29 @@
   <!-- His phone, held over his desk: the apps are his content, every feed
        ends. Under it, the same site as a plain line, for anyone who would
        rather not scroll at all. -->
-  <PhoneScene ref="scene">
+  <PhoneScene ref="scene" :tone="tone">
     <template #screen>
-      <AppFeed v-if="app && app !== 'contact'" :key="app" :app="app" :item="item" @read="read" />
-      <ContactScreen v-else-if="app === 'contact'" />
-      <HomeScreen v-else />
+      <!-- an app grows out of its icon and goes back into it, as on an iPhone -->
+      <Transition :css="false" @leave="onLeave" @enter="onEnter">
+        <AppFeed v-if="app && app !== 'contact'" :key="app" :app="app" :item="item" @read="read" />
+        <ContactScreen v-else-if="app === 'contact'" />
+        <HomeScreen v-else />
+      </Transition>
     </template>
   </PhoneScene>
 
   <section class="site-line" :class="{ 'site-line--app': app }" aria-labelledby="site-name">
     <h1 id="site-name" class="site-line__name">Laijie Ji</h1>
     <p class="site-line__about">Software developer in Valencia, working through a master's in AI at the UPV.</p>
-    <nav class="site-line__links" aria-label="Everything, without the phone">
-      <router-link to="/shelf">Books</router-link> |
-      <router-link to="/photography">Trips</router-link> |
-      <router-link to="/blog">Notes</router-link> |
-      <router-link to="/projects">Builds</router-link> |
-      <router-link to="/me">Me</router-link> |
-      <router-link to="/contact">Contact</router-link>
+    <!-- the newest thing on the site, whichever app it is in -->
+    <p class="site-line__latest">
+      <span class="meta-label">Latest</span>
+      <router-link :to="latest.to">{{ latest.title }}</router-link> | {{ latest.date }}
+    </p>
+    <!-- the same places as the apps, for anyone who would rather not use the phone -->
+    <nav class="site-line__links" aria-labelledby="plain-site">
+      <p id="plain-site" class="site-line__lead">Prefer a normal website?</p>
+      <template v-for="(a, i) in APPS" :key="a.id"><router-link :to="a.list">{{ a.name }}</router-link><template v-if="i < APPS.length - 1"> | </template></template>
     </nav>
   </section>
 </template>
@@ -32,6 +37,9 @@ import HomeScreen from '../components/phone/HomeScreen.vue';
 import AppFeed from '../components/phone/AppFeed.vue';
 import ContactScreen from '../components/phone/ContactScreen.vue';
 import { APPS } from '../phone/apps.js';
+import posts, { cardTitle } from '../data/posts.js';
+import trips from '../data/photography.js';
+import { dateShort } from '../data/dates.js';
 import { stage, begin, end, alive, putDown, pickUp } from '../phone/timeline.js';
 import { playPutDown, playPickUp } from '../phone/runner.js';
 import { useSeo, pageUrl, OG_IMAGE, PERSON } from '../composables/useSeo.js';
@@ -48,8 +56,58 @@ const query = computed(() => (stage.mode === 'up' && stage.target ? stage.target
 const app = computed(() => (mounted.value && APPS.some((a) => a.id === query.value.app) ? query.value.app : ''));
 const item = computed(() => (typeof query.value.item === 'string' ? query.value.item : ''));
 
+// the newest entry or trip (both lists are newest first)
+const latest = [
+  posts[0] && { to: `/blog/${posts[0].slug}`, title: cardTitle(posts[0]), at: posts[0].frontmatter.date },
+  trips[0] && { to: `/photography/${trips[0].slug}`, title: trips[0].frontmatter.title, at: trips[0].frontmatter.date }
+].filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map((e) => ({ ...e, date: dateShort(e.at) }))[0];
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mobile = () => !matchMedia('(min-width: 641px)').matches;
+
+// the status bar: black over a light screen, white over the rest
+const tone = computed(() => (app.value === 'notes' || app.value === 'contact' ? 'dark' : 'light'));
+
+// Opening and closing an app, from and back into its icon. Only for a change the
+// visitor makes: not for the app the page opens with, nor one the phone comes back to.
+const animating = ref(false);
+let leaving = null;
+const appOf = (el) => (el.classList.contains('contact-screen') ? 'contact' : [...el.classList].find((c) => c.startsWith('feed--'))?.slice(6));
+function onLeave(el, done) {
+  leaving = { el, done };
+  requestAnimationFrame(() => { if (leaving?.el === el) { leaving = null; done(); } }); // nothing came in
+}
+function onEnter(el, done) {
+  const out = leaving; leaving = null;
+  const finish = () => { out?.done(); done(); };
+  if (!out || !animating.value || stage.mode !== 'idle') return finish();
+  const IOS = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  if (reduced()) {
+    out.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+    return el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }).finished.then(finish, finish);
+  }
+  const opening = out.el.classList.contains('home-screen');
+  const home = opening ? out.el : el, win = opening ? el : out.el;
+  const tile = home.querySelector(`.app-icon[data-app="${appOf(win)}"] .app-icon__tile`);
+  if (!tile) return finish();
+  const box = win.getBoundingClientRect(), r = tile.getBoundingClientRect();
+  const s = r.width / box.width, W = box.width, H = box.height;
+  const at = `translate(${r.left + r.width / 2 - (box.left + W / 2)}px, ${r.top + r.height / 2 - (box.top + H / 2)}px) scale(${s})`;
+  const icon = `inset(${(H - W) / 2}px 0 round ${W * 0.24}px)`, full = 'inset(0px 0px round 0px)';
+  const origin = `${r.left + r.width / 2 - box.left}px ${r.top + r.height / 2 - box.top}px`;
+  home.style.transformOrigin = origin;
+  const ms = opening ? 460 : 400;
+  const frames = opening
+    ? [{ transform: at, clipPath: icon, opacity: 0 }, { opacity: 1, offset: 0.06 }, { transform: 'none', clipPath: full, opacity: 1 }]
+    : [{ transform: 'none', clipPath: full, opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: at, clipPath: icon, opacity: 0 }];
+  // the home screen stays behind, pushed back and darkened, never faded to nothing
+  const near = { transform: 'scale(1)', filter: 'brightness(1)' }, back = { transform: 'scale(1.1)', filter: 'brightness(0.6)' };
+  const behind = opening ? [near, back] : [back, near];
+  if (!opening) win.style.zIndex = '1';
+  const a = win.animate(frames, { duration: ms, easing: IOS, fill: 'forwards' });
+  home.animate(behind, { duration: ms, easing: IOS });
+  a.finished.then(finish, finish).then(() => { home.style.transformOrigin = ''; if (opening) a.cancel(); });
+}
+const mobile = () => !matchMedia('(min-width: 641px) and (min-height: 561px)').matches;
 
 // Opening something to read it: put the phone down on the way. The URL first
 // remembers this item, so Back returns to it.
@@ -80,6 +138,7 @@ async function read(target) {
 onMounted(async () => {
   mounted.value = true;
   await nextTick(); // the screen shows the app before the phone comes up
+  requestAnimationFrame(() => { animating.value = true; });
   if (stage.mode !== 'up' || !stage.target) return;
   const target = stage.target, token = stage.id;
   try {
@@ -137,11 +196,31 @@ useSeo({
   color: var(--muted);
 }
 
+.site-line__latest {
+  margin: 0 0 8px;
+  font: 400 13px/1.45 var(--font-sans);
+  color: var(--faint);
+}
+
+.site-line__latest .meta-label {
+  margin-right: 6px;
+  color: var(--accent2);
+}
+
+.site-line__lead {
+  margin: 0;
+  font: 400 12.5px/1.5 var(--font-sans);
+  color: var(--muted);
+}
+
 .site-line__links {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
   font: 500 12.5px/1.8 var(--font-sans);
   color: var(--faint);
 }
 
+.site-line__latest a,
 .site-line__links a {
   color: var(--navy);
   text-decoration: underline;
@@ -150,13 +229,14 @@ useSeo({
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .site-line__latest a:hover,
   .site-line__links a:hover {
     text-decoration-color: currentColor;
   }
 }
 
 /* on a phone, an open app has the whole screen: the line waits on the home screen */
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 560px) {
   .site-line--app {
     position: absolute;
     width: 1px;
@@ -175,6 +255,20 @@ useSeo({
     right: 12px;
     bottom: 12px;
     max-width: none;
+  }
+}
+
+/* too short for a corner card (a laptop zoomed in, a phone on its side): it
+   waits below the screen, one scroll down, instead of covering the apps */
+@media (max-height: 560px) {
+  .site-line {
+    position: absolute;
+    top: 100dvh;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    border-radius: 0;
+    padding: 16px max(16px, env(safe-area-inset-left));
   }
 }
 </style>

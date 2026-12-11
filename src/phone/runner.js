@@ -3,7 +3,7 @@
 
 const IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const HELD = 'translateX(-50%) rotate(-2.5deg)'; // PhoneScene's .scene__held at rest
+const HELD = 'translateX(-50%)'; // PhoneScene's .scene__held at rest
 const LOWERED = `${HELD} translateY(110vh) rotate(9deg)`;
 const SCREEN_ON = { transform: 'scale(1, 1)', filter: 'brightness(1)' };
 const SCREEN_LINE = { transform: 'scale(1, 0.006)', filter: 'brightness(2.2)' };
@@ -13,6 +13,13 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const named = (steps) => Object.fromEntries(steps.map((s) => [s.name, s]));
 const play = (el, frames, step, easing = IN_OUT) => el.animate(frames, { duration: step.ms, delay: step.at, easing, fill: 'both' });
 const finish = (anims) => anims.forEach((a) => a.cancel()); // back to what the stylesheet says
+
+// The page's main pictures (the ones it fetches first) ready to paint, so none
+// pops in after the page has faded in; never waits longer than `cap`.
+export function pictured(el, cap = 800) {
+  const imgs = [...(el?.querySelectorAll('img[fetchpriority="high"]') || [])];
+  return Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), wait(cap)]).then(() => {});
+}
 
 // how far to lean in so the laptop's screen fills the window, and from where
 function lean(laptop) {
@@ -41,8 +48,11 @@ export async function playPutDown(parts, steps, { mobile, reduced, navigate, ali
   await wait(at);
   if (!alive()) return finish(anims); // Back was pressed: stay where the visitor went
   const el = await navigate();
+  if (el) el.style.opacity = '0'; // unseen until its photo is ready, held on the laptop meanwhile
+  await pictured(el);
   const frames = reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }];
   const pageIn = el?.animate(frames, { duration: page.ms, easing: OUT, fill: 'both' });
+  if (el) el.style.opacity = '';
   await wait(page.ms);
   pageIn?.cancel();
   finish(anims);

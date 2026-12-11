@@ -218,6 +218,7 @@ back = lid_outline(LTK)
 face = lid_outline(0.0)
 add(4, f'<path d="{d(hull([proj(p) for p in back + face]))}" fill="#16171a"/>')
 add(4, f'<path d="{d([proj(p) for p in face])}" fill="#1d1e22"/>')
+screen_from = len(out[4])  # the screen and what is on it are copied into the night's glow layer
 scr = [_lid((LX + x, base_y + LT - 0.01, LZ1 - s)) for x, s in ((-LW / 2 + 1.0, 1.6), (LW / 2 - 1.0, 1.6), (LW / 2 - 1.0, LH - 0.9), (-LW / 2 + 1.0, LH - 0.9))]
 add(4, f'<path class="laptop-screen" d="{d([proj(p) for p in scr])}" fill="#f1ead8"/>')
 
@@ -245,6 +246,9 @@ scr_rect(0.84, 0.36, 0.94, 0.52, '#7b3b2a')
 add(4, f'<path d="{d([on_screen(0.455, -0.012), on_screen(0.545, -0.012), on_screen(0.545, 0.02), on_screen(0.455, 0.02)])}" fill="#1d1e22"/>')
 # a faint reflection across the glass
 add(4, f'<path d="{d([on_screen(0, 0), on_screen(0.3, 0), on_screen(0.12, 1), on_screen(0, 1)])}" fill="#fff" opacity="0.06"/>')
+screen_parts = out[4][screen_from:]
+# the light the screen throws on the deck and the desk at night
+glow_c = on_screen(0.5, 1.25)
 
 # the base: its sides, then the deck
 bb = rrect(LX, (LZ0 + LZ1) / 2, LW, LD, 1.0, base_y)
@@ -302,32 +306,6 @@ def surface(fn_w, fn_h, xoff=0.0, nz=22, nx=12, z0=-ML, z1=ML):
     return grid
 
 
-def facets(grid, base, amb=0.42, k=0.75, spec=0.0):
-    out_f = []
-    for i in range(len(grid) - 1):
-        for j in range(len(grid[0]) - 1):
-            q = [m_world(*grid[i][j]), m_world(*grid[i][j + 1]), m_world(*grid[i + 1][j + 1]), m_world(*grid[i + 1][j])]
-            u = [q[2][c] - q[0][c] for c in range(3)]; v = [q[3][c] - q[1][c] for c in range(3)]
-            n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
-            ln_ = math.sqrt(sum(c * c for c in n)) or 1
-            n = [c / ln_ for c in n]
-            if n[1] < 0:
-                n = [-c for c in n]
-            cen = [sum(p[c] for p in q) / 4 for c in range(3)]
-            view = [CAM[c] - cen[c] for c in range(3)]
-            if sum(a * b for a, b in zip(n, view)) < 0:
-                continue
-            lit = max(0.0, sum(a * b for a, b in zip(n, TO_LIGHT)))
-            col = shade(base, n, amb, k * lit / max(lit, 1e-6) if lit else 0) if False else None
-            f = amb + k * lit
-            r, g, bb = (int(base[ii:ii + 2], 16) for ii in (1, 3, 5))
-            hl = spec * lit ** 12 * 255
-            col = '#%02x%02x%02x' % tuple(min(255, int(c * f + hl)) for c in (r, g, bb))
-            dist = sum((cen[c] - CAM[c]) ** 2 for c in range(3))
-            out_f.append((dist, f'<path d="{d([proj(p) for p in q])}" fill="{col}" stroke="{col}" stroke-width="0.8" stroke-linejoin="round"/>'))
-    return out_f
-
-
 body = surface(m_half_w, m_h, nz=32, nx=16)
 thumb_w = lambda z: 1.5 * math.sqrt(max(0.0, 1 - ((z + 0.8) / 3.6) ** 2))
 thumb_h = lambda x, z: 0.95 * (1 - min(1.0, ((x + 3.2) / max(thumb_w(z), 1e-3)) ** 2)) ** 0.8 if thumb_w(z) > 0 else 0.0
@@ -335,14 +313,34 @@ shelf = surface(thumb_w, thumb_h, xoff=-3.6, nz=14, nx=8, z0=-4.4, z1=2.8)
 pts_all = [m_world(*p) for row in body for p in row] + [m_world(*p) for row in shelf for p in row]
 soft_shadow(3, [shadow(p, MT) for p in pts_all] + [p for p in pts_all if p[1] < MT + 0.05], 0.17)
 add(3, f'<path d="{d(hull([proj(p) for p in pts_all if p[1] < MT + 0.5]))}" fill="#000" opacity="0.2" filter="url(#tight)"/>')
-for _, f in sorted(facets(shelf, '#3a3b40', spec=0.25) + facets(body, '#2c2d32', spec=0.35), key=lambda t: -t[0]):
-    add(5, f)
+# drawn flat like the rest of the desk: each part one smooth outline (the
+# hull of its projected surface), lit from the left by a gradient, the hump
+# catching a soft highlight
+def smooth(pts):
+    n = len(pts)
+    out = f'M{pts[0][0]:.1f} {pts[0][1]:.1f}'
+    for i in range(n):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        out += f' C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}'
+    return out + ' Z'
+
+
+def outline(grid, keep=lambda p: True):
+    return hull([proj(m_world(*p)) for row in grid for p in row if keep(p)])
+
+
+top = max(p[1] for row in body for p in row)
+add(5, f'<path d="{smooth(outline(shelf))}" fill="url(#mouse-thumb)"/>')
+add(5, f'<path d="{smooth(outline(body))}" fill="url(#mouse)"/>')
+add(5, f'<path d="{smooth(outline(body, lambda p: p[1] > top * 0.72))}" fill="#9a9ca4" opacity="0.2" filter="url(#tight)"/>')
 # the split between the two buttons, the wheel between them
 split = [m_world(0.4, m_h(0.4, z) + 0.03, z) for z in [ML - 0.5 - k * 0.5 for k in range(9)]]
 add(5, f'<path d="{d([proj(p) for p in split], False)}" fill="none" stroke="#0c0c0e" stroke-width="1.6"/>')
 wz0, wz1 = 2.0, 3.6
-wheel = [m_world(0.4 + dx, m_h(0.4, z) + 0.35, z) for dx, z in ((-0.4, wz0), (0.4, wz0), (0.4, wz1), (-0.4, wz1))]
-add(5, f'<path d="{d([proj(p) for p in wheel])}" fill="#8e9198" stroke="#5d6067" stroke-width="1"/>')
+wheel = [m_world(0.4 + dx, m_h(0.4, z) + 0.1, z) for dx, z in ((-0.28, wz0), (0.28, wz0), (0.28, wz1), (-0.28, wz1))]
+add(5, f'<path d="{smooth([proj(p) for p in wheel])}" fill="#6f727a"/>')  # sits in the mouse, not on it
 # where the buttons end, a faint seam across the top
 seam = [m_world(x, m_h(x, 0.6) + 0.02, 0.6) for x in [0.4 - 2.6 + k * 0.52 for k in range(11)]]
 add(5, f'<path d="{d([proj(p) for p in seam], False)}" fill="none" stroke="#0c0c0e" stroke-width="1.2" opacity="0.7"/>')
@@ -405,6 +403,9 @@ defs_all = f'''
         <radialGradient id="matlight" cx="0.1" cy="0.2" r="0.9"><stop offset="0" stop-color="#fff6df" stop-opacity="0.32"/><stop offset="0.7" stop-color="#fff6df" stop-opacity="0"/><stop offset="1" stop-color="#3a2a14" stop-opacity="0.08"/></radialGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.08"/></linearGradient>
         <radialGradient id="screenglow" cx="0.5" cy="0" r="0.9"><stop offset="0" stop-color="#fff4dc" stop-opacity="0.16"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/></radialGradient>
+        <radialGradient id="nightglow"><stop offset="0" stop-color="#ffe9c4" stop-opacity="0.55"/><stop offset="0.45" stop-color="#ffe9c4" stop-opacity="0.18"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient>
+        <linearGradient id="mouse" x1="0.05" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#55565d"/><stop offset="0.5" stop-color="#2b2c31"/><stop offset="1" stop-color="#131316"/></linearGradient>
+        <linearGradient id="mouse-thumb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4b52"/><stop offset="1" stop-color="#1d1e22"/></linearGradient>
         <linearGradient id="pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55565c"/><stop offset="0.45" stop-color="#1f1f23"/><stop offset="1" stop-color="#101012"/></linearGradient>
         {''.join(defs)}
         <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
@@ -416,6 +417,12 @@ for i in range(6):
     layers.append(f'    <svg class="layer" data-depth="{i}" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">\n      ' + '\n      '.join(out[i]) + '\n    </svg>')
     if i == 1:
         layers.append('    <div class="haze"></div>')
+# the hour's light over the whole desk, then what stays lit at night: the
+# laptop's screen and the pool it throws (on the laptop's depth, so it moves with it)
+layers.append('    <div class="light"></div>')
+layers.append(f'    <svg class="layer glow" data-depth="4" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">\n      '
+              + f'<ellipse cx="{glow_c[0]:.1f}" cy="{glow_c[1]:.1f}" rx="420" ry="190" fill="url(#nightglow)"/>\n      '
+              + '\n      '.join(screen_parts) + '\n    </svg>')
 
 vue = f'''<template>
   <!-- His desk, drawn from his photo: the cream wall with daylight from the
@@ -425,7 +432,7 @@ vue = f'''<template>
        Generated by scripts/desk-art.py from 3D geometry (one camera, one
        light), so everything sits on the desk together; each depth is its own
        <svg> so it can blur. -->
-  <div class="desk">
+  <div class="desk" :data-light="light">
     <svg class="defs" width="0" height="0" focusable="false">
       <defs>{defs_all}
       </defs>
@@ -433,6 +440,11 @@ vue = f'''<template>
 {chr(10).join(layers)}
   </div>
 </template>
+
+<script setup>
+// morning | afternoon | evening | night: Valencia's hour (data/phone.js lightAt)
+defineProps({{ light: {{ type: String, default: 'morning' }} }});
+</script>
 
 <style scoped>
 .desk {{
@@ -459,6 +471,29 @@ vue = f'''<template>
   background: #f3e6c8;
   opacity: 0.12;
 }}
+
+/* the hour's light: a tint multiplied over the desk; at dusk and at night the
+   screen and its pool stay lit above it */
+.light {{
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transition: background-color 0.8s ease, opacity 0.8s ease;
+  background: transparent;
+}}
+
+.glow {{
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}}
+
+.desk[data-light='morning'] .light {{ background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(205 218 238 / 0.35)); }}
+.desk[data-light='afternoon'] .light {{ background: linear-gradient(100deg, rgb(255 205 150 / 0.42), rgb(240 170 120 / 0.3)); }}
+.desk[data-light='evening'] .light {{ background: linear-gradient(rgb(92 98 150 / 0.62), rgb(60 62 105 / 0.7)); }}
+.desk[data-light='night'] .light {{ background: rgb(20 24 46 / 0.86); }}
+.desk[data-light='evening'] .glow {{ opacity: 0.75; }}
+.desk[data-light='night'] .glow {{ opacity: 1; }}
 </style>
 '''
 open(sys.argv[1], 'w').write(vue)

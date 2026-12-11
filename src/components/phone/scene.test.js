@@ -24,9 +24,9 @@ test('the scene is decoration; only the phone screen is reachable', async () => 
   expect(art).not.toBeNull();
   const before = html.slice(0, probe);
   const opened = (before.match(/aria-hidden="true"/g) || []).length;
-  expect(html.slice(0, probe)).toContain('class="phone__screen"');
+  expect(html.slice(0, probe)).toMatch(/class="[^"]*\bphone__screen\b/);
   expect(opened).toBeGreaterThan(0);
-  expect(/<div class="phone__screen"[^>]*aria-hidden/.test(html)).toBe(false);
+  expect(/<div class="[^"]*\bphone__screen\b[^"]*"[^>]*aria-hidden/.test(html)).toBe(false);
 });
 
 test('shadows stay subtle', () => {

@@ -1,24 +1,22 @@
 <template>
   <div class="post-page">
     <article class="post" :class="{ 'post--garage': post.frontmatter.variant === 'garage' }" v-if="post">
-      <router-link class="post__back" to="/blog">← the journal</router-link>
-
       <header class="page-head">
-        <p class="page-label">{{ cardByline(post) }}</p>
+        <p class="page-label">{{ cardKicker(post) }}</p>
         <h1 class="page-title">{{ cardTitle(post) }}</h1>
         <p v-if="post.frontmatter.excerpt" class="page-lede">{{ post.frontmatter.excerpt }}</p>
       </header>
 
       <div class="panel-cols">
         <div class="panel-main">
-          <component :is="post.component" class="post__body" />
+          <component :is="post.component" class="prose post__body" />
 
-          <p class="post__reply">{{ replyAsk }} <a :href="replyHref">contact@laijie.dev</a></p>
+          <p class="post__reply">{{ replyAsk }} <a class="link" :href="replyHref">contact@laijie.dev</a></p>
 
           <nav v-if="newer || older" class="post__filed" aria-label="Neighbouring entries">
             <router-link v-for="side in neighbours" :key="side.dir" class="filed" :to="`/blog/${side.post.slug}`">
-              <span class="filed__dir">{{ side.dir }}</span>
-              <span class="filed__title">{{ cardTitle(side.post) }}</span>
+              <span class="meta-label">{{ side.dir }}</span>
+              <span class="filed__title item-title item-title--small">{{ cardTitle(side.post) }}</span>
             </router-link>
           </nav>
         </div>
@@ -26,26 +24,29 @@
         <!-- the facts beside the text: on phones they come first, in one short block -->
         <aside class="panel-side post__facts" aria-label="About this entry">
           <img v-if="cover" class="post__cover" :src="cover" :alt="`Cover of ${cardTitle(post)}`" width="112" height="168" />
-          <p><time :datetime="isoDate">{{ cardStamp(post) }}</time></p>
-          <p>{{ post.readingTime }} min read</p>
-          <p v-if="genre">{{ genre }}</p>
-          <p v-if="rating">rated {{ rating }}/5</p>
+          <p class="post__fact-lines">
+            <span><time :datetime="isoDate">{{ cardStamp(post) }}</time></span>
+            <span>{{ post.readingTime }} min read</span>
+            <span v-if="genre">{{ genre }}</span>
+          </p>
         </aside>
       </div>
     </article>
 
-    <article class="post post--missing" v-else>
-      <h1 class="page-title">We couldn't find that entry.</h1>
-      <p class="page-lede">It may have been renamed. Every entry is in the journal.</p>
-      <router-link class="post__back" to="/blog">← the journal</router-link>
-    </article>
+    <NotFound
+      v-else
+      title="We couldn't find that entry."
+      lede="It may have been renamed. Every entry is in the journal."
+      :links="[{ to: '/blog', label: 'The journal' }]"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { getPostBySlug, getAdjacentPosts, cardByline, cardTitle, cardGenre, cardStamp } from '../data/posts.js';
+import { getPostBySlug, getAdjacentPosts, cardKicker, cardTitle, cardGenre, cardStamp } from '../data/posts.js';
+import NotFound from '../components/NotFound.vue';
 import { coverFor } from '../data/covers.js';
 import { useSeo, pageUrl, SITE_URL, OG_CARD_SIZE } from '../composables/useSeo.js';
 
@@ -60,7 +61,6 @@ const neighbours = computed(() => [
 ].filter(Boolean));
 
 const genre = computed(() => (post.value ? cardGenre(post.value) : ''));
-const rating = computed(() => post.value?.frontmatter.rating);
 const cover = computed(() => coverFor(post.value?.slug));
 
 const replyAsk = computed(() =>
@@ -137,98 +137,7 @@ if (post.value) {
 </script>
 
 <style scoped>
-.post__back {
-  display: inline-block;
-  margin-bottom: 20px;
-  font: 400 12px/1 var(--font-mono);
-  color: var(--muted);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .post__back:hover {
-    color: var(--accent);
-  }
-}
-
-/* Long-form markdown body: plain and quiet, nothing behind the words. */
-.post__body {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 18.5px;
-  line-height: 1.7;
-  color: var(--ink);
-}
-
-.post__body :deep(p) {
-  margin: 20px 0 0;
-}
-
-.post__body > :deep(p:first-of-type) {
-  margin-top: 0;
-}
-
-.post__body :deep(h2 + p) {
-  margin-top: 12px;
-}
-
-.post__body :deep(h2),
-.post__body :deep(h3) {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  line-height: 1.2;
-  margin: 48px 0 0;
-  color: var(--ink);
-}
-
-.post__body :deep(h2:first-child) {
-  margin-top: 0;
-}
-
-.post__body :deep(h2) { font-size: 25px; }
-.post__body :deep(h3) { font-size: 20px; }
-
-.post__body :deep(em) { font-style: italic; }
-.post__body :deep(strong) { font-weight: 600; }
-
-.post__body :deep(a) {
-  color: var(--accent);
-  border-bottom: 1px solid var(--line);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .post__body :deep(a:hover) {
-    border-color: var(--accent);
-  }
-}
-
-.post__body :deep(img) {
-  margin: 24px 0 0;
-  border: 1px solid var(--line);
-}
-
-.post__body :deep(ul),
-.post__body :deep(ol) {
-  margin: 18px 0 0;
-  padding-left: 1.4em;
-}
-
-.post__body :deep(li) {
-  margin-top: 6px;
-}
-
-/* A quoted line: set apart by the margin and a thin rule, nothing clipped on. */
-.post__body :deep(blockquote) {
-  margin: 36px 0;
-  padding: 2px 0 2px 22px;
-  border-left: 2px solid var(--gold);
-  font: italic 400 22px/1.45 var(--font-serif);
-  color: var(--ink);
-}
-
-.post__body :deep(blockquote p) {
-  margin: 0;
-}
-
+/* the body is .prose (main.css); what is particular to a post follows */
 .post__reply {
   margin: 48px 0 0;
   padding-top: 20px;
@@ -239,8 +148,6 @@ if (post.value) {
 
 .post__reply a {
   font-style: normal;
-  color: var(--accent);
-  border-bottom: 1px solid var(--line);
 }
 
 .post__filed {
@@ -252,24 +159,12 @@ if (post.value) {
 
 .filed {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   max-width: 45%;
 }
 
 .filed:last-child:not(:first-child) {
   text-align: right;
-}
-
-.filed__dir {
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.filed__title {
-  font: 400 18px/1.25 var(--font-serif);
-  color: var(--ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -278,7 +173,8 @@ if (post.value) {
   }
 }
 
-.post__facts p {
+.post__fact-lines span {
+  display: block;
   margin: 0 0 4px;
 }
 
@@ -291,18 +187,25 @@ if (post.value) {
 }
 
 @media (max-width: 900px) {
-  /* facts first, in one line, then the text */
+  /* the facts first, the cover beside them in one line, then the text */
   .post__facts {
     order: -1;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 4px 16px;
+    gap: 16px;
   }
 
   .post__cover {
-    width: 64px;
+    width: 56px;
     margin: 0;
+  }
+
+  .post__fact-lines span {
+    display: inline;
+  }
+
+  .post__fact-lines span + span::before {
+    content: ' | ';
   }
 }
 
@@ -320,10 +223,6 @@ if (post.value) {
   }
 }
 
-.post--missing .page-lede {
-  margin-bottom: 24px;
-}
-
 /* ---- Garage variant: Soul Red for its links, and its plate as one plain line of facts ---- */
 .post--garage {
   --accent: var(--garage);
@@ -337,12 +236,11 @@ if (post.value) {
 }
 
 .post__body :deep(.plate__eyebrow) {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  margin-bottom: 8px;
+  font: 600 11.5px/1.3 var(--font-sans);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--garage);
-  margin-bottom: 8px;
 }
 
 .post__body :deep(.plate__odo) {

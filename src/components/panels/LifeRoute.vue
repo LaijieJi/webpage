@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
 }
 
 .chapter::before {
-  background: rgb(42 35 48 / 0.18);
+  background: var(--line-strong);
 }
 
 .chapter::after {
@@ -148,14 +148,14 @@ onBeforeUnmount(() => {
 }
 
 .chapter__when span {
-  font: 500 13px/1 var(--font-mono);
+  font: 600 11.5px/1 var(--font-sans);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--red);
 }
 
 .chapter__text {
-  font: 400 17px/1.65 var(--font-serif);
+  font: 400 18.5px/1.7 var(--font-serif); /* the prose size (main.css) */
   max-width: 58ch;
   margin: 0;
 }

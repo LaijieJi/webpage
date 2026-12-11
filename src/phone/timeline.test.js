@@ -13,8 +13,17 @@ test('the first put-down is under 1.5 s with a pause on the desk', () => {
 test('repeats are quicker and skip the pause', () => {
   const first = total(putDown({ repeat: false, reduced: false }));
   const again = putDown({ repeat: true, reduced: false });
-  expect(total(again)).toBeLessThanOrEqual(first * 0.6);
+  expect(total(again)).toBeLessThanOrEqual(first * 0.8);
   expect(names(again)).not.toContain('hold');
+});
+
+// the lean into the laptop is the point of it: the page must not cover it
+// before it has mostly happened, the first time or any other
+test.each([false, true])('the page comes in once the lean has mostly happened (repeat: %s)', (repeat) => {
+  const steps = putDown({ repeat, reduced: false });
+  const lean = steps.find((s) => s.name === 'lean'), page = steps.find((s) => s.name === 'page-in');
+  expect(page.at).toBeGreaterThanOrEqual(lean.at + lean.ms * 0.6);
+  expect(lean.ms).toBeGreaterThanOrEqual(300);
 });
 
 test('picking up is quicker', () => {

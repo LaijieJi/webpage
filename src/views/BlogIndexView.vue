@@ -3,6 +3,7 @@
        Everything is on the page; nothing waits for a hover. -->
   <div class="journal">
     <header class="page-head">
+      <p class="page-label">{{ { all: 'Books | Notes', books: 'Books', life: 'Notes' }[shelf] }}</p>
       <h1 class="page-title">The Journal</h1>
       <p class="page-lede">What I thought of the books I've read, and a few posts about other things.</p>
     </header>
@@ -14,7 +15,7 @@
         v-for="s in SHELVES"
         :key="s.id"
         type="button"
-        class="tab"
+        class="tab pill"
         :aria-pressed="shelf === s.id"
         @click="pickShelf(s.id)"
       >
@@ -27,11 +28,11 @@
       <ol class="page__lines">
         <li v-for="post in y.posts" :key="post.slug" class="line">
           <router-link class="line__link" :to="`/blog/${post.slug}`">
-            <span class="line__by">{{ cardByline(post) }}</span>
-            <span class="line__title">{{ cardTitle(post) }}</span>
+            <span class="meta-label">{{ cardKicker(post) }}</span>
+            <span class="line__title item-title">{{ cardTitle(post) }}</span>
           </router-link>
           <span class="line__meta">
-            {{ cardStamp(post) }} | {{ post.readingTime }} min<template v-if="post.frontmatter.rating"> | {{ post.frontmatter.rating }}/5</template>
+            {{ cardStamp(post) }} | {{ post.readingTime }} min
           </span>
           <p v-if="post.frontmatter.excerpt" class="line__excerpt">{{ post.frontmatter.excerpt }}</p>
         </li>
@@ -48,7 +49,7 @@
           <em>{{ book.title }}</em>, {{ book.author }}<template v-if="i < readingList.length - 1"> | </template>
         </template>
       </p>
-      <router-link class="next__shelf" to="/shelf">everything I've read, on the shelf →</router-link>
+      <router-link class="next__shelf link" to="/shelf">Everything I've read, on the shelf →</router-link>
     </section>
     </aside>
     </div>
@@ -58,7 +59,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import posts, { cardByline, cardTitle, cardStamp } from '../data/posts.js';
+import posts, { cardKicker, cardTitle, cardStamp } from '../data/posts.js';
 import { readingList } from '../data/books.js';
 import { useSeo } from '../composables/useSeo.js';
 
@@ -106,31 +107,10 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
   margin-bottom: 28px;
 }
 
-/* paper toggles: the one that is on gets the ink border and a touch of gold */
-.tab {
-  min-height: 44px;
-  padding: 0 16px;
-  font: 400 14px/1 var(--font-mono);
-  color: var(--panel-ink);
-  background: transparent;
-  border: 1px solid rgb(42 35 48 / 0.25);
-  border-radius: 3px;
-  cursor: pointer;
-  transition: transform 160ms var(--ease-out);
-}
-
-.tab:active {
-  transform: scale(0.97);
-}
-
-.tab[aria-pressed='true'] {
-  border-color: var(--panel-ink);
-  background: rgb(184 155 94 / 0.18);
-}
-
+/* the toggles are pills (main.css): the one that is on is solid */
 .tab__n {
-  font-size: 12px;
-  color: var(--panel-faint);
+  font-weight: 400;
+  opacity: 0.8;
 }
 
 /* a year: its number in the margin, its entries beside it */
@@ -139,13 +119,13 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
   grid-template-columns: 56px minmax(0, 1fr);
   gap: 0 16px;
   padding: 4px 0 20px;
-  border-top: 1px solid rgb(42 35 48 / 0.15);
+  border-top: 1px solid var(--line);
 }
 
 .page__year {
   margin: 18px 0 0;
-  font: 400 13px/1 var(--font-mono);
-  color: var(--panel-faint);
+  font: 600 13px/1 var(--font-sans);
+  color: var(--faint);
 }
 
 .page__lines {
@@ -159,26 +139,19 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 }
 
 .line + .line {
-  border-top: 1px solid rgb(42 35 48 / 0.08);
+  border-top: 1px solid var(--line);
 }
 
 .line__link {
-  display: block;
-  color: var(--panel-ink);
-  text-decoration: none;
-}
-
-.line__by {
-  display: block;
-  font: 400 12px/1.4 var(--font-mono);
-  color: var(--panel-faint);
+  display: grid;
+  gap: 6px;
 }
 
 .line__title {
-  font: 500 22px/1.3 var(--font-serif);
   text-decoration: underline;
-  text-decoration-color: rgb(42 35 48 / 0.3);
-  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.22em;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -189,9 +162,9 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 
 .line__meta {
   display: block;
-  margin-top: 4px;
-  font: 400 13px/1.4 var(--font-mono);
-  color: var(--panel-faint);
+  margin-top: 6px;
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--faint);
 }
 
 .line__excerpt {
@@ -207,8 +180,7 @@ const years = computed(() => posts.filter(shelfOf(shelf.value).has).reduce((out,
 .next__shelf {
   display: inline-block;
   padding: 10px 0;
-  font: 400 13px/1.5 var(--font-mono);
-  color: var(--panel-ink);
+  font: 400 13px/1.5 var(--font-sans);
 }
 
 @media (max-width: 560px) {

@@ -1,5 +1,6 @@
 import { defineAsyncComponent } from 'vue';
 import { posts as meta } from 'virtual:entry-meta';
+import { dateShort } from './dates.js';
 
 // The lists only need each entry's frontmatter, built in (vite.config.js); its
 // body is a chunk of its own, fetched when the entry is opened.
@@ -93,11 +94,15 @@ export function cardGenre(post) {
     .join(', ');
 }
 
-const STAMP_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-// Set like a library date stamp.
 export function cardStamp(post) {
-  const d = new Date(post.frontmatter.date);
-  return `${d.getDate()} ${STAMP_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return dateShort(post.frontmatter.date);
+}
+
+// The line over an entry's title, the same on its phone card and its page:
+// a book's author and rating; anything else, its byline.
+export function cardKicker(post) {
+  const fm = post.frontmatter;
+  return fm.book ? `${fm.bookAuthor}${fm.rating ? ` | ${fm.rating}/5` : ''}` : cardByline(post);
 }
 
 function toTime(value) {

@@ -1,9 +1,16 @@
 <template>
-  <!-- Every page you read, in one layout: his name back to the phone, then the page. -->
+  <!-- Every page you read, in one layout: the way back to the phone (and, on an
+       entry, to the rest of its app), his name, then the page. The bar goes
+       up out of the way as you read down and comes back as soon as you scroll up. -->
   <div class="reading" data-reading>
-    <header class="reading__bar">
-      <button class="reading__back" type="button" @click="pickUpPhone">‹ Pick up the phone</button>
-      <router-link class="reading__name" to="/">Laijie Ji</router-link>
+    <header class="reading__bar" :class="{ 'reading__bar--away': away }">
+      <div class="reading__bar-in">
+        <button class="reading__back pill" type="button" @click="pickUpPhone">
+          <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Pick up the phone
+        </button>
+        <router-link v-if="crumb" class="reading__crumb link" :to="crumb.to">{{ crumb.label }}</router-link>
+        <router-link class="reading__name" to="/"><img class="reading__avatar" :src="avatar" alt="" width="32" height="32" />Laijie Ji</router-link>
+      </div>
     </header>
     <div ref="el" class="reading__page">
       <slot />
@@ -12,14 +19,37 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { stage, begin } from '../phone/timeline.js';
-import { pickUpTarget } from '../phone/apps.js';
+import { pickUpTarget, appOf } from '../phone/apps.js';
+import avatar from '../assets/media/avatar.svg';
 
 const el = ref(null);
 const route = useRoute();
 const router = useRouter();
+
+// on an entry, the rest of its app: every note, every book, every trip
+const CRUMBS = {
+  notes: { to: { path: '/blog', query: { shelf: 'life' } }, label: 'All notes' },
+  books: { to: '/shelf', label: 'All books' },
+  trips: { to: '/photography', label: 'All trips' }
+};
+const crumb = computed(() => (route.path.split('/')[2] ? CRUMBS[appOf(route.path)] : null));
+
+// the bar leaves while you read down and returns the moment you scroll up: in
+// CSS where the browser can tell the scroll direction (scroll-state queries),
+// by this script elsewhere
+const away = ref(false);
+let lastY = 0;
+function onScroll() {
+  // clamped, so the rubber band at either end doesn't flip the direction
+  const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - innerHeight));
+  if (Math.abs(y - lastY) < 8) return;
+  away.value = y > lastY && y > 120;
+  lastY = y;
+}
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll));
 
 // back to the phone, at this page's own item: picked up again if you put it
 // down this visit, straight there if you came in from outside
@@ -31,6 +61,7 @@ function pickUpPhone() {
 }
 
 onMounted(async () => {
+  if (!CSS.supports('container-type', 'scroll-state')) window.addEventListener('scroll', onScroll, { passive: true });
   await nextTick();
   // a hash (/projects#flow) scrolls there; otherwise keyboard and
   // screen-reader users land on the heading
@@ -55,35 +86,65 @@ onMounted(async () => {
 }
 
 .reading__bar {
-  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  transition: transform 260ms var(--ease-out);
+}
+
+.reading__bar--away:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+.reading__bar-in {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 8px 20px;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 16px clamp(20px, 5vw, 56px);
+  padding: 12px clamp(20px, 5vw, 56px);
+  border-bottom: 1px solid var(--line);
 }
 
 .reading__back {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 600 13px/1 var(--font-sans);
-  color: var(--navy);
-  transition: transform 160ms var(--ease-out);
+  padding-left: 12px;
 }
 
-.reading__back:active {
-  transform: scale(0.97);
+.reading__back svg {
+  width: 7px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reading__crumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 400 14px/1 var(--font-sans);
 }
 
 .reading__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin-left: auto;
   font: 650 15px/1 var(--font-sans);
   letter-spacing: -0.01em;
   color: var(--navy);
+  white-space: nowrap;
+}
+
+/* his avatar beside his name, as on the phone's contact card */
+.reading__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .reading__page {
@@ -94,5 +155,21 @@ onMounted(async () => {
 
 .reading__page :deep(h1:focus) {
   outline: none;
+}
+</style>
+
+<style>
+/* Unscoped, on the root scroller of a reading page: it remembers the scroll
+   direction (the bar leaves going down), and anything scrolled or tabbed to
+   lands below the bar, not behind it. */
+:root:has([data-reading]) {
+  container-type: scroll-state;
+  scroll-padding-top: 84px;
+}
+
+@container scroll-state((scrolled: bottom) and (scrollable: top)) {
+  .reading__bar:not(:focus-within) {
+    transform: translateY(-100%);
+  }
 }
 </style>

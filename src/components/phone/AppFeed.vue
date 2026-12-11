@@ -2,7 +2,7 @@
   <!-- An app: one thing per screen, swipe or arrow to the next. It ends. -->
   <div class="feed" :class="`feed--${app}`">
     <header class="feed__bar">
-      <router-link v-slot="{ href, navigate }" to="/" custom><a class="feed__home" :href="href" @click="navigate">‹ Home</a></router-link>
+      <router-link v-slot="{ href, navigate }" to="/" custom><a class="feed__home" :href="href" @click="navigate"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Home</a></router-link>
       <h2 class="feed__app">{{ name }}</h2>
     </header>
     <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey">
@@ -20,14 +20,14 @@
             <p class="card__kicker">{{ item.kicker }}</p>
             <h3 class="card__title"><a :href="item.to" @click="open($event, item)">{{ item.title }}</a></h3>
             <p v-if="item.lede" class="card__lede">{{ item.lede }}</p>
-            <span class="card__read" aria-hidden="true">Read →</span>
+            <span class="card__read pill" aria-hidden="true">Read →</span>
           </div>
         </article>
       </li>
       <li class="feed__item feed__end" data-key="__end">
         <p class="feed__end-title">That's all of it.</p>
         <p class="feed__end-line">There's nothing more to scroll here.</p>
-        <a class="feed__end-out" :href="list" @click="open($event, { key: '__end', to: list })">Put the phone down</a>
+        <a class="feed__end-out pill pill--solid" :href="list" @click="open($event, { key: '__end', to: list })">Put the phone down</a>
       </li>
     </ol>
   </div>
@@ -98,6 +98,8 @@ watch(() => props.item, toItem);
   height: 100%;
   --bg: #1d2333;
   --fg: var(--foam);
+  --pill: var(--fg); /* the pills (main.css), in the app's own ink */
+  --pill-on: var(--bg);
   --kick: var(--teal);
   --focus: var(--teal);
   background: var(--bg);
@@ -110,22 +112,61 @@ watch(() => props.item, toItem);
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px 22px;
-  background: linear-gradient(var(--bg), transparent);
+  height: calc(var(--top) + 11cqw);
+  padding: var(--top) 2.5cqw 0;
+  font-family: var(--ios);
   pointer-events: none;
 }
 
-.feed__home {
-  padding: 8px 4px;
-  font: 500 13px/1 var(--font-sans);
-  color: inherit;
-  pointer-events: auto;
+/* the bar is glass: what scrolls under it blurs and fades away at its edge */
+.feed__bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -4cqw;
+  z-index: -1;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask: linear-gradient(#000 60%, transparent);
 }
 
+.feed__home {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  min-height: 11cqw;
+  padding: 0 2cqw;
+  font: 400 4.3cqw/1 var(--ios);
+  color: var(--kick);
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s;
+}
+
+.feed__home:active {
+  opacity: 0.35;
+  transition: none;
+}
+
+.feed__home svg {
+  width: 2.8cqw;
+  height: 4.8cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the title in the middle of the bar, as on an iPhone */
 .feed__app {
-  margin: 0 auto 0 0;
-  font: 650 15px/1 var(--font-sans);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin: 0;
+  translate: -50% 0;
+  line-height: 11cqw;
+  font: 600 4.3cqw/11cqw var(--ios);
   letter-spacing: -0.01em;
   color: inherit;
 }
@@ -159,7 +200,7 @@ watch(() => props.item, toItem);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 64px 22px 34px;
+  padding: calc(var(--top) + 14cqw) 22px calc(var(--bottom) + 7cqw);
   overflow: hidden;
 }
 
@@ -173,8 +214,8 @@ watch(() => props.item, toItem);
 
 .card__kicker {
   margin: 0 0 8px;
-  font: 600 11.5px/1.3 var(--font-sans);
-  letter-spacing: 0.08em;
+  font: 600 11.5px/1.3 var(--font-sans); /* .page-label's (main.css), in the app's colour */
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--kick);
 }
@@ -213,14 +254,6 @@ watch(() => props.item, toItem);
   opacity: 0.9;
 }
 
-.card__read {
-  display: inline-block;
-  padding: 8px 14px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font: 600 12px/1 var(--font-sans);
-}
-
 .card__image img {
   display: block;
   width: 100%;
@@ -237,7 +270,6 @@ watch(() => props.item, toItem);
   aspect-ratio: 2 / 3;
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
 }
-.feed--books .card__title { font-family: var(--font-serif); font-weight: 500; }
 
 /* Trips: the photo, full bleed */
 .feed--trips { --bg: #0f1820; --kick: #cfe0ec; }
@@ -258,29 +290,24 @@ watch(() => props.item, toItem);
 .feed--notes .card__image,
 .feed--notes .card__art { margin: 0 0 22px; }
 .feed--notes .card__image { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; box-shadow: 0 14px 30px rgb(29 35 51 / 0.2); }
-.feed--notes .card__title { font: 500 32px/1.1 var(--font-serif); letter-spacing: -0.01em; }
-.feed--notes .card__lede { font-size: 18px; }
 
 /* Builds: plain and technical; the repository as a window */
 .feed--builds { --bg: #1d2333; --kick: var(--teal); }
 .feed--builds .feed__item { justify-content: center; }
 .feed--builds .card__art { margin: 0 0 24px; }
-.feed--builds .card__lede { color: #c9cfdb; font-family: var(--font-sans); font-size: 15px; }
+.feed--builds .card__lede { color: #c9cfdb; }
 
 /* Me: one place per screen, its year large */
-.feed--me { --bg: #3d5f8f; --kick: var(--foam); }
-.feed--me { --bg: #141831; }
+.feed--me { --bg: #141831; --kick: var(--foam); }
 .feed--me .card__kicker { font: 650 64px/1 var(--font-sans); letter-spacing: -0.03em; text-transform: none; }
 
 /* Books' profile: the shelf */
 .feed__profile { justify-content: center; }
 
-/* the end: it says so, and lets you go */
+/* the end: it says so, and lets you go, in the app's own colours (its bar fades from them) */
 .feed__end {
   justify-content: center;
   align-items: flex-start;
-  background: var(--foam);
-  color: var(--ink);
 }
 
 .feed__end-title {
@@ -292,19 +319,7 @@ watch(() => props.item, toItem);
 .feed__end-line {
   margin: 0 0 24px;
   font: italic 400 17px/1.45 var(--font-serif);
-  color: var(--muted);
+  opacity: 0.78;
 }
 
-.feed__end-out {
-  padding: 12px 18px;
-  border-radius: 999px;
-  background: var(--navy);
-  color: var(--foam);
-  font: 600 14px/1 var(--font-sans);
-  transition: transform 160ms var(--ease-out);
-}
-
-.feed__end-out:active {
-  transform: scale(0.97);
-}
 </style>

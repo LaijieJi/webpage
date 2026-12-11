@@ -27,7 +27,7 @@
           />
           <span v-if="!y.books.length" class="spines__none">nothing finished</span>
         </div>
-        <h3 class="spines__label">{{ y.year }}</h3>
+        <h2 class="spines__label">{{ y.year }}</h2>
       </section>
     </div>
   </div>
@@ -47,7 +47,7 @@ const els = {};
 
 // every year from the first book to now, oldest first, empty years included
 const years = computed(() => {
-  const by = new Map(shelf.map((y) => [y.year, [...y.books].reverse()]));
+  const by = new Map(shelf.map((y) => [y.year, y.books.toReversed()]));
   const first = Math.min(...by.keys()), last = Math.max(...by.keys());
   return Array.from({ length: last - first + 1 }, (_, i) => ({ year: first + i, books: by.get(first + i) || [] }));
 });
@@ -85,14 +85,14 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 <style scoped>
 .spines__readout {
   min-height: 3em;
-  font: 400 14px/1.5 var(--font-mono);
-  color: var(--panel-faint);
+  font: 400 14px/1.5 var(--font-sans);
+  color: var(--faint);
   margin-bottom: 8px;
 }
 
 .spines__readout b {
-  font: 500 17px/1.3 var(--font-serif);
-  color: var(--panel-ink);
+  font: 500 18px/1.3 var(--font-serif);
+  color: var(--ink);
 }
 
 .spines__row {
@@ -110,7 +110,7 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
   flex-direction: column;
   align-items: stretch;
   padding: 0 10px;
-  border-right: 1px dashed rgb(42 35 48 / 0.18);
+  border-right: 1px dashed var(--line-strong);
 }
 
 .spines__books {
@@ -151,7 +151,7 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
   display: block;
   height: 5px;
   margin-top: 10px;
-  background: #c9a85a; /* the gold band the shelf's line talks about */
+  background: var(--gold); /* the band the shelf's line talks about */
 }
 
 .spine:focus-visible {
@@ -170,8 +170,8 @@ onMounted(() => { row.value.scrollLeft = row.value.scrollWidth; });
 }
 
 .spines__label {
-  font: 400 12px/1 var(--font-mono);
-  color: var(--panel-faint);
+  font: 600 12px/1 var(--font-sans);
+  color: var(--faint);
   text-align: center;
   margin-top: 10px;
 }

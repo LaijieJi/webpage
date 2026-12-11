@@ -1,4 +1,5 @@
-import posts, { cardByline, cardTitle } from '../data/posts.js';
+import posts, { cardKicker, cardTitle } from '../data/posts.js';
+import { dateShort } from '../data/dates.js';
 import entries from '../data/photography.js';
 import { mediaFor } from '../data/photoMedia.js';
 import { coverFor } from '../data/covers.js';
@@ -17,7 +18,7 @@ const NOTE_COVERS = {
 export const APPS = [
   { id: 'books', name: 'Books', list: '/shelf' },
   { id: 'trips', name: 'Trips', list: '/photography' },
-  { id: 'notes', name: 'Notes', list: '/blog' },
+  { id: 'notes', name: 'Notes', list: '/blog?shelf=life' },
   { id: 'builds', name: 'Builds', list: '/projects' },
   { id: 'me', name: 'Me', list: '/me' },
   { id: 'contact', name: 'Contact', list: '/contact' }
@@ -25,12 +26,11 @@ export const APPS = [
 
 export const slugOf = (name) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const when = (value) => Date.parse(value || '') || 0;
-const dateLong = (value) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const isBook = (post) => Boolean(post.frontmatter.book);
 const postItem = (post) => ({
   key: post.slug,
-  kicker: isBook(post) ? `${post.frontmatter.bookAuthor}${post.frontmatter.rating ? ` | ${post.frontmatter.rating}/5` : ''}` : cardByline(post),
+  kicker: cardKicker(post),
   title: cardTitle(post),
   lede: post.frontmatter.excerpt,
   to: `/blog/${post.slug}`,
@@ -46,7 +46,7 @@ const FEEDS = {
     const m = mediaFor(e.slug);
     return {
       key: e.slug,
-      kicker: `${(m.place || e.frontmatter.title).split(' | ')[0]} | ${dateLong(e.frontmatter.date)}`,
+      kicker: `${(m.place || e.frontmatter.title).split(' | ')[0]} | ${dateShort(e.frontmatter.date)}`,
       title: e.frontmatter.title,
       lede: e.frontmatter.excerpt,
       to: `/photography/${e.slug}`,
