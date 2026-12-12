@@ -1,5 +1,5 @@
 <template>
-  <!-- His hand holding his phone over his desk. Only the phone's screen is
+  <!-- His phone, held up over his desk. Only the phone's screen is
        content; the rest is decoration, hidden from screen readers. On a
        phone, the drawing goes and the visitor's own phone is the screen. -->
   <div ref="root" class="scene" :data-light="light">
@@ -7,7 +7,6 @@
       <DeskArt :light="light" />
     </div>
     <div ref="held" class="scene__held">
-      <HandArt part="back" />
       <div class="phone">
         <div ref="screen" class="phone__screen" :class="`phone__screen--${tone}`">
           <slot name="screen" />
@@ -25,7 +24,6 @@
           <span class="home-bar" aria-hidden="true"></span>
         </div>
       </div>
-      <HandArt part="front" />
     </div>
   </div>
 </template>
@@ -37,7 +35,6 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 defineProps({ tone: { type: String, default: 'light' } });
 import DeskArt from './DeskArt.vue';
 import { lightAt } from '../../data/phone.js';
-import HandArt from './HandArt.vue';
 
 
 const root = ref(null), held = ref(null), screen = ref(null);
@@ -107,19 +104,6 @@ onBeforeUnmount(() => clearInterval(tickClock));
   background: #e6d6b5;
 }
 
-/* his hand in the room's light: at dusk and at night only the phone lights it */
-.scene :deep(.hand) {
-  transition: filter 0.8s ease;
-}
-
-.scene[data-light='evening'] :deep(.hand) {
-  filter: brightness(0.9) sepia(0.12);
-}
-
-.scene[data-light='night'] :deep(.hand) {
-  filter: brightness(0.68) saturate(0.82);
-}
-
 .scene__art {
   position: absolute;
   inset: 0;
@@ -137,7 +121,7 @@ onBeforeUnmount(() => clearInterval(tickClock));
 .scene :deep(.layer[data-depth='4']),
 .scene :deep(.layer[data-depth='5']) { filter: blur(7px); }
 
-/* the phone, held a little below the middle, the hand leaving at the bottom */
+/* the phone, held a little below the middle */
 .scene__held {
   position: absolute;
   left: 50%;
@@ -250,8 +234,7 @@ onBeforeUnmount(() => clearInterval(tickClock));
 /* a phone, or a screen too short for the drawing (a laptop zoomed in): no
    drawing, the visitor's screen is the phone's screen */
 @media (max-width: 640px), (max-height: 560px) {
-  .scene__art,
-  .scene :deep(.hand) {
+  .scene__art {
     display: none;
   }
 

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const read = (f) => fs.readFileSync(path.resolve(f), 'utf8');
-// the interface, not the illustrations (desk, hand, places draw in their own colours)
+// the interface, not the illustrations (desk, places draw in their own colours)
 const UI = [
   'src/styles/main.css',
   ...fs.readdirSync('src/views').filter((f) => f.endsWith('.vue')).map((f) => `src/views/${f}`),

@@ -1,7 +1,7 @@
 import { reactive } from 'vue';
 
-// Putting the phone down, step by step (ms). The screen goes off, the hand
-// lowers the phone out of the picture while your eyes refocus on the desk,
+// Putting the phone down, step by step (ms). The screen goes off, the phone
+// lowers out of the picture while your eyes refocus on the desk,
 // a breath on the desk, then you lean into the laptop and the page comes up
 // once the lean has mostly happened (any sooner and it hides it).
 const FIRST = [
