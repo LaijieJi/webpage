@@ -68,20 +68,26 @@ function parts() {
 defineExpose({ parts });
 
 // near things drift a little more than far ones as the pointer moves; the phone barely
-let raf = 0, tx = 0, ty = 0, x = 0, y = 0;
-const onMove = (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; };
-function tick() {
-  x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+let raf = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0;
+const onMove = (e) => {
+  tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+};
+function tick(now) {
+  // the same glide at any refresh rate: 6% of the way every 60th of a second
+  const k = 1 - 0.94 ** ((now - last) / (1000 / 60));
+  last = now;
+  x += (tx - x) * k; y += (ty - y) * k;
   const layers = root.value.querySelectorAll('.layer');
   // by depth, so the night's glow layer moves with the laptop it lights
   layers.forEach((l) => { const i = +l.dataset.depth; l.style.translate = `${(-x * (0.05 + i * 0.05) * 24).toFixed(2)}px ${(-y * (0.05 + i * 0.05) * 14).toFixed(2)}px`; });
   held.value.style.translate = `${(-x * 6).toFixed(2)}px ${(-y * 4).toFixed(2)}px`;
-  raf = requestAnimationFrame(tick);
+  // settled: rest until the pointer moves again
+  raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(tick) : 0;
 }
 onMounted(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(min-width: 641px) and (min-height: 561px)').matches) return;
   addEventListener('pointermove', onMove);
-  raf = requestAnimationFrame(tick);
 });
 onBeforeUnmount(() => { cancelAnimationFrame(raf); removeEventListener('pointermove', onMove); });
 

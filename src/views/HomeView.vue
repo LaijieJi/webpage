@@ -72,6 +72,7 @@ const tone = computed(() => (app.value === 'notes' || app.value === 'contact' ? 
 // visitor makes: not for the app the page opens with, nor one the phone comes back to.
 const animating = ref(false);
 let leaving = null;
+let opening = null; // the app growing right now: Home before it lands sends it back from where it is
 const appOf = (el) => (el.classList.contains('contact-screen') ? 'contact' : [...el.classList].find((c) => c.startsWith('feed--'))?.slice(6));
 function onLeave(el, done) {
   leaving = { el, done };
@@ -81,13 +82,20 @@ function onEnter(el, done) {
   const out = leaving; leaving = null;
   const finish = () => { out?.done(); done(); };
   if (!out || !animating.value || stage.mode !== 'idle') return finish();
+  if (opening?.win === out.el) {
+    // the home still on screen is the one it left; this new copy waits unseen
+    const o = opening; opening = null;
+    el.style.opacity = '0';
+    o.anims.forEach((a) => a.reverse());
+    return o.anims[0].finished.then(() => { el.style.opacity = ''; finish(); }, finish);
+  }
   const IOS = 'cubic-bezier(0.32, 0.72, 0, 1)';
   if (reduced()) {
     out.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
     return el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }).finished.then(finish, finish);
   }
-  const opening = out.el.classList.contains('home-screen');
-  const home = opening ? out.el : el, win = opening ? el : out.el;
+  const grows = out.el.classList.contains('home-screen');
+  const home = grows ? out.el : el, win = grows ? el : out.el;
   const tile = home.querySelector(`.app-icon[data-app="${appOf(win)}"] .app-icon__tile`);
   if (!tile) return finish();
   const box = win.getBoundingClientRect(), r = tile.getBoundingClientRect();
@@ -96,17 +104,22 @@ function onEnter(el, done) {
   const icon = `inset(${(H - W) / 2}px 0 round ${W * 0.24}px)`, full = 'inset(0px 0px round 0px)';
   const origin = `${r.left + r.width / 2 - box.left}px ${r.top + r.height / 2 - box.top}px`;
   home.style.transformOrigin = origin;
-  const ms = opening ? 460 : 400;
-  const frames = opening
+  const ms = grows ? 460 : 400;
+  const frames = grows
     ? [{ transform: at, clipPath: icon, opacity: 0 }, { opacity: 1, offset: 0.06 }, { transform: 'none', clipPath: full, opacity: 1 }]
     : [{ transform: 'none', clipPath: full, opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: at, clipPath: icon, opacity: 0 }];
   // the home screen stays behind, pushed back and darkened, never faded to nothing
   const near = { transform: 'scale(1)', filter: 'brightness(1)' }, back = { transform: 'scale(1.1)', filter: 'brightness(0.6)' };
-  const behind = opening ? [near, back] : [back, near];
-  if (!opening) win.style.zIndex = '1';
+  const behind = grows ? [near, back] : [back, near];
+  win.style.zIndex = '1'; // over the dock, both ways
   const a = win.animate(frames, { duration: ms, easing: IOS, fill: 'forwards' });
-  home.animate(behind, { duration: ms, easing: IOS });
-  a.finished.then(finish, finish).then(() => { home.style.transformOrigin = ''; if (opening) a.cancel(); });
+  const b = home.animate(behind, { duration: ms, easing: IOS });
+  if (grows) opening = { win, anims: [a, b] };
+  a.finished.then(finish, finish).then(() => {
+    home.style.transformOrigin = '';
+    if (opening?.win === win) opening = null;
+    if (grows) { a.cancel(); win.style.zIndex = ''; }
+  });
 }
 const mobile = () => !matchMedia('(min-width: 641px) and (min-height: 561px)').matches;
 
