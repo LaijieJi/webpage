@@ -13,7 +13,7 @@
     </template>
   </PhoneScene>
 
-  <section class="site-line" :class="{ 'site-line--app': app }" aria-labelledby="site-name">
+  <section class="site-line" :class="{ 'site-line--app': app, 'site-line--away': stage.mode !== 'idle' }" aria-labelledby="site-name">
     <h1 id="site-name" class="site-line__name">Laijie Ji</h1>
     <p class="site-line__about">Software developer in Valencia, working through a master's in AI at the UPV.</p>
     <!-- the newest thing on the site, whichever app it is in -->
@@ -196,6 +196,12 @@ useSeo({
   color: var(--ink);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
   backdrop-filter: blur(6px);
+  transition: opacity 180ms var(--ease-out);
+}
+
+/* it leaves with the phone, so it never floats over the desk leaning in */
+.site-line--away {
+  opacity: 0;
 }
 
 .site-line__name {

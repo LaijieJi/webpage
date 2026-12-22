@@ -1,5 +1,5 @@
 <template>
-  <!-- His phone, held up over his desk. Only the phone's screen is
+  <!-- His hand holding his phone over his desk. Only the phone's screen is
        content; the rest is decoration, hidden from screen readers. On a
        phone, the drawing goes and the visitor's own phone is the screen. -->
   <div ref="root" class="scene" :data-light="light">
@@ -7,6 +7,7 @@
       <DeskArt :light="light" />
     </div>
     <div ref="held" class="scene__held">
+      <HandArt part="back" />
       <div class="phone">
         <div ref="screen" class="phone__screen" :class="`phone__screen--${tone}`">
           <slot name="screen" />
@@ -24,6 +25,7 @@
           <span class="home-bar" aria-hidden="true"></span>
         </div>
       </div>
+      <HandArt part="front" />
     </div>
   </div>
 </template>
@@ -34,6 +36,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 // light: white chrome over a dark screen; dark: black over a light one
 defineProps({ tone: { type: String, default: 'light' } });
 import DeskArt from './DeskArt.vue';
+import HandArt from './HandArt.vue';
 import { lightAt } from '../../data/phone.js';
 
 
@@ -64,9 +67,11 @@ function parts() {
 }
 defineExpose({ parts });
 
-// near things drift a little more than far ones as the pointer moves; the phone barely
+// near things on the desk drift a little more than far ones as the pointer
+// moves; the hand and its phone stay still
 let raf = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0;
 const onMove = (e) => {
+  if (e.pointerType === 'touch') return; // a tap is not a glance around
   tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
 };
@@ -78,7 +83,6 @@ function tick(now) {
   const layers = root.value.querySelectorAll('.layer');
   // by depth, so the night's glow layer moves with the laptop it lights
   layers.forEach((l) => { const i = +l.dataset.depth; l.style.translate = `${(-x * (0.05 + i * 0.05) * 24).toFixed(2)}px ${(-y * (0.05 + i * 0.05) * 14).toFixed(2)}px`; });
-  held.value.style.translate = `${(-x * 6).toFixed(2)}px ${(-y * 4).toFixed(2)}px`;
   // settled: rest until the pointer moves again
   raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(tick) : 0;
 }
@@ -104,6 +108,20 @@ onBeforeUnmount(() => clearInterval(tickClock));
   background: #e6d6b5;
 }
 
+/* his hand in the room's light, as the desk's (DeskArt .light): warmer at
+   dusk, and at night mostly dark */
+.scene :deep(.hand) {
+  transition: filter 0.8s ease;
+}
+
+.scene[data-light='evening'] :deep(.hand) {
+  filter: brightness(0.86) saturate(0.92);
+}
+
+.scene[data-light='night'] :deep(.hand) {
+  filter: brightness(0.55) saturate(1.1);
+}
+
 .scene__art {
   position: absolute;
   inset: 0;
@@ -121,14 +139,13 @@ onBeforeUnmount(() => clearInterval(tickClock));
 .scene :deep(.layer[data-depth='4']),
 .scene :deep(.layer[data-depth='5']) { filter: blur(7px); }
 
-/* the phone, held a little below the middle */
+/* the phone, held a little below the middle, the arm leaving at the bottom right */
 .scene__held {
   position: absolute;
   left: 50%;
   top: 4.5vh;
   height: min(88vh, 840px);
   aspect-ratio: 300 / 650;
-  translate: 0 0;
   transform: translateX(-50%); /* upright: easy to read */
   will-change: transform, opacity, filter;
 }
@@ -149,6 +166,7 @@ onBeforeUnmount(() => clearInterval(tickClock));
   height: 100%;
   overflow: hidden;
   border-radius: 10.6% / 4.9%;
+  clip-path: inset(0 round 10.6% / 4.9%); /* the radius alone lets go of the corners while an app opens */
   background: var(--foam);
   will-change: transform, filter;
   /* sized like an iPhone 15 Pro's 393pt-wide screen: 1cqw is about 4pt */
@@ -234,7 +252,8 @@ onBeforeUnmount(() => clearInterval(tickClock));
 /* a phone, or a screen too short for the drawing (a laptop zoomed in): no
    drawing, the visitor's screen is the phone's screen */
 @media (max-width: 640px), (max-height: 560px) {
-  .scene__art {
+  .scene__art,
+  .scene :deep(.hand) {
     display: none;
   }
 
@@ -254,6 +273,7 @@ onBeforeUnmount(() => clearInterval(tickClock));
 
   .phone__screen {
     border-radius: 0;
+    clip-path: none;
     overflow-y: auto; /* what does not fit scrolls, never clipped */
     --top: env(safe-area-inset-top, 0px);
     --bottom: env(safe-area-inset-bottom, 0px);

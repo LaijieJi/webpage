@@ -7,7 +7,7 @@
       <!-- where you are in it, as the item's number (the list itself tells a screen reader) -->
       <span v-if="where" class="feed__pos" aria-hidden="true">{{ where }}</span>
     </header>
-    <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey" @scroll.passive="onScroll">
+    <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey" @scroll.passive="onScroll" @wheel.passive="aim = null" @touchstart.passive="aim = null">
       <li v-if="app === 'books'" class="feed__item feed__profile" data-key="__shelf">
         <BooksShelf @open="open($event, { key: '__shelf', to: '/books' })" />
       </li>
@@ -65,6 +65,7 @@ const END = {
 // where you are: "3 of 16" on an item; on the Books shelf, how many reviews
 // follow it; nothing on the end screen
 const at = ref(0); // the screen showing, counting the shelf
+let aim = null; // the screen an arrow key is still scrolling to
 const shelfFirst = computed(() => props.app === 'books');
 const where = computed(() => {
   const i = at.value - (shelfFirst.value ? 1 : 0);
@@ -73,6 +74,7 @@ const where = computed(() => {
 });
 function onScroll(e) {
   at.value = Math.round(e.target.scrollTop / e.target.clientHeight);
+  if (at.value === aim) aim = null;
 }
 
 // a click opens the item by putting the phone down; a middle click or a
@@ -86,14 +88,14 @@ function open(e, item) {
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slots = () => [...(listRef().children || [])];
 const listRef = () => document.querySelector(`.feed--${props.app} .feed__list`);
-// where you are: the item holding focus, or (the list itself focused) before the first
-const current = () => {
-  const li = document.activeElement?.closest?.('.feed__item');
-  return li ? slots().indexOf(li) : -1;
-};
+// where an arrow key moves from: where the last one is heading, else the screen
+// showing (a wheel or a swipe leaves the focus behind); before the first if
+// nothing in the list has been focused or scrolled yet
+const current = () => aim ?? (at.value || (document.activeElement?.closest?.('.feed__item') ? 0 : -1));
 
 function go(to) {
   const all = slots(), i = Math.max(0, Math.min(all.length - 1, to));
+  aim = i;
   // only the list moves: scrollIntoView would also shift the scene around it
   listRef().scrollTo({ top: all[i].offsetTop, behavior: reduced() ? 'auto' : 'smooth' });
   all[i].querySelector('a')?.focus({ preventScroll: true });

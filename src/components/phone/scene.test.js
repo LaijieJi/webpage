@@ -35,3 +35,10 @@ test('shadows stay subtle', () => {
   expect(shadows.length).toBeGreaterThan(4);
   expect(shadows.every((o) => o <= 0.2)).toBe(true);
 });
+
+test('the hand is drawn, both halves hidden from screen readers', async () => {
+  const html = await renderToString(createSSRApp({ render: () => h(PhoneScene) }));
+  const hands = html.match(/<svg class="[^"]*\bhand\b[^>]*>/g);
+  expect(hands).toHaveLength(2);
+  expect(hands.every((t) => t.includes('aria-hidden="true"'))).toBe(true);
+});

@@ -5,9 +5,9 @@ const IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const HELD = 'translateX(-50%)'; // PhoneScene's .scene__held at rest
 const LOWERED = `${HELD} translateY(110vh) rotate(9deg)`;
-const SCREEN_ON = { transform: 'scale(1, 1)', filter: 'brightness(1)' };
-const SCREEN_LINE = { transform: 'scale(1, 0.006)', filter: 'brightness(2.2)' };
-const SCREEN_OFF = { transform: 'scale(0, 0.006)', filter: 'brightness(3)' };
+// as an iPhone locks: the picture goes to black in place
+const SCREEN_ON = { filter: 'brightness(1)' };
+const SCREEN_OFF = { filter: 'brightness(0)' };
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const named = (steps) => Object.fromEntries(steps.map((s) => [s.name, s]));
@@ -31,7 +31,7 @@ function lean(laptop) {
 export async function playPutDown(parts, steps, { mobile, reduced, navigate, alive = () => true }) {
   const s = named(steps), anims = [];
   if (s['screen-off']) {
-    anims.push(play(parts.screen, [SCREEN_ON, { ...SCREEN_LINE, offset: 0.6 }, SCREEN_OFF], s['screen-off'], 'cubic-bezier(0.7, 0, 0.84, 0)'));
+    anims.push(play(parts.screen, [SCREEN_ON, SCREEN_OFF], s['screen-off'], OUT));
   }
   if (!mobile) {
     if (s.lower) anims.push(play(parts.held, [{ transform: HELD, filter: 'blur(0px)' }, { transform: LOWERED, filter: 'blur(5px)' }], s.lower, 'cubic-bezier(0.55, 0, 0.45, 1)'));
@@ -47,7 +47,8 @@ export async function playPutDown(parts, steps, { mobile, reduced, navigate, ali
   const at = mobile && s['screen-off'] ? s['screen-off'].at + s['screen-off'].ms : page.at;
   await wait(at);
   if (!alive()) return finish(anims); // Back was pressed: stay where the visitor went
-  const el = await navigate();
+  // a page that fails to load gives the phone back, not an empty desk
+  const el = await navigate().catch((e) => { finish(anims); throw e; });
   if (el) el.style.opacity = '0'; // unseen until its photo is ready, held on the laptop meanwhile
   await pictured(el);
   const frames = reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }];
@@ -72,6 +73,5 @@ export async function playPickUp(parts, steps, { mobile, page, navigate, alive =
   if (s['screen-on']) anims.push(play(parts.screen, [SCREEN_OFF, SCREEN_ON], s['screen-on'], OUT));
   await wait(Math.max(...steps.map((x) => x.at + x.ms)));
   if (!alive()) return finish(anims);
-  await navigate();
-  finish(anims);
+  await navigate().finally(() => finish(anims));
 }

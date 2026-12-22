@@ -132,7 +132,6 @@ em { font-style: italic; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   z-index: 200;
-  transition: top var(--transition);
 }
 
 .skip-link:focus {
