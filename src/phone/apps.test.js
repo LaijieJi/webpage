@@ -81,5 +81,10 @@ test('every feed item has a cover: a photo or a drawing from its own facts', () 
   expect(miata.art).toEqual({ kind: 'odometer', reading: '209,000', unit: 'km', specs: 'Mazda MX-5 | ND | 2015 | Soul Red' });
   expect(feedItems('notes').find((i) => i.key === 'a-year-since-munich').image.src).toBeTruthy();
   expect(feedItems('builds')[0].art).toMatchObject({ kind: 'window', repo: 'LaijieJi/flow', stack: ['Python', 'SQLite', 'TUI'] });
-  expect(feedItems('me')[0].art).toEqual({ kind: 'place', year: 2004 });
+  // someone else's photo names its author, its source and its licence; Munich's is his own
+  for (const { key, image } of feedItems('me')) {
+    expect(image.src, key).toBeTruthy();
+    if (key === 'place-2025') expect(image.credit).toBeUndefined();
+    else expect(Object.values(image.credit).filter(Boolean), key).toHaveLength(4);
+  }
 });

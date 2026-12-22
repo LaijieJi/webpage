@@ -54,8 +54,9 @@ export function loadEntry(to) {
 }
 
 // A new page opens at its top (or at its hash); Back returns to where you were.
+// At once: the smooth scroll (main.css) is for moving within a page.
 export function scrollBehavior(to, from, saved) {
-  if (saved) return saved;
+  if (saved) return { ...saved, behavior: 'instant' };
   if (to.hash) return { el: to.hash };
-  return { top: 0 };
+  return { top: 0, behavior: 'instant' };
 }

@@ -1,9 +1,7 @@
 <template>
   <!-- A cover drawn from the item's own facts, for things with no picture. Decorative: the card says it all in words. -->
   <div class="cover" :class="`cover--${art.kind}`" aria-hidden="true">
-    <PlaceArt v-if="art.kind === 'place'" :year="art.year" />
-
-    <template v-else-if="art.kind === 'odometer'">
+    <template v-if="art.kind === 'odometer'">
       <span class="odo__label">ODO</span>
       <span class="odo__digits"><span v-for="(d, i) in art.reading" :key="i" :class="d === ',' ? 'odo__sep' : 'odo__digit'">{{ d }}</span></span>
       <span class="odo__unit">{{ art.unit }}</span>
@@ -21,8 +19,6 @@
 </template>
 
 <script setup>
-import PlaceArt from './PlaceArt.vue';
-
 defineProps({ art: { type: Object, required: true } });
 </script>
 
@@ -149,11 +145,5 @@ defineProps({ art: { type: Object, required: true } });
   border-radius: 999px;
   font: 500 11px/1 var(--font-sans);
   color: var(--sky);
-}
-
-/* a place: the whole screen */
-.cover--place {
-  position: absolute;
-  inset: 0;
 }
 </style>

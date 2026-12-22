@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { createRouter, createMemoryHistory } from 'vue-router';
@@ -60,4 +60,13 @@ test('the home screen shows what he is reading now, over his own photo', async (
   const html = await render(HomeScreen);
   for (const b of readingList) expect(html).toContain(b.title);
   expect(html).toMatch(/home-screen__wall[^>]*>|class="home-screen__wall/);
+});
+
+test('the books rise the first time the shelf is seen, and only then', async () => {
+  vi.resetModules();
+  const { default: Fresh } = await import('./AppFeed.vue');
+  const rises = async (item) => (await render(Fresh, { app: 'books', item })).includes('mini-shelf__row--rise');
+  expect(await rises('book-to-live')).toBe(false); // back at a review: the shelf is out of sight
+  expect(await rises('')).toBe(true);
+  expect(await rises('')).toBe(false);
 });

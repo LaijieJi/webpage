@@ -320,6 +320,25 @@ em { font-style: italic; }
   html { scroll-behavior: auto; }
 }
 
+/* a trip's photo, from its print to its page and back (tripMorph.js), on the curve the phone's apps open with */
+::view-transition-group(trip-photo) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* the two are cropped differently: each fills the frame as it grows, never stretched */
+::view-transition-old(trip-photo),
+::view-transition-new(trip-photo) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip; /* a snapshot spills out of its box otherwise */
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
 /* no word left alone: titles balanced, running text without orphans */
 .page-title,
 .item-title,

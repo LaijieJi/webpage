@@ -9,7 +9,7 @@
 
     <ol class="table">
       <li v-for="(entry, i) in frames" :key="entry.slug" class="print">
-        <router-link class="print__link" :to="`/trips/${entry.slug}`">
+        <router-link class="print__link" :data-trip="entry.slug" :to="`/trips/${entry.slug}`">
           <ResponsiveImg
             :src="mediaFor(entry.slug).image"
             :webp="mediaFor(entry.slug).webp"

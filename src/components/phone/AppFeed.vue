@@ -9,7 +9,7 @@
     </header>
     <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey" @scroll.passive="onScroll" @wheel.passive="aim = null" @touchstart.passive="aim = null">
       <li v-if="app === 'books'" class="feed__item feed__profile" data-key="__shelf">
-        <BooksShelf @open="open($event, { key: '__shelf', to: '/books' })" />
+        <BooksShelf :rise="!item" @open="open($event, { key: '__shelf', to: '/books' })" />
       </li>
       <li v-for="(item, i) in items" :key="item.key" class="feed__item" :data-key="item.key">
         <article class="card">
@@ -23,6 +23,10 @@
             <h3 class="card__title"><a :href="item.to" @click="open($event, item)">{{ item.title }}</a></h3>
             <p v-if="item.lede" class="card__lede">{{ item.lede }}</p>
             <span class="card__read pill" aria-hidden="true">{{ ACTION[app] }} →</span>
+            <p v-if="item.image?.credit" class="card__credit">
+              Photo (cropped): <a :href="item.image.credit.url" target="_blank" rel="noreferrer">{{ item.image.credit.by }}</a>,
+              <a :href="item.image.credit.licenceUrl" target="_blank" rel="noreferrer">{{ item.image.credit.licence }}</a>
+            </p>
           </div>
         </article>
       </li>
@@ -351,9 +355,72 @@ watch(() => props.item, toItem);
 .feed--builds .card__art { margin: 0 0 6.2cqw; }
 .feed--builds .card__lede { color: var(--on-night-muted); }
 
-/* Me: one place per screen, its year large */
+/* Me: one place per screen, its year large; its photo above, going into the night the words are on */
 .feed--me { --bar-mix: 50%; }
+/* no blur: the photo has its own shade there, and Chrome ends a blur over it in a hard line */
+.feed--me .feed__bar::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.feed--me .card__image {
+  position: absolute;
+  inset: 0 0 26%;
+}
+.feed--me .card__image::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--bg) 72%, transparent) calc(var(--top) + 8cqw), transparent calc(var(--top) + 22cqw)), /* under the bar's words: skies are pale */
+    linear-gradient(transparent 65%, var(--bg));
+}
+/* the words bring their own shade, however far up a short screen pushes them */
+.feed--me .card__text {
+  margin: 0 -5.6cqw;
+  padding: 12cqw 5.6cqw 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 72%, transparent) 14cqw, var(--bg) 40cqw);
+}
+
+/* whose photo it is, when it isn't his: its links lie over the card's own */
+.card__credit {
+  margin: 3cqw 0 0;
+  font: 400 max(11px, 2.95cqw)/1.4 var(--font-sans);
+  color: var(--on-night-muted);
+}
+
+.card__credit a {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card__credit a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .feed--me .card__kicker { font: 650 16.4cqw/1 var(--font-sans); letter-spacing: -0.03em; text-transform: none; }
+
+/* Trips and Me: each photo settles from a little closer as it comes to rest,
+   tied to the swipe itself; at rest it is as it was */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .feed--trips .feed__item,
+    .feed--me .feed__item {
+      view-timeline: --screen block;
+    }
+
+    .feed--trips .card__image img,
+    .feed--me .card__image img {
+      transform-origin: 50% 100%; /* grows up and out, never down over the words */
+      animation: settle-photo linear both;
+      animation-timeline: --screen;
+    }
+  }
+}
+
+@keyframes settle-photo {
+  0%, 100% { transform: scale(1.12); }
+  50% { transform: none; }
+}
 
 /* Books' profile: the shelf */
 .feed__profile { justify-content: center; }

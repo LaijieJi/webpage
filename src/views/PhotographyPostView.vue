@@ -1,7 +1,7 @@
 <template>
   <div class="story-wrap">
     <article class="story" v-if="entry">
-      <div class="story__photo">
+      <div class="story__photo" :data-trip="route.params.slug">
         <ResponsiveImg
           :src="media.image"
           :webp="media.webp"

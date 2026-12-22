@@ -8,6 +8,7 @@ import { coverFor } from '../data/covers.js';
 import projects from '../data/projects.json';
 import { CHAPTERS } from '../components/panels/life.js';
 import { munichImg } from '../data/media.js';
+import { PLACE_PHOTOS } from '../data/placePhotos.js';
 
 // Covers for the notes, from each post itself: its photo, or its own facts drawn.
 const NOTE_COVERS = {
@@ -64,7 +65,7 @@ const FEEDS = {
     to: `/builds#${slugOf(p.name)}`,
     art: { kind: 'window', repo: p.href.replace('https://github.com/', ''), stack: p.tech.split(' | ') }
   })),
-  me: () => CHAPTERS.map((c) => ({ key: `place-${c.year}`, kicker: String(c.year), title: c.place, lede: c.text, to: `/me#place-${c.year}`, art: { kind: 'place', year: c.year } })),
+  me: () => CHAPTERS.map((c) => ({ key: `place-${c.year}`, kicker: String(c.year), title: c.place, lede: c.text, to: `/me#place-${c.year}`, image: PLACE_PHOTOS[c.year] })),
   contact: () => []
 };
 
