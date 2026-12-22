@@ -4,7 +4,7 @@
        it always fits the frame. "back" is the palm and the arm, behind the
        phone; "front" is what closes over its edges, the thumb and the four
        fingertips, never reaching the screen. Decorative. -->
-  <svg class="hand" :class="`hand--${part}`" viewBox="0 0 300 650" aria-hidden="true" focusable="false">
+  <svg class="hand" :class="`hand--${part}`" :viewBox="BOX[part].join(' ')" :style="boxStyle(BOX[part])" aria-hidden="true" focusable="false">
     <template v-if="part === 'back'">
       <defs>
         <linearGradient id="skin-arm" gradientUnits="userSpaceOnUse" x1="270" y1="850" x2="500" y2="735"><stop offset="0" stop-color="#e9c0a3" /><stop offset="0.55" stop-color="#e2b596" /><stop offset="1" stop-color="#d3a081" /></linearGradient>
@@ -67,6 +67,12 @@
 <script setup>
 defineProps({ part: { type: String, default: 'back' } });
 
+// each half's own box [x, y, w, h], round all it draws: under the room's light
+// (a filter) Safari cuts off what overflows the svg.
+// shortcut: the arm's box ends at y = 1280, enough for windows 1700px tall; grow it past that
+const BOX = { back: [-60, 180, 870, 1100], front: [-60, 180, 520, 520] };
+const boxStyle = ([x, y, w, h]) => ({ left: `${x / 3}%`, top: `${y / 6.5}%`, width: `${w / 3}%`, height: `${h / 6.5}%` });
+
 // the palm's heel, the wrist and the arm, on past the foot of any window
 const ARM = 'M96 560 L96 640 C112 690 168 728 214 752 C244 770 262 806 286 850 L860 1900 L1160 1900 L520 780 C478 706 446 660 440 590 C438 540 420 500 380 480 Z';
 // from its tip on the frame's right edge down into the ball of the hand
@@ -88,9 +94,6 @@ const TIPS = [
 <style scoped>
 .hand {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   overflow: visible;
   pointer-events: none;
 }

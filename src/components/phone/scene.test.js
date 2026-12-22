@@ -42,3 +42,13 @@ test('the hand is drawn, both halves hidden from screen readers', async () => {
   expect(hands).toHaveLength(2);
   expect(hands.every((t) => t.includes('aria-hidden="true"'))).toBe(true);
 });
+
+test('the fingertips lie inside their svg: Safari cuts off what overflows it', async () => {
+  const html = await renderToString(createSSRApp({ render: () => h(PhoneScene) }));
+  const [x, y, w, height] = html.match(/<svg[^>]*hand--front[^>]*>/)[0].match(/viewBox="([^"]+)"/i)[1].split(' ').map(Number);
+  // the outermost tip reaches x = -38, the thumb x = 444; they run from y = 204 to 650
+  expect(x).toBeLessThan(-38);
+  expect(x + w).toBeGreaterThan(444);
+  expect(y).toBeLessThan(204);
+  expect(y + height).toBeGreaterThanOrEqual(650);
+});
