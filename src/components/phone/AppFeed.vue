@@ -282,6 +282,12 @@ watch(() => props.item, toItem);
   z-index: 1;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .feed__item:has(.card__title a:hover) .card__read {
+    border-color: var(--pill);
+  }
+}
+
 /* the whole card is the link, so pressing it anywhere presses its pill */
 .feed__item:has(.card__title a:active) .card__read {
   transform: scale(0.97);

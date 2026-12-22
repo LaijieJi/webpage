@@ -34,7 +34,7 @@
         <dd>finished 2026</dd>
         <dt>
           Erasmus semester at TUM, Munich
-          <span><router-link to="/notes/a-year-since-munich">A year since Munich</router-link></span>
+          <span><router-link class="link" to="/notes/a-year-since-munich">A year since Munich</router-link></span>
         </dt>
         <dd>2025</dd>
         <dt>Master's in AI, Pattern Recognition and Digital Imaging, UPV</dt>
@@ -147,13 +147,6 @@ const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.titl
 .part > p,
 .part .panel-main > p {
   max-width: 66ch;
-}
-
-.me .ledger a,
-@media (hover: hover) and (pointer: fine) {
-  .me .ledger a:hover {
-    text-decoration-color: currentColor;
-  }
 }
 
 /* facts beside the prose: each name over its value */

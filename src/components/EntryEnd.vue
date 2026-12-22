@@ -52,6 +52,10 @@ defineProps({
   text-align: right;
 }
 
+.side__title {
+  transition: color var(--transition);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .side:hover .side__title {
     color: var(--accent);

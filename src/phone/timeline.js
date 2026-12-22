@@ -31,7 +31,7 @@ export function pickUp({ reduced }) {
     { name: 'page-out', at: 0, ms: 160 },
     { name: 'lean-back', at: 0, ms: 440 },
     { name: 'raise', at: 80, ms: 420 },
-    { name: 'screen-on', at: 440, ms: 160 }
+    { name: 'screen-on', at: 300, ms: 200 } // it wakes as it comes up to you, as an iPhone does
   ];
 }
 

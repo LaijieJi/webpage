@@ -174,6 +174,13 @@ const ACTIONS = [
   stroke-linejoin: round;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .contact-actions a:hover,
+  .contact-group a:hover {
+    background-color: color-mix(in srgb, var(--surface), var(--ink) 4%);
+  }
+}
+
 /* pressed: the row greys at once and lets go gently, as on an iPhone */
 .contact-actions a:active,
 .contact-group a:active,

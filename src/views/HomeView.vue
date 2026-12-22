@@ -31,7 +31,8 @@
 
 <script setup>
 import { computed, ref, onMounted, nextTick } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, loadRouteLocation } from 'vue-router';
+import { loadEntry } from '../router.js';
 import PhoneScene from '../components/phone/PhoneScene.vue';
 import HomeScreen from '../components/phone/HomeScreen.vue';
 import AppFeed from '../components/phone/AppFeed.vue';
@@ -103,6 +104,9 @@ function onEnter(el, done) {
   const at = `translate(${r.left + r.width / 2 - (box.left + W / 2)}px, ${r.top + r.height / 2 - (box.top + H / 2)}px) scale(${s})`;
   const icon = `inset(${(H - W) / 2}px 0 round ${W * 0.24}px)`, full = 'inset(0px 0px round 0px)';
   const origin = `${r.left + r.width / 2 - box.left}px ${r.top + r.height / 2 - box.top}px`;
+  // from wherever the home screen is now: it may still be settling from the last app
+  const { transform, filter } = getComputedStyle(home);
+  const now = { transform, filter: filter === 'none' ? 'brightness(1)' : filter };
   home.style.transformOrigin = origin;
   const ms = grows ? 460 : 400;
   const frames = grows
@@ -110,7 +114,7 @@ function onEnter(el, done) {
     : [{ transform: 'none', clipPath: full, opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: at, clipPath: icon, opacity: 0 }];
   // the home screen stays behind, pushed back and darkened, never faded to nothing
   const near = { transform: 'scale(1)', filter: 'brightness(1)' }, back = { transform: 'scale(1.1)', filter: 'brightness(0.6)' };
-  const behind = grows ? [near, back] : [back, near];
+  const behind = grows ? [now, back] : [back, near];
   win.style.zIndex = '1'; // over the dock, both ways
   const a = win.animate(frames, { duration: ms, easing: IOS, fill: 'forwards' });
   const b = home.animate(behind, { duration: ms, easing: IOS });
@@ -131,7 +135,12 @@ async function read(target) {
   try {
     stage.expect = '/';
     await router.replace({ query: { ...(app.value && { app: app.value }), item: target.key } });
-    stage.expect = router.resolve(target.to).path;
+    const to = router.resolve(target.to);
+    stage.expect = to.path;
+    // fetched while the phone goes down, so the page is there when the lean
+    // ends; if it fails here, the navigation itself tries again and says so
+    loadRouteLocation(to).catch(() => {});
+    loadEntry(to);
     await playPutDown(scene.value.parts(), putDown({ repeat: stage.puts > 0, reduced: reduced() }), {
       mobile: mobile(),
       reduced: reduced(),

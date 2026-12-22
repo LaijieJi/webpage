@@ -85,6 +85,12 @@ const place = (media.place || trip.frontmatter.title).split(' | ')[0];
   transition: filter 0.25s;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .trip:hover {
+    filter: brightness(1.08);
+  }
+}
+
 .trip:active {
   filter: brightness(0.75);
   transition: none;

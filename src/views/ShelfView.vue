@@ -84,20 +84,33 @@ useSeo({
   content: '';
   width: 6px;
   height: 6px;
-  margin: -3px 0 0 4px;
+  margin-left: 4px;
+  translate: 0 -1.5px;
   border: solid currentColor;
   border-width: 0 1.6px 1.6px 0;
   rotate: 45deg;
-  transition: rotate 200ms var(--ease-out);
+  transition: rotate 200ms var(--ease-out), translate 200ms var(--ease-out);
 }
 
 .as-list[open] summary::after {
-  margin-top: 3px;
+  translate: 0 1.5px;
   rotate: 225deg;
 }
 
 .as-list[open] summary {
   margin-bottom: 16px;
+}
+
+/* the list settles in under its button; closing is at once */
+.as-list[open] .register {
+  animation: settle 220ms var(--ease-out);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 /* ---- The register: a ruled page, red double rule under the column heads -- */

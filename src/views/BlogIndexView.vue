@@ -85,6 +85,7 @@ const years = notes.reduce((out, post) => {
   text-decoration-thickness: 1px;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--transition);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -86,6 +86,7 @@ const placeOf = (entry) => (mediaFor(entry.slug).place || entry.frontmatter.titl
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 4px;
+  transition: text-decoration-color var(--transition);
 }
 
 @media (hover: hover) and (pointer: fine) {

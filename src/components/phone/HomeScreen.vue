@@ -148,6 +148,12 @@ onMounted(() => {
   outline-offset: 3px;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .widget:hover {
+    filter: brightness(1.12);
+  }
+}
+
 .widget:has(.widget__link:active) {
   filter: brightness(0.8);
   transition: none;
@@ -215,6 +221,12 @@ onMounted(() => {
 /* pressed: the icon darkens at once, as on an iPhone, and lets go gently */
 .app-icon__tile {
   transition: filter 0.25s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-icon:hover .app-icon__tile {
+    filter: brightness(1.08);
+  }
 }
 
 .app-icon:active .app-icon__tile {
