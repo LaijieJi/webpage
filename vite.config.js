@@ -23,6 +23,7 @@ const postsOnDisk = () =>
 function allRoutePaths() {
   return [
     '/',
+    '/home',
     '/me',
     '/contact',
     '/builds',

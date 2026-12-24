@@ -4,6 +4,7 @@ import { loadPhotoBody } from './data/photography.js';
 
 // The home (the phone) is drawn by App.vue itself, so it can stay up while a
 // page arrives over it. Every other view loads on demand.
+const PlainHomeView = () => import('./views/PlainHomeView.vue');
 const MeView = () => import('./views/MeView.vue');
 const ContactView = () => import('./views/ContactView.vue');
 const ProjectsView = () => import('./views/ProjectsView.vue');
@@ -16,6 +17,7 @@ const NotFoundView = () => import('./views/NotFoundView.vue');
 
 export const routes = [
   { path: '/', name: 'home', component: { render: () => null } },
+  { path: '/home', name: 'plain-home', component: PlainHomeView },
   { path: '/me', name: 'me', component: MeView },
   { path: '/contact', name: 'contact', component: ContactView },
   { path: '/builds', name: 'builds', component: ProjectsView },

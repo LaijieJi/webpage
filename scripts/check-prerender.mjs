@@ -8,7 +8,7 @@ const slugs = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map(
 const posts = slugs('src/posts');
 const isBook = (s) => /^book:/m.test(fs.readFileSync(`src/posts/${s}.md`, 'utf8'));
 const postRoutes = posts.map((s) => `/${isBook(s) ? 'books' : 'notes'}/${s}`);
-const routes = ['/', '/me', '/contact', '/builds', '/books', '/notes', '/trips', ...postRoutes, ...slugs('src/photography').map((s) => `/trips/${s}`)];
+const routes = ['/', '/home', '/me', '/contact', '/builds', '/books', '/notes', '/trips', ...postRoutes, ...slugs('src/photography').map((s) => `/trips/${s}`)];
 
 // curly and straight quotes count as the same (the markdown is set with smart quotes)
 const quotes = (s) => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");

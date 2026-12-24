@@ -6,10 +6,10 @@
     <header class="reading__bar" :class="{ 'reading__bar--away': away }">
       <div class="reading__bar-in">
         <button class="reading__back pill" type="button" @click="pickUpPhone">
-          <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>{{ stage.puts ? 'Pick up the phone' : 'Home' }}
+          <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>{{ back }}
         </button>
         <router-link v-if="crumb" class="reading__crumb link" :to="crumb.to">{{ crumb.label }}</router-link>
-        <router-link class="reading__name" to="/"><img class="reading__avatar" :src="avatar" alt="" width="32" height="32" /><span class="reading__name-text">Laijie Ji</span></router-link>
+        <router-link class="reading__name" :to="stage.plain ? '/home' : '/'"><img class="reading__avatar" :src="avatar" alt="" width="32" height="32" /><span class="reading__name-text">Laijie Ji</span></router-link>
       </div>
     </header>
     <div ref="el" class="reading__page">
@@ -58,7 +58,13 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll));
 
 // back to the phone, at this page's own item, if you put it down this visit;
 // in from outside (a search, a shared link) you never saw it: Home, its home screen
+// Reading it as a normal website: Home is /home, and from there, the phone.
+const back = computed(() => {
+  if (route.path === '/home') return 'Use the phone';
+  return stage.puts && !stage.plain ? 'Pick up the phone' : 'Home';
+});
 function pickUpPhone() {
+  if (stage.plain && route.path !== '/home') return router.push('/home');
   if (!stage.puts) return router.push('/');
   const target = pickUpTarget(route.path, route.hash);
   if (!begin('up')) return;
@@ -66,6 +72,7 @@ function pickUpPhone() {
 }
 
 onMounted(async () => {
+  if (route.path === '/home') stage.plain = true;
   if (!CSS.supports('container-type', 'scroll-state')) window.addEventListener('scroll', onScroll, { passive: true });
   await nextTick();
   // a hash (/builds#flow) scrolls there; otherwise keyboard and

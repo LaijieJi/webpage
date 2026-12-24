@@ -18,8 +18,8 @@
     <p class="site-line__about">Software developer in Valencia, working through a master's in AI at the UPV.</p>
     <p class="site-line__invite"><b>Pick an app and doomscroll me.</b> <span>It does end, I promise.</span></p>
     <!-- the same places as the apps, for anyone who would rather not use the phone -->
-    <nav class="site-line__links" aria-labelledby="plain-site">
-      <p id="plain-site" class="site-line__lead">Or read it as a normal website:</p>
+    <p class="site-line__lead"><router-link to="/home">Or read it as a normal website</router-link></p>
+    <nav class="site-line__links" aria-label="The normal website" @click="stage.plain = true">
       <template v-for="(a, i) in APPS" :key="a.id"><router-link :to="a.list">{{ a.name }}</router-link><template v-if="i < APPS.length - 1"> | </template></template>
     </nav>
     <!-- the newest thing on the site, whichever app it is in -->
@@ -161,6 +161,7 @@ async function read(target) {
 
 // Picked up from a page (ReadingLayout began it): play it, then go back to the phone.
 onMounted(async () => {
+  stage.plain = false; // on the phone again
   mounted.value = true;
   await nextTick(); // the screen shows the app before the phone comes up
   requestAnimationFrame(() => { animating.value = true; });
@@ -269,6 +270,7 @@ useHead({ title: computed(() => (app.value ? `${APPS.find((a) => a.id === app.va
   color: var(--faint);
 }
 
+.site-line__lead a,
 .site-line__latest a,
 .site-line__links a {
   color: var(--navy);
@@ -278,9 +280,64 @@ useHead({ title: computed(() => (app.value ? `${APPS.find((a) => a.id === app.va
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .site-line__lead a:hover,
   .site-line__latest a:hover,
   .site-line__links a:hover {
     text-decoration-color: currentColor;
+  }
+}
+
+/* on a phone it is one more widget of the home screen: the tray's glass, width,
+   corners and type. Its links are the icons above, and the latest is on /home,
+   so neither is repeated */
+@media (max-width: 640px), (max-height: 560px) {
+  .site-line {
+    --ink: #fff;
+    --muted: rgb(255 255 255 / 0.88);
+    --navy: #fff;
+    --accent: var(--sky);
+    --line: rgb(255 255 255 / 0.24);
+    --focus: #fff;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    --font-serif: var(--font-sans);
+    left: 6.5vw;
+    right: 6.5vw;
+    bottom: 6.5vw;
+    padding: 14px 4.6vw 4px;
+    border-radius: 5.6vw;
+    background: rgb(16 26 46 / 0.5);
+    backdrop-filter: blur(24px) saturate(1.6);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: none;
+  }
+
+  .site-line__links,
+  .site-line__latest {
+    display: none;
+  }
+
+  /* a finger tall, across the card */
+  .site-line__lead a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .site-line__lead {
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .site-line__lead a::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
   }
 }
 
@@ -313,6 +370,7 @@ useHead({ title: computed(() => (app.value ? `${APPS.find((a) => a.id === app.va
     right: 0;
     bottom: auto;
     border-radius: 0;
+    background: var(--night);
     padding: 16px max(16px, env(safe-area-inset-left));
   }
 }

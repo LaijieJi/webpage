@@ -30,3 +30,9 @@ test('an app in the URL does not change the first render (it matches the prerend
   const html = await render('/?app=trips');
   expect(html).toContain('home-screen__apps');
 });
+
+test('the normal website has a home of its own, one link from the phone', async () => {
+  expect(await render('/')).toContain('href="/home"');
+  const { routes } = await import('../router.js');
+  expect(routes.some((r) => r.path === '/home')).toBe(true);
+});

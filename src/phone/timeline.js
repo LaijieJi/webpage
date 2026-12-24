@@ -37,8 +37,9 @@ export function pickUp({ reduced }) {
 
 export const total = (steps) => Math.max(...steps.map((s) => s.at + s.ms));
 
-// One transition at a time; `puts` counts put-downs this session (repeats are quicker).
-export const stage = reactive({ mode: 'idle', puts: 0, expect: null, target: null, id: 0 });
+// One transition at a time; `puts` counts put-downs this session (repeats are quicker);
+// `plain`: reading it as a normal website, whose Home is /home and not the phone.
+export const stage = reactive({ mode: 'idle', puts: 0, plain: false, expect: null, target: null, id: 0 });
 // begin() hands out a token (0 when one is already running); a transition
 // checks alive(token) after each wait and stops if it has been overtaken.
 export function begin(mode) {

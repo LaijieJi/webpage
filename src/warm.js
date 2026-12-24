@@ -38,7 +38,7 @@ export function warm(router) {
   const away = () => router.currentRoute.value.fullPath !== '/';
   const start = async () => {
     if (thrifty()) return;
-    for (const to of [...APPS.map((a) => a.list), feedItems('books')[0].to, feedItems('trips')[0].to]) await ahead(router, to);
+    for (const to of ['/home', ...APPS.map((a) => a.list), feedItems('books')[0].to, feedItems('trips')[0].to]) await ahead(router, to);
     if (away()) return;
     document.fonts?.load('italic 400 16px Literata').catch(() => {});
     for (const app of ['trips', 'me', 'notes', 'books']) {
