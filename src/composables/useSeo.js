@@ -6,6 +6,19 @@ export const OG_IMAGE_SIZE = { width: 1600, height: 1066 };
 // Journal entries' share cards (scripts/og-cards.js renders them at this size).
 export const OG_CARD_SIZE = { width: 1200, height: 630 };
 
+// Who the site is about, for JSON-LD on / and /me (each adds its own url and image).
+export const PERSON = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Laijie Ji',
+  jobTitle: 'Full-Stack Developer',
+  worksFor: { '@type': 'Organization', name: 'Wegrant' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universitat Politècnica de València' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Valencia', addressCountry: 'ES' },
+  knowsLanguage: ['es', 'ca', 'en', 'zh', 'de'],
+  sameAs: ['https://github.com/LaijieJi', 'https://linkedin.com/in/laijie-ji', 'https://www.instagram.com/laijie.jpg/']
+};
+
 // A page's public address. GitHub Pages serves each prerendered page from
 // <route>/index.html and redirects the slashless URL there, so canonicals and
 // structured data use the slashed form.

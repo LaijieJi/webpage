@@ -54,7 +54,7 @@ It made me realise that love in that period was different from the modern kind. 
 
 ## Not heroic, just alive
 
-What surprised me most is how they carry all of it. I reviewed [*The Old Man and the Sea*](/blog/book-the-old-man-and-the-sea) not long ago, and Santiago's endurance is almost epic, one man refusing to give in to something far bigger than him. Fugui's family does not endure like that. There is nothing heroic in how they go on. It is more as if they had already accepted it, as if they were saying:
+What surprised me most is how they carry all of it. I reviewed [*The Old Man and the Sea*](/books/book-the-old-man-and-the-sea) not long ago, and Santiago's endurance is almost epic, one man refusing to give in to something far bigger than him. Fugui's family does not endure like that. There is nothing heroic in how they go on. It is more as if they had already accepted it, as if they were saying:
 
 > We are not well, but life is like this. We keep going until we can no longer stand.
 
@@ -64,6 +64,6 @@ The prose works the same way. It is incredibly simple, with no complicated struc
 
 ## Final thoughts
 
-*To Live* gave me a different perspective from the ones I found in [*The Stranger*](/blog/book-the-stranger) or [*The Death of Ivan Ilyich*](/blog/book-the-death-of-ivan-ilyich). With Ivan Ilyich the situation is the exact economic opposite, a comfortable official instead of a ruined peasant, but both books capture an important part of the society of their time.
+*To Live* gave me a different perspective from the ones I found in [*The Stranger*](/books/book-the-stranger) or [*The Death of Ivan Ilyich*](/books/book-the-death-of-ivan-ilyich). With Ivan Ilyich the situation is the exact economic opposite, a comfortable official instead of a ruined peasant, but both books capture an important part of the society of their time.
 
 What I take away from it is how lucky we are to live with the comforts we have today. The generations before us went through extremely hard things, pushed by the gap between rich and poor, by the structure of society, and by an economy where you grew what you ate or you went hungry. It makes you appreciate what you enjoy now, knowing that many people fought, and many others died, so that the ones who came after could afford these "luxuries".

@@ -1,26 +1,22 @@
 <template>
-  <div class="app-shell">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <AppHeader />
-    <main id="main-content" class="app-main" tabindex="-1">
-      <RouterView v-slot="{ Component }">
-        <!-- While a morph runs the browser animates the change, so the page
-             swaps with no transition of its own. -->
-        <transition name="page" mode="out-in" v-bind="morphing ? morphTransition : {}">
-          <component :is="Component" :key="route.path" />
-        </transition>
-      </RouterView>
-    </main>
-    <AppFooter />
-  </div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <main id="main-content" class="app-main" tabindex="-1">
+    <!-- the phone stays up while a page arrives over it, or while you pick it up again -->
+    <HomeView v-if="route.path === '/' || stage.mode !== 'idle'" />
+    <RouterView v-slot="{ Component }">
+      <ReadingLayout v-if="route.path !== '/'" :key="route.path">
+        <component :is="Component" />
+      </ReadingLayout>
+    </RouterView>
+  </main>
 </template>
 
 <script setup>
 import { RouterView, useRoute } from 'vue-router';
 import { useHead } from '@unhead/vue';
-import { morphing, morphTransition } from './composables/useMorph.js';
-import AppHeader from './components/AppHeader.vue';
-import AppFooter from './components/AppFooter.vue';
+import ReadingLayout from './components/ReadingLayout.vue';
+import HomeView from './views/HomeView.vue';
+import { stage } from './phone/timeline.js';
 
 const route = useRoute();
 
@@ -34,3 +30,9 @@ useHead({
   ]
 });
 </script>
+
+<style>
+.app-main:focus {
+  outline: none;
+}
+</style>

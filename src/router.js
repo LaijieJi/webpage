@@ -1,10 +1,11 @@
-import HomeView from './views/HomeView.vue';
-import { morphing } from './composables/useMorph.js';
-import { loadPostBody } from './data/posts.js';
+import posts, { loadPostBody } from './data/posts.js';
+import { postPath, tripPath, MOVED } from './data/paths.js';
 import { loadPhotoBody } from './data/photography.js';
 
-// Every other view loads on demand. HomeView stays eager: it is the entry route,
-// so splitting it would only add a round trip before the first paint.
+// The home (the phone) is drawn by App.vue itself, so it can stay up while a
+// page arrives over it. Every other view loads on demand.
+const MeView = () => import('./views/MeView.vue');
+const ContactView = () => import('./views/ContactView.vue');
 const ProjectsView = () => import('./views/ProjectsView.vue');
 const BlogIndexView = () => import('./views/BlogIndexView.vue');
 const BlogPostView = () => import('./views/BlogPostView.vue');
@@ -14,20 +15,35 @@ const PhotographyPostView = () => import('./views/PhotographyPostView.vue');
 const NotFoundView = () => import('./views/NotFoundView.vue');
 
 export const routes = [
-  { path: '/', name: 'home', component: HomeView },
-  { path: '/projects', name: 'projects', component: ProjectsView },
-  { path: '/blog', name: 'blog', component: BlogIndexView },
-  // An entry's page waits for its text (meta.load, see loadEntry below).
-  { path: '/blog/:slug', name: 'blog-post', component: BlogPostView, props: true, meta: { load: loadPostBody } },
-  { path: '/shelf', name: 'shelf', component: ShelfView },
-  { path: '/photography', name: 'photography', component: PhotographyIndexView },
-  { path: '/photography/:slug', name: 'photography-post', component: PhotographyPostView, props: true, meta: { load: loadPhotoBody } },
+  { path: '/', name: 'home', component: { render: () => null } },
+  { path: '/me', name: 'me', component: MeView },
+  { path: '/contact', name: 'contact', component: ContactView },
+  { path: '/builds', name: 'builds', component: ProjectsView },
+  { path: '/books', name: 'books', component: ShelfView },
+  { path: '/notes', name: 'notes', component: BlogIndexView },
+  // An entry's page waits for its text (meta.load, see loadEntry below). A
+  // review lives under /books, a note under /notes: the wrong one redirects.
+  { path: '/books/:slug', name: 'book', component: BlogPostView, props: true, meta: { load: loadPostBody }, beforeEnter: rightShelf },
+  { path: '/notes/:slug', name: 'note', component: BlogPostView, props: true, meta: { load: loadPostBody }, beforeEnter: rightShelf },
+  { path: '/trips', name: 'trips', component: PhotographyIndexView },
+  { path: '/trips/:slug', name: 'trip', component: PhotographyPostView, props: true, meta: { load: loadPhotoBody } },
+  // the earlier addresses (the build also leaves a redirect page at each)
+  ...Object.entries(MOVED).map(([from, to]) => ({ path: from, redirect: (r) => ({ path: from === '/blog' && r.query.shelf === 'books' ? '/books' : to, query: {}, hash: r.hash }) })),
+  { path: '/blog/:slug', redirect: (r) => ({ path: postPath(postOf(r.params.slug)), hash: r.hash }) },
+  { path: '/photography/:slug', redirect: (r) => ({ path: tripPath(r.params.slug), hash: r.hash }) },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: NotFoundView
   }
 ];
+
+// an unknown slug stays a note, so it lands on the not-found page
+const postOf = (slug) => posts.find((p) => p.slug === slug) || { slug, frontmatter: {} };
+function rightShelf(to) {
+  const path = postPath(postOf(to.params.slug));
+  if (posts.some((p) => p.slug === to.params.slug) && path !== to.path) return { path, hash: to.hash };
+}
 
 // Before any navigation lands - including from one entry to the next, which
 // stays on the same route - fetch the entry's text, so the page never shows
@@ -37,12 +53,10 @@ export function loadEntry(to) {
   if (to.meta.load) return to.meta.load(to.params.slug).then(() => {}, () => {});
 }
 
-export function scrollBehavior(to, from) {
-  // Same page, only the query or #hash changed - stay put (in-page links scroll
-  // themselves).
-  if (to.path === from.path) return false;
-  // A morph puts the new page at the top itself, inside the transition.
-  if (morphing.value) return false;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { top: 0, left: 0, behavior: still ? 'auto' : 'smooth' };
+// A new page opens at its top (or at its hash); Back returns to where you were.
+// At once: the smooth scroll (main.css) is for moving within a page.
+export function scrollBehavior(to, from, saved) {
+  if (saved) return { ...saved, behavior: 'instant' };
+  if (to.hash) return { el: to.hash };
+  return { top: 0, behavior: 'instant' };
 }

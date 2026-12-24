@@ -1,75 +1,57 @@
 <template>
   <div class="projects">
-    <header class="projects__head page-head">
-      <h1 class="page-title">Projects</h1>
+    <header class="page-head">
+      <p class="page-label">{{ projects.length }} projects</p>
+      <h1 class="page-title">Builds</h1>
       <p class="page-lede">Things I've built, mostly to learn something.</p>
     </header>
     <section class="projects__list">
-      <article v-for="project in projects" :key="project.name" class="proj" v-reveal>
+      <article v-for="project in projects" :id="slugOf(project.name)" :key="project.name" class="proj">
         <div class="proj__head">
-          <h2 class="proj__name">{{ project.name }}</h2>
-          <span class="proj__dates">{{ project.dates }}</span>
+          <h2 class="proj__name item-title">{{ project.name }}</h2>
         </div>
-        <div class="proj__tech">{{ project.tech }}</div>
+        <p class="meta-label">{{ project.dates }} | {{ project.tech }}</p>
         <p class="proj__summary">{{ project.summary }}</p>
+        <div v-if="project.learned" class="proj__learned"><p class="page-label">What I learned</p><p>{{ project.learned }}</p></div>
         <a
           v-if="project.href"
-          class="proj__link"
+          class="proj__link link"
           :href="project.href"
           target="_blank"
           rel="noreferrer"
         >{{ project.label }} →</a>
-        <span v-else-if="project.wip" class="proj__wip">in progress -</span>
+        <span v-else-if="project.wip" class="meta-label">In progress</span>
       </article>
-      <div class="proj__rule"></div>
     </section>
   </div>
 </template>
 
 <script setup>
+import { slugOf } from '../phone/apps.js';
 import projects from '../data/projects.json';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({
-  title: 'Projects - Laijie Ji',
+  title: 'Builds - Laijie Ji',
   description: "Things I've built, mostly to learn something.",
-  path: '/projects'
+  path: '/builds'
 });
 </script>
 
 <style scoped>
-.projects {
-  padding: 64px 40px 84px;
-}
-
-.projects__head {
-  max-width: 880px;
-  margin-inline: auto;
-}
-
+/* two projects to a row where there is room; each under a thin rule */
 .projects__list {
-  max-width: 880px;
-  margin: 0 auto;
-}
-
-/* The top rule is a background so it can be drawn across as the card arrives. */
-.proj {
-  background: linear-gradient(var(--line), var(--line)) top left / 100% 1px no-repeat;
-  padding: 32px 0;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 56px;
+}
+
+.proj {
+  border-top: 1px solid var(--line);
+  padding: 28px 0 36px;
+  display: grid;
+  align-content: start;
   gap: 12px;
-}
-
-.proj.reveal--in {
-  animation:
-    lj-settle var(--dur-settle) var(--ease-settle) calc(var(--i, 0) * 90ms) backwards,
-    lj-rule-across 900ms var(--ease-out) calc(var(--i, 0) * 90ms) backwards;
-}
-
-@keyframes lj-rule-across {
-  from {
-    background-size: 0% 1px;
-  }
 }
 
 .proj__head {
@@ -81,65 +63,38 @@ useSeo({
 }
 
 .proj__name {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: 28px;
-  line-height: 1.1;
   margin: 0;
-}
-
-.proj__dates {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.proj__tech {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent2);
 }
 
 .proj__summary {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.6;
+  font: 400 17px/1.6 var(--font-serif);
   color: var(--muted);
   margin: 0;
-  max-width: 64ch;
+}
+
+.proj__learned {
+  font: 400 15px/1.6 var(--font-serif);
+  padding-left: 14px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.proj__learned p {
+  margin: 0;
+}
+
+.proj__learned .page-label {
+  margin-bottom: 6px;
 }
 
 .proj__link {
   justify-self: start;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--accent);
-  border-bottom: 1px solid var(--accent);
-  padding-bottom: 2px;
+  font: 400 14px/1 var(--font-sans);
+  padding: 6px 0;
 }
 
-.proj__link:hover,
-.proj__link:focus-visible {
-  color: var(--accent2);
-  border-color: var(--accent2);
-}
-
-.proj__wip {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.proj__rule {
-  border-top: 1px solid var(--line);
-}
-
-@media (max-width: 760px) {
-  .projects { padding: 44px 22px 64px; }
+@media (max-width: 900px) {
+  .projects__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

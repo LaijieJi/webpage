@@ -11,7 +11,7 @@ variant: garage
   <div class="plate__odo" role="img" aria-label="209,000 kilometres on the odometer">
     <span class="plate__digit">2</span><span class="plate__digit">0</span><span class="plate__digit">9</span><span class="plate__sep">,</span><span class="plate__digit">0</span><span class="plate__digit">0</span><span class="plate__digit">0</span><span class="plate__unit">KM</span>
   </div>
-  <div class="plate__specs">Mazda MX-5 · ND · 2015 · <span class="plate__swatch" aria-hidden="true"></span>Soul Red · 1.5 Skyactiv-G · 6-speed manual</div>
+  <div class="plate__specs">Mazda MX-5 | ND | 2015 | <span class="plate__swatch" aria-hidden="true"></span>Soul Red | 1.5 Skyactiv-G | 6-speed manual</div>
 </div>
 
 ## Not the fastest car in the room

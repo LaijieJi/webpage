@@ -1,76 +1,72 @@
+/* The palette comes from two things of his: the Great Wave on his desk mat,
+   and his photo from the Herzogstand (blue ridges in haze). Text pairs pass AA
+   on --foam: ink 13:1, muted 7.9:1, faint 5.1:1, navy 9.3:1.
+
+   One colour system for the whole site, paper and phone alike:
+   - paper (foam/surface): text ink, muted, faint; ONE accent, navy, for
+     links, labels and every tint (back controls, counters, focus).
+   - night (the dark apps): text foam, ONE accent, sky.
+   - gold only means books (a reviewed spine, the Books icon); Soul Red only
+     draws the MX-5 itself. Teal is the illustrations' (desk, waves), never text. */
 :root {
   color-scheme: light;
 
-  /* Typefaces - serif for reading, mono for labels, sans as the neutral default. */
-  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --navy: #213a6b;
+  --teal: #6fb1a6;
+  --foam: #f1ead8;
+  --wall: #efe1c2;
+  --desk: #47474c;
+  --haze: #8fa9c9;
+  --ink: #1d2333;
+  --night: #141831;           /* every dark app's ground */
+  --sky: #cfe0ec;             /* the accent on night, as navy is on paper */
+  --on-night-muted: rgb(241 234 216 / 0.78);
 
-  /* Cool grey-green paper, muted green accent, steel-blue secondary. */
-  --paper: #e9eae2;
-  --surface: #f4f4ec;
-  --gallery: #edeee6;
-  --ink: #232a27;
-  --muted: #555b55;
-  --faint: #5f655e;
-  --line: rgba(35, 42, 39, 0.14);
-  --accent: #4c6b4a;   /* alpine green */
-  --accent2: #3f6e84;  /* alpine steel blue */
-  --shade: #dcded4;
-  --veil: rgba(233, 234, 226, 0.86);
-  --garage: #a4161a;   /* deep red, garage section (literal in the reference) */
-  --mat: #e3e4db;      /* page colour behind the sheets */
+  /* Literata to read; Schibsted Grotesk for titles, labels, facts and the phone. */
+  --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-sans);
 
+  /* roles */
+  --muted: #3a4660;           /* ledes and secondary text */
+  --faint: #56627a;           /* facts: dates, counts, labels */
+  --line: rgb(33 58 107 / 0.16);
+  --line-strong: rgb(33 58 107 / 0.3);
+  --line-link: rgb(33 58 107 / 0.62); /* a link's underline: 3:1 on the paper */
+  --gold: #c9a85a;            /* the band on a reviewed book's spine */
+  --accent: var(--navy);      /* links */
+  --garage: #a4161a;          /* the MX-5's Soul Red, its post only */
+  --paper: var(--foam);
+  --surface: #f7f2e6;
+  --shadow: 29 35 51;         /* rgb(var(--shadow) / 0.4) */
   --transition: 160ms ease;
 
-  /* Catalogue cards (the journal and its posts). */
-  --card-paper: #fbfaf3;
-  --card-rule: rgba(164, 22, 26, 0.55);
-  --card-line: rgba(63, 110, 132, 0.18);
-  --brass: #a88a55;
+  /* older names the pages still use */
+  --panel-paper: var(--foam);
+  --panel-ink: var(--ink);
+  --panel-faint: var(--faint);
+  --card-paper: var(--surface);
+  --card-rule: var(--line);
+  --card-line: var(--line);
+  --mat: var(--foam);
 
-  /* Shadows, as an RGB triplet: rgb(var(--shadow) / 0.4). Warm-tinted on
-     paper; plain black in the dark, where they need to be stronger anyway. */
-  --shadow: 30 30 25;
+  /* the page's two vertical steps: between sections, and between blocks inside one */
+  --space-section: 48px;
+  --space-block: 32px;
 
-  /* Motion. Things here move like paper being handled: lifted quickly,
-     then set down so they settle with a little give. */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-lift: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-settle: var(--ease-out);
   --dur-quick: 220ms;
-  --dur-settle: 760ms;
 }
 
-/* Spring curves where the browser can draw them (sampled damped springs):
-   it settles with the barest overshoot - nothing visibly bounces. */
-@supports (transition-timing-function: linear(0, 1)) {
-  :root {
-    --ease-settle: linear(0, 0.042, 0.142, 0.271, 0.408, 0.54, 0.658, 0.758, 0.839, 0.903, 0.95, 0.983, 1.006, 1.019, 1.026, 1.028, 1.028, 1.025, 1.021, 1.018, 1.014, 1.01, 1.007, 1.005, 1.003, 1.002, 1.001, 1);
-  }
-}
-
-/* Dark theme - the same desk at night. Set on <html> before first paint (see
-   index.html) from the visitor's choice, or their system setting. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #1b1e1c;
-  --surface: #222623;
-  --gallery: #1e211f;
-  --ink: #e2e4db;
-  --muted: #a4a99f;
-  --faint: #959a91;
-  --line: rgba(226, 228, 219, 0.13);
-  --accent: #8db187;
-  --accent2: #80aec4;
-  --shade: #282c29;
-  --veil: rgba(27, 30, 28, 0.86);
-  --garage: #e0575b;
-  --mat: #161917;
-  --card-paper: #282c28;
-  --card-rule: rgba(226, 92, 92, 0.6);
-  --card-line: rgba(128, 174, 196, 0.15);
-  --shadow: 0 0 0;
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 *, *::before, *::after {
@@ -87,34 +83,6 @@ html {
   }
 }
 
-/* Small links and switches keep their look but get a target a finger can
-   hit (44px tall): an invisible margin around them. */
-.site-nav__link,
-.site-footer__links a,
-.post__back,
-.story__back {
-  position: relative;
-}
-
-.site-nav__link::after,
-.site-footer__links a::after,
-.post__back::after,
-.story__back::after,
-.theme__switch::after {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.site-footer__links a::after {
-  inset: -12px -6px;
-}
-
-.post__back::after,
-.story__back::after {
-  inset: -15px -6px;
-}
-
 body {
   margin: 0;
   background: var(--mat);
@@ -125,36 +93,10 @@ body {
   line-height: 1.6;
 }
 
-/* Fixed film grain over the whole page, like printed paper. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.045;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.app-shell {
-  position: relative;
-  min-height: 100vh;
-  background: var(--paper);
-  display: flex;
-  flex-direction: column;
-}
-
-.app-main {
-  flex: 1;
-  outline: none;
-  overflow-x: clip; /* full-bleed decoration (the landing page's desk) never scrolls sideways */
-}
-
 a {
   color: inherit;
   text-decoration: none;
-  transition: color var(--transition), border-color var(--transition);
+  transition: color var(--transition), border-color var(--transition), text-decoration-color var(--transition);
 }
 
 button {
@@ -190,7 +132,6 @@ em { font-style: italic; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   z-index: 200;
-  transition: top var(--transition);
 }
 
 .skip-link:focus {
@@ -198,151 +139,214 @@ em { font-style: italic; }
   color: var(--paper);
 }
 
+/* Long-form text, the same on every page that has it. */
+.prose {
+  display: block;
+  font: 400 18.5px/1.7 var(--font-serif);
+  color: var(--ink);
+}
+
+/* Before the page's named classes, so a .page-label inside prose stays a label. */
+.prose > :first-child { margin-top: 0; }
+.prose :where(p) { margin: 20px 0 0; }
+.prose :where(h2, h3) {
+  margin: 48px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.prose :where(h2) { font-size: 25px; }
+.prose :where(h3) { font-size: 20px; }
+.prose :where(h2, h3) + p { margin-top: 12px; }
+.prose :where(strong) { font-weight: 600; }
+.prose :where(img) { margin: 24px 0 0; border: 1px solid var(--line); }
+.prose :where(ul, ol) { margin: 18px 0 0; padding-left: 1.4em; }
+.prose :where(li) { margin-top: 6px; }
+.prose :where(blockquote) {
+  margin: 36px 0;
+  padding: 2px 0 2px 22px;
+  border-left: 2px solid var(--accent);
+  font: italic 400 22px/1.45 var(--font-serif);
+}
+.prose :where(blockquote p) { margin: 0; }
+
 /* Every section page opens the same way: its name, the one the nav uses,
    and a line under it. The page's own metaphor starts below. */
 .page-head {
-  margin-bottom: 40px;
+  margin-bottom: var(--space-block);
+}
+
+/* One type scale for every page: a small label, a grotesk title, a Literata
+   lede and body, the grotesk again for small facts. */
+.page-label {
+  font: 600 11.5px/1 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px;
 }
 
 .page-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(40px, 6.4vw, 72px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font: 650 clamp(38px, 5.6vw, 58px) / 1.02 var(--font-sans);
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
 .page-lede {
-  margin: 14px 0 0;
-  max-width: 52ch;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 20px;
-  line-height: 1.5;
+  margin: 12px 0 0;
+  max-width: 48ch;
+  font: italic 400 19px/1.5 var(--font-serif);
   color: var(--muted);
 }
 
-/* Set down line by line as the page opens. */
-.page-head > * {
-  --reveal-rot: -1deg;
-  animation: lj-settle var(--dur-settle) var(--ease-settle) 60ms backwards;
+/* The same small label in two colours: the page's (teal) and a fact's (grey). */
+.meta-label {
+  font: 600 11.5px/1.3 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 
-.page-head > .page-lede {
-  animation-delay: 150ms;
+/* Titles: the grotesk for a page and a phone card; Literata for an entry in a
+   list, at two sizes (.item-title, .item-title--small). */
+.item-title {
+  font: 500 22px/1.25 var(--font-serif);
+  color: var(--ink);
+}
+
+.item-title--small {
+  font-size: 18px;
+}
+
+/* A link in running text: navy, underlined, the line darkening under the pointer. */
+.link,
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-link); /* the line is what says "link" */
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--transition), color var(--transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover,
+  .prose a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* The one pressable shape: a pill, outlined or solid, a finger tall. It takes
+   its colour from where it sits (--pill: the ink; --pill-on: the text on solid). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--pill, var(--navy)) 30%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 13px/1 var(--font-sans);
+  color: var(--pill, var(--navy));
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out), background-color var(--transition), border-color var(--transition);
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    border-color: var(--pill, var(--navy));
+  }
+}
+
+.pill--solid,
+.pill[aria-pressed='true'] {
+  border-color: var(--pill, var(--navy));
+  background: var(--pill, var(--navy));
+  color: var(--pill-on, var(--foam));
+}
+
+/* Inside every page: a column to read at a comfortable measure, and beside it
+   the facts (dates, data, lists). The side drops under the main column on narrow screens. */
+.panel-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 66ch) 260px;
+  justify-content: space-between;
+  gap: 32px 56px;
+  align-items: start;
+}
+
+.panel-main {
+  min-width: 0;
+}
+
+.panel-side {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 400 13px/1.5 var(--font-sans);
+  color: var(--faint);
+}
+
+@media (max-width: 900px) {
+  .panel-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 :focus-visible {
-  color: var(--accent2);
-  border-color: var(--accent2);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus, var(--accent)); /* each app on the phone sets its own */
   outline-offset: 3px;
 }
 
-/* Between routes the old page is lifted off, the new one set down. */
-.page-leave-active {
-  transition: opacity var(--dur-quick) ease-in, translate var(--dur-quick) var(--ease-lift);
-}
-
-.page-enter-active {
-  transition: opacity 420ms ease-out, translate var(--dur-settle) var(--ease-settle);
-}
-
-.page-leave-to {
-  opacity: 0;
-  translate: 0 -10px;
-}
-
-.page-enter-from {
-  opacity: 0;
-  translate: 0 22px;
-}
-
-/* Morphs between pages (see composables/useMorph.js): the opened element
-   grows into its page while everything else cross-fades underneath. */
-::view-transition-group(journal-sheet),
-::view-transition-group(photo-hero) {
-  animation-duration: 680ms;
-  animation-timing-function: var(--ease-settle);
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 320ms;
-}
-
-/* Scroll-reveal - the .reveal class is added by the v-reveal directive
-   only when motion is allowed, so reduced-motion users see content as-is.
-   A keyframe animation rather than a transition, so it never fights an
-   element's own hover transitions; it fills backwards only, so once it ends
-   the element is back to its own styles. --i staggers things that come into
-   view together. */
-.reveal:not(.reveal--in) {
-  opacity: 0;
-}
-
-.reveal--in {
-  animation: lj-settle var(--dur-settle) var(--ease-settle) calc(var(--i, 0) * 90ms) backwards;
-}
-
-@keyframes lj-settle {
-  from {
-    opacity: 0;
-    translate: 0 22px;
-    rotate: var(--reveal-rot, -0.8deg);
-  }
-  45% {
-    opacity: 1;
-  }
-}
-
-/* Hand-drawn underline draw-on (paths use pathLength="1"). */
-@keyframes lj-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* Handwriting appears left to right, as if being written. */
-@keyframes lj-write {
-  from {
-    clip-path: inset(-20% 100% -20% 0);
-  }
-  to {
-    clip-path: inset(-20% -5% -20% 0);
-  }
-}
-
-/* Pressed onto the page like a rubber stamp. */
-@keyframes lj-stamp {
-  from {
-    opacity: 0;
-    scale: 1.45;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
+  /* less motion, not none: fades stay (they say what came and went), movement goes */
   * {
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, color, background-color, border-color, filter !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-delay: 0ms !important;
     animation-delay: 0ms !important;
   }
   html { scroll-behavior: auto; }
+}
+
+/* a trip's photo, from its print to its page and back (tripMorph.js), on the curve the phone's apps open with */
+::view-transition-group(trip-photo) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* the two are cropped differently: each fills the frame as it grows, never stretched */
+::view-transition-old(trip-photo),
+::view-transition-new(trip-photo) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip; /* a snapshot spills out of its box otherwise */
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* no word left alone: titles balanced, running text without orphans */
+.page-title,
+.item-title,
+.prose :where(h2, h3) {
+  text-wrap: balance;
+}
+
+.page-lede,
+.prose :where(p, li) {
+  text-wrap: pretty;
 }
