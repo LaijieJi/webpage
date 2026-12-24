@@ -12,7 +12,7 @@ import { PLACE_PHOTOS } from '../data/placePhotos.js';
 
 // Covers for the notes, from each post itself: its photo, or its own facts drawn.
 const NOTE_COVERS = {
-  'a-year-since-munich': { image: { src: munichImg.src, webp: munichImg.webp, ratio: munichImg.ratio } },
+  'a-year-since-munich': { image: { src: munichImg.src, webp: munichImg.webp, ratio: munichImg.ratio, blur: munichImg.blur } },
   'a-miata-of-my-own': { art: { kind: 'odometer', reading: '209,000', unit: 'km', specs: 'Mazda MX-5 | ND | 2015 | Soul Red' } }
 };
 
@@ -55,7 +55,7 @@ const FEEDS = {
       to: tripPath(e.slug),
       date: when(e.frontmatter.date),
       // it fills the screen's height, so it is drawn about 1.5 times as wide as that
-      image: { src: m.image, webp: m.webp, ratio: m.ratio, sizes: '150vh' }
+      image: { src: m.image, webp: m.webp, ratio: m.ratio, blur: m.blur, sizes: '150vh' }
     };
   }),
   builds: () => projects.map((p) => ({

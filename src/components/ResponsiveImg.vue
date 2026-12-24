@@ -20,6 +20,7 @@ const props = defineProps({
   webp: { type: String, default: '' }, // WebP srcset
   sizes: { type: String, default: '' },
   alt: { type: String, default: '' },
+  blur: { type: String, default: '' }, // a tiny preview, shown until it has loaded
   ratio: { type: String, default: '' }, // e.g. "1 / 1"
   cover: { type: Boolean, default: false },
   fill: { type: Boolean, default: false },
@@ -30,6 +31,7 @@ const props = defineProps({
 const imgStyle = computed(() => {
   const style = {};
   if (props.ratio) style.aspectRatio = props.ratio;
+  if (props.blur) style.background = `url(${props.blur}) center / cover`;
   if (props.cover || props.fill) style.objectFit = 'cover';
   return style;
 });

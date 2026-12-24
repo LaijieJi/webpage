@@ -5,9 +5,10 @@
         <ResponsiveImg
           :src="media.image"
           :webp="media.webp"
+          :blur="media.blur"
           :ratio="media.ratio"
           :alt="entry.frontmatter.title"
-          sizes="(max-width: 1100px) 92vw, 1000px"
+          :sizes="`${TRIP_ON_PHONE}, (max-width: 1100px) 92vw, 1000px`"
           priority
         />
       </div>
@@ -42,6 +43,7 @@
 </template>
 
 <script setup>
+import { TRIP_ON_PHONE } from '../data/media.js';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import entries, { getPhotoEntryBySlug } from '../data/photography.js';

@@ -5,7 +5,7 @@
   <div class="home-screen">
     <picture class="home-screen__wall" aria-hidden="true">
       <source type="image/webp" :srcset="wallpaperImg.webp" sizes="360px" />
-      <img :src="wallpaperImg.src" alt="" decoding="async" />
+      <img :src="wallpaperImg.src" :style="{ background: `url(${wallpaperImg.blur}) center / cover` }" alt="" fetchpriority="high" decoding="async" />
     </picture>
     <section class="widget" aria-labelledby="reading-next">
       <h2 id="reading-next" class="widget__label">

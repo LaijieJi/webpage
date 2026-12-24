@@ -88,3 +88,7 @@ test('every feed item has a cover: a photo or a drawing from its own facts', () 
     else expect(Object.values(image.credit).filter(Boolean), key).toHaveLength(4);
   }
 });
+
+test('every photo has its blurred preview (scripts/blur.py)', () => {
+  for (const id of ['trips', 'me']) for (const item of feedItems(id)) expect(item.image.blur, item.key).toMatch(/^data:image/);
+});

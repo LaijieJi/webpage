@@ -14,8 +14,8 @@
       <li v-for="(item, i) in items" :key="item.key" class="feed__item" :data-key="item.key">
         <article class="card">
           <picture v-if="item.image" class="card__image">
-            <source v-if="item.image.webp" type="image/webp" :srcset="item.image.webp" :sizes="item.image.sizes || '(max-width: 640px) 100vw, 360px'" />
-            <img :src="item.image.src" alt="" :loading="i < 2 ? 'eager' : 'lazy'" decoding="async" />
+            <source v-if="item.image.webp" type="image/webp" :srcset="item.image.webp" :sizes="item.image.sizes || PHOTO_SIZES" />
+            <img :src="item.image.src" alt="" :style="item.image.blur && { background: `url(${item.image.blur}) center / cover` }" :loading="i === here || (settled && i <= here + 2) ? 'eager' : 'lazy'" :fetchpriority="i === here ? 'high' : 'auto'" decoding="async" @load="settled ||= i === here" @error="settled ||= i === here" />
           </picture>
           <FeedCover v-else-if="item.art" class="card__art" :art="item.art" />
           <div class="card__text">
@@ -56,6 +56,7 @@ import BooksShelf from './BooksShelf.vue';
 const ACTION = { books: 'Read', notes: 'Read', trips: 'See the photos', builds: 'See the project', me: 'Read more' };
 import FeedCover from './FeedCover.vue';
 import { hasActed } from '../../phone/modality.js';
+import { ahead, PHOTO_SIZES } from '../../warm.js';
 import { isNotch, notches } from '../../phone/wheel.js';
 
 const props = defineProps({ app: { type: String, required: true }, item: { type: String, default: '' } });
@@ -80,8 +81,10 @@ const END = {
 const at = ref(0); // the screen showing, counting the shelf
 let aim = null; // the screen an arrow key is still scrolling to
 const shelfFirst = computed(() => props.app === 'books');
+const here = computed(() => at.value - (shelfFirst.value ? 1 : 0)); // the item showing
+const settled = ref(props.app === 'books'); // its photo is in: the next two may load ahead, not before, or they slow it down (Books opens on its shelf)
 const where = computed(() => {
-  const i = at.value - (shelfFirst.value ? 1 : 0);
+  const i = here.value;
   if (i === -1) return `${items.value.length} reviews ↓`;
   return i >= 0 && i < items.value.length ? `${i + 1} of ${items.value.length}` : '';
 });
@@ -141,6 +144,8 @@ function go(to, focus = true) {
 
 // Escape closes the app, like the Home link
 const router = useRouter();
+// the page behind the card you are looking at, before you open it
+watch([here, settled], ([i, ready]) => { if (ready && items.value[i]) ahead(router, items.value[i].to); });
 
 function onKey(e) {
   const keys = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };

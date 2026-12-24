@@ -4,7 +4,7 @@
     <a class="trip" :href="href" :aria-label="`Last trip: ${trip.frontmatter.title}`" @click="navigate">
       <picture class="trip__photo" aria-hidden="true">
         <source v-if="media.webp" type="image/webp" :srcset="media.webp" sizes="180px" />
-        <img :src="media.image" alt="" loading="lazy" decoding="async" />
+        <img :src="media.image" :style="{ background: `url(${media.blur}) center / cover` }" alt="" loading="lazy" decoding="async" />
       </picture>
       <span class="trip__text" aria-hidden="true">
         <span class="trip__label">Last trip</span>

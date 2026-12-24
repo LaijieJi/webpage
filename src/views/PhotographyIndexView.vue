@@ -13,10 +13,11 @@
           <ResponsiveImg
             :src="mediaFor(entry.slug).image"
             :webp="mediaFor(entry.slug).webp"
+            :blur="mediaFor(entry.slug).blur"
             ratio="4 / 3"
             cover
             alt=""
-            sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 340px"
+            :sizes="`${TRIP_ON_PHONE}, (max-width: 900px) 46vw, 340px`"
             :eager="i < 2"
           />
           <span class="print__cap">
@@ -32,6 +33,7 @@
 </template>
 
 <script setup>
+import { TRIP_ON_PHONE } from '../data/media.js';
 import entries from '../data/photography.js';
 import { mediaFor } from '../data/photoMedia.js';
 import ResponsiveImg from '../components/ResponsiveImg.vue';
