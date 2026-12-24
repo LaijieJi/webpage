@@ -1,20 +1,20 @@
 <template>
   <!-- An app: one thing per screen, swipe or arrow to the next. It ends. -->
-  <div class="feed" :class="`feed--${app}`" @keydown.esc="router.push('/')">
+  <div class="feed" :class="[`feed--${app}`, { 'feed--peek': peek }]" @keydown.esc="router.push('/')">
     <header class="feed__bar">
       <router-link v-slot="{ href, navigate }" to="/" custom><a class="feed__home" :href="href" @click="navigate"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Home</a></router-link>
       <h2 class="feed__app">{{ name }}</h2>
       <!-- where you are in it, as the item's number (the list itself tells a screen reader) -->
       <span v-if="where" class="feed__pos" aria-hidden="true">{{ where }}</span>
     </header>
-    <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey" @scroll.passive="onScroll" @wheel.passive="aim = null" @touchstart.passive="aim = null">
+    <ol class="feed__list" tabindex="0" :aria-label="`${name}, one at a time. Arrow keys move, Enter opens.`" @keydown="onKey" @scroll.passive="onScroll" @wheel="onWheel" @touchstart.passive="aim = null">
       <li v-if="app === 'books'" class="feed__item feed__profile" data-key="__shelf">
         <BooksShelf :rise="!item" @open="open($event, { key: '__shelf', to: '/books' })" />
       </li>
       <li v-for="(item, i) in items" :key="item.key" class="feed__item" :data-key="item.key">
         <article class="card">
           <picture v-if="item.image" class="card__image">
-            <source v-if="item.image.webp" type="image/webp" :srcset="item.image.webp" sizes="(max-width: 640px) 100vw, 360px" />
+            <source v-if="item.image.webp" type="image/webp" :srcset="item.image.webp" :sizes="item.image.sizes || '(max-width: 640px) 100vw, 360px'" />
             <img :src="item.image.src" alt="" :loading="i < 2 ? 'eager' : 'lazy'" decoding="async" />
           </picture>
           <FeedCover v-else-if="item.art" class="card__art" :art="item.art" />
@@ -36,18 +36,27 @@
         <a class="feed__end-out pill pill--solid" :href="list" @click="open($event, { key: '__end', to: list })">{{ END[app].out }}</a>
       </li>
     </ol>
+    <!-- until the first scroll of the visit (the list's own label tells a screen reader) -->
+    <Transition name="hint">
+      <p v-if="hint" class="feed__hint" aria-hidden="true"><span class="feed__hint-touch">Swipe up</span><span class="feed__hint-mouse">Scroll</span></p>
+    </Transition>
   </div>
 </template>
 
+<script>
+let scrolled = false; // this visit, in any app: the hint has done its job
+</script>
+
 <script setup>
-import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { APPS, feedItems } from '../../phone/apps.js';
 import BooksShelf from './BooksShelf.vue';
 // what the card's pill says it does: reading, or looking
 const ACTION = { books: 'Read', notes: 'Read', trips: 'See the photos', builds: 'See the project', me: 'Read more' };
 import FeedCover from './FeedCover.vue';
-import { usingKeyboard } from '../../phone/modality.js';
+import { hasActed } from '../../phone/modality.js';
+import { isNotch, notches } from '../../phone/wheel.js';
 
 const props = defineProps({ app: { type: String, required: true }, item: { type: String, default: '' } });
 const emit = defineEmits(['read']);
@@ -77,9 +86,23 @@ const where = computed(() => {
   return i >= 0 && i < items.value.length ? `${i + 1} of ${items.value.length}` : '';
 });
 function onScroll(e) {
-  at.value = Math.round(e.target.scrollTop / e.target.clientHeight);
+  // the last screen to have reached the middle (on a short window they differ in height)
+  const middle = e.target.scrollTop + e.target.clientHeight / 2;
+  at.value = Math.max(0, slots().findLastIndex((li) => li.offsetTop <= middle));
   if (at.value === aim) aim = null;
+  if (at.value > 0) { scrolled = true; hint.value = peek.value = false; }
 }
+
+// that there is more below: a word, and once the app has opened, the next
+// screen looks in for a moment
+const hint = ref(!props.item && !scrolled);
+const peek = ref(false);
+const timers = [];
+onMounted(() => {
+  if (!hint.value || reduced()) return;
+  timers.push(setTimeout(() => { peek.value = hint.value; }, 1000), setTimeout(() => { peek.value = false; }, 1600));
+});
+onBeforeUnmount(() => timers.forEach(clearTimeout));
 
 // a click opens the item by putting the phone down; a middle click or a
 // modified one keeps doing what links do
@@ -97,12 +120,23 @@ const listRef = () => document.querySelector(`.feed--${props.app} .feed__list`);
 // nothing in the list has been focused or scrolled yet
 const current = () => aim ?? (at.value || (document.activeElement?.closest?.('.feed__item') ? 0 : -1));
 
-function go(to) {
+// One notch of a mouse wheel, one screen: left to the browser, a few of them
+// fall short of the next screen and snap back. Everything else (a trackpad, a
+// zoom, a short window, which scrolls freely) is the browser's own scroll.
+const move = notches();
+function onWheel(e) {
+  if (e.ctrlKey || !isNotch(e) || getComputedStyle(listRef()).scrollSnapType === 'none') { aim = null; return; }
+  e.preventDefault();
+  const way = move(e);
+  if (way) go((aim ?? at.value) + way, false);
+}
+
+function go(to, focus = true) {
   const all = slots(), i = Math.max(0, Math.min(all.length - 1, to));
   aim = i;
   // only the list moves: scrollIntoView would also shift the scene around it
   listRef().scrollTo({ top: all[i].offsetTop, behavior: reduced() ? 'auto' : 'smooth' });
-  all[i].querySelector('a')?.focus({ preventScroll: true });
+  if (focus) all[i].querySelector('a')?.focus({ preventScroll: true });
 }
 
 // Escape closes the app, like the Home link
@@ -116,13 +150,13 @@ function onKey(e) {
 }
 
 // opened at an item (coming back from its page): straight to it; opened
-// fresh: focus the list, so a keyboard is already inside the app
+// fresh: focus the list, so a keyboard or a screen reader is already inside the app
 async function toItem() {
   await nextTick();
   const li = props.item && listRef()?.querySelector(`[data-key="${CSS.escape(props.item)}"]`);
   if (li) listRef().scrollTop = li.offsetTop;
   if (listRef()) onScroll({ target: listRef() });
-  if (!usingKeyboard()) return;
+  if (!hasActed()) return;
   (li ? li.querySelector('a') : listRef())?.focus({ preventScroll: true });
 }
 onMounted(toItem);
@@ -161,10 +195,10 @@ watch(() => props.item, toItem);
   position: absolute;
   inset: 0 0 -4cqw;
   z-index: -1;
-  background: linear-gradient(color-mix(in srgb, var(--bg) var(--bar-mix, 78%), transparent) 55%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--bg) var(--bar-mix, 78%), transparent) var(--bar-hold, 55%), transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  mask: linear-gradient(#000 60%, transparent);
+  mask: linear-gradient(#000 var(--bar-hold, 60%), transparent);
 }
 
 .feed__home {
@@ -246,8 +280,47 @@ watch(() => props.item, toItem);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: calc(var(--top) + 14cqw) 5.6cqw calc(var(--bottom) + 7cqw);
+  padding: calc(var(--top) + 14cqw) 5.6cqw calc(var(--bottom) + max(7cqw, 28px)); /* the hint fits under the words */
   overflow: hidden;
+}
+
+/* moved, not scrolled: the list stays where it is, and a real scroll can take over at any moment */
+.feed__item {
+  transition: translate 500ms var(--ease-out);
+}
+
+.feed--peek .feed__item {
+  translate: 0 -12%;
+}
+
+.feed__hint {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 calc(var(--bottom) + 0.4cqw);
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.8cqw 3cqw;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent); /* the photo looking in may be pale */
+  font: 600 max(12px, 3.4cqw)/1.3 var(--ios);
+  pointer-events: none;
+}
+
+.feed__hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .feed__hint-touch { display: inline; }
+  .feed__hint-mouse { display: none; }
+}
+
+.hint-leave-active {
+  transition: opacity 200ms var(--ease-out);
+}
+
+.hint-leave-to {
+  opacity: 0;
 }
 
 .card {
@@ -331,7 +404,7 @@ watch(() => props.item, toItem);
 }
 
 /* Trips: the photo, full bleed */
-.feed--trips { --bar-mix: 50%; }
+.feed--trips { --bar-hold: 78%; /* skies are pale: the bar's shade reaches past its words */ }
 .feed--trips .card__image {
   position: absolute;
   inset: 0;
@@ -340,7 +413,7 @@ watch(() => props.item, toItem);
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 40%, rgb(20 24 49 / 0.85)); /* night */
+  background: linear-gradient(transparent 35%, rgb(20 24 49 / 0.85) 80%); /* night */
 }
 
 /* Notes: text first, on paper; the cover above it */
@@ -424,6 +497,24 @@ watch(() => props.item, toItem);
 
 /* Books' profile: the shelf */
 .feed__profile { justify-content: center; }
+
+/* a short window (a phone on its side, a laptop zoomed in): a screen grows to
+   hold its words, and the list scrolls freely, so none of them are out of reach */
+@media (max-height: 560px) {
+  .feed__list {
+    scroll-snap-type: none;
+  }
+
+  .feed__item {
+    height: auto;
+    min-height: 100%;
+  }
+
+  /* the words take up most of the photo here */
+  .feed--trips .card__image::after {
+    background: rgb(20 24 49 / 0.72); /* night */
+  }
+}
 
 /* the end: it says so, and lets you go, in the app's own colours (its bar fades from them) */
 .feed__end {

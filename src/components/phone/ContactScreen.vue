@@ -1,7 +1,7 @@
 <template>
   <!-- How to reach him, as an iPhone contact card: his monogram and name, a
        row of ways to reach him, his email. The line keeps Valencia's hours. -->
-  <div class="contact-screen" @keydown.esc="router.push('/')">
+  <div ref="el" class="contact-screen" role="group" aria-label="Contact" tabindex="-1" @keydown.esc="router.push('/')">
     <header class="contact-screen__bar">
       <router-link v-slot="{ href, navigate }" to="/" custom>
         <a class="contact-screen__back" :href="href" @click="navigate"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>Home</a>
@@ -40,11 +40,16 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 const router = useRouter(); // Escape closes it, like the Home link
 import { phoneLine } from '../../data/phone.js';
+import { hasActed } from '../../phone/modality.js';
 // his avatar: a penguin from behind, walking off towards the mountains
 import avatar from '../../assets/media/avatar.svg';
 
 const line = ref(phoneLine(new Date('2026-01-01T12:00:00Z')));
-onMounted(() => { line.value = phoneLine(new Date()); });
+const el = ref(null);
+onMounted(() => {
+  line.value = phoneLine(new Date());
+  if (hasActed()) el.value.focus({ preventScroll: true });
+});
 
 const ACTIONS = [
   { label: 'Mail', href: 'mailto:contact@laijie.dev', icon: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.8 7.2l8.2 6 8.2-6"/>' },
@@ -63,6 +68,10 @@ const ACTIONS = [
   color: var(--ink);
   font-family: var(--ios);
   overflow-y: auto;
+}
+
+.contact-screen:focus {
+  outline: none; /* a place to start from, not a control */
 }
 
 .contact-screen__bar {

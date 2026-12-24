@@ -15,6 +15,11 @@
     <div ref="el" class="reading__page">
       <slot />
     </div>
+    <footer class="reading__foot">
+      <nav class="reading__foot-in" aria-label="All sections">
+        <router-link v-for="a in APPS" :key="a.id" class="reading__section link" :to="a.list">{{ a.name }}</router-link>
+      </nav>
+    </footer>
   </div>
 </template>
 
@@ -22,7 +27,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { stage, begin } from '../phone/timeline.js';
-import { pickUpTarget, appOf } from '../phone/apps.js';
+import { APPS, pickUpTarget, appOf } from '../phone/apps.js';
 import avatar from '../assets/media/avatar-small.svg';
 
 const el = ref(null);
@@ -154,6 +159,31 @@ onMounted(async () => {
   max-width: 1100px;
   margin: 0 auto;
   padding: 40px clamp(20px, 5vw, 56px) 96px;
+}
+
+/* the rest of the site, from any page, as the bar at the top is set */
+.reading__foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  --gutter: clamp(20px, 5vw, 56px);
+  width: min(100% - 2 * var(--gutter), 1100px - 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 12px 0 32px;
+  border-top: 1px solid var(--line);
+}
+
+.reading__section {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 24px;
+  font: 400 15px/1 var(--font-sans);
+}
+
+.reading__section[aria-current='page'] {
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .reading__page :deep(h1:focus) {

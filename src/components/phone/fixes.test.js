@@ -50,9 +50,9 @@ test('the house is gone from the code too', () => {
   expect(read('src/components/panels/LifeRoute.vue')).not.toMatch(/panel/);
 });
 
-test('opening a feed moves focus only for someone on the keyboard (no ring after a reload or a click)', () => {
+test('opening a feed takes the focus in, but not on a page that has just loaded (no ring out of nowhere)', () => {
   const v = read('src/components/phone/AppFeed.vue');
-  expect(v).toMatch(/if \(!usingKeyboard\(\)\) return;/);
+  expect(v).toMatch(/if \(!hasActed\(\)\) return;/);
 });
 
 test("a feed's last screen wears its own app's colours, so the bar over it matches", () => {

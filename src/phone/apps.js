@@ -54,7 +54,8 @@ const FEEDS = {
       lede: asSentence(e.frontmatter.excerpt),
       to: tripPath(e.slug),
       date: when(e.frontmatter.date),
-      image: { src: m.image, webp: m.webp, ratio: m.ratio }
+      // it fills the screen's height, so it is drawn about 1.5 times as wide as that
+      image: { src: m.image, webp: m.webp, ratio: m.ratio, sizes: '150vh' }
     };
   }),
   builds: () => projects.map((p) => ({

@@ -1,5 +1,5 @@
 <template>
-  <!-- His hand holding his phone over his desk. Only the phone's screen is
+  <!-- His phone, over his desk. Only the phone's screen is
        content; the rest is decoration, hidden from screen readers. On a
        phone, the drawing goes and the visitor's own phone is the screen. -->
   <div ref="root" class="scene" :data-light="light">
@@ -7,7 +7,6 @@
       <DeskArt :light="light" />
     </div>
     <div ref="held" class="scene__held">
-      <HandArt part="back" />
       <div class="phone">
         <div ref="screen" class="phone__screen" :class="`phone__screen--${tone}`">
           <slot name="screen" />
@@ -25,7 +24,6 @@
           <span class="home-bar" aria-hidden="true"></span>
         </div>
       </div>
-      <HandArt part="front" />
     </div>
   </div>
 </template>
@@ -36,7 +34,6 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 // light: white chrome over a dark screen; dark: black over a light one
 defineProps({ tone: { type: String, default: 'light' } });
 import DeskArt from './DeskArt.vue';
-import HandArt from './HandArt.vue';
 import { lightAt } from '../../data/phone.js';
 
 
@@ -68,7 +65,7 @@ function parts() {
 defineExpose({ parts });
 
 // near things on the desk drift a little more than far ones as the pointer
-// moves; the hand and its phone stay still
+// moves; the phone stays still
 let raf = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0;
 const onMove = (e) => {
   if (e.pointerType === 'touch') return; // a tap is not a glance around
@@ -108,20 +105,6 @@ onBeforeUnmount(() => clearInterval(tickClock));
   background: #e6d6b5;
 }
 
-/* his hand in the room's light, as the desk's (DeskArt .light): warmer at
-   dusk, and at night mostly dark */
-.scene :deep(.hand) {
-  transition: filter 0.8s ease;
-}
-
-.scene[data-light='evening'] :deep(.hand) {
-  filter: brightness(0.86) saturate(0.92);
-}
-
-.scene[data-light='night'] :deep(.hand) {
-  filter: brightness(0.55) saturate(1.1);
-}
-
 .scene__art {
   position: absolute;
   inset: 0;
@@ -139,12 +122,13 @@ onBeforeUnmount(() => clearInterval(tickClock));
 .scene :deep(.layer[data-depth='4']),
 .scene :deep(.layer[data-depth='5']) { filter: blur(7px); }
 
-/* the phone, held a little below the middle, the arm leaving at the bottom right */
+/* the phone */
 .scene__held {
   position: absolute;
   left: 50%;
-  top: 4.5vh;
-  height: min(88vh, 840px);
+  inset-block: 0;
+  margin-block: auto;
+  height: min(94vh, 920px);
   aspect-ratio: 300 / 650;
   transform: translateX(-50%); /* upright: easy to read */
   will-change: transform, opacity, filter;
@@ -249,11 +233,26 @@ onBeforeUnmount(() => clearInterval(tickClock));
   transition: background-color 0.3s;
 }
 
+/* room beside it: his name and the invitation on the left (HomeView's .site-line) */
+@media (min-width: 700px) and (min-height: 561px) and (min-aspect-ratio: 1/1) {
+  .scene__held {
+    left: 68%;
+  }
+}
+
+/* upright, like a tablet: the card is under the phone, not over its dock */
+@media (min-width: 641px) and (min-height: 561px) and (max-aspect-ratio: 9999/10000), (min-width: 641px) and (max-width: 699px) and (min-height: 561px) {
+  .scene__held {
+    inset-block: 16px 236px;
+    height: auto;
+    max-height: 920px;
+  }
+}
+
 /* a phone, or a screen too short for the drawing (a laptop zoomed in): no
    drawing, the visitor's screen is the phone's screen */
 @media (max-width: 640px), (max-height: 560px) {
-  .scene__art,
-  .scene :deep(.hand) {
+  .scene__art {
     display: none;
   }
 
@@ -272,6 +271,7 @@ onBeforeUnmount(() => clearInterval(tickClock));
   }
 
   .phone__screen {
+    margin: 0 auto;
     border-radius: 0;
     clip-path: none;
     overflow-y: auto; /* what does not fit scrolls, never clipped */
@@ -283,6 +283,17 @@ onBeforeUnmount(() => clearInterval(tickClock));
   .status,
   .home-bar {
     display: none;
+  }
+}
+
+/* short and wide: everything on the screen is sized by its width, so it stays a phone's */
+@media (max-height: 560px) {
+  .scene {
+    background: var(--night);
+  }
+
+  .phone__screen {
+    max-width: 420px;
   }
 }
 </style>

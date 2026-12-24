@@ -70,3 +70,8 @@ test('the books rise the first time the shelf is seen, and only then', async () 
   expect(await rises('')).toBe(true);
   expect(await rises('')).toBe(false);
 });
+
+test('a feed opened fresh says it scrolls; one opened at an item does not', async () => {
+  expect(await render(AppFeed, { app: 'trips' })).toContain('feed__hint');
+  expect(await render(AppFeed, { app: 'trips', item: feedItems('trips')[1].key })).not.toContain('feed__hint');
+});

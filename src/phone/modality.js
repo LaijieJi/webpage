@@ -1,9 +1,9 @@
-// Was the last thing the visitor did a key press (rather than a click or a tap)?
-// Focus is moved for keyboard and screen reader users; a reload or a click
-// leaves it where it is, so no focus ring appears out of nowhere.
-let keyboard = false;
+// Has the visitor done anything yet? Opening or closing an app moves the focus
+// with it, for keyboards and screen readers (whose click may come with no key or
+// pointer event). Not on a page that has just loaded: there the browser would
+// draw a focus ring out of nowhere. After a click or a tap it draws none.
+let acted = false;
 if (typeof document !== 'undefined') {
-  document.addEventListener('keydown', () => { keyboard = true; }, true);
-  document.addEventListener('pointerdown', () => { keyboard = false; }, true);
+  for (const type of ['keydown', 'pointerdown', 'click']) document.addEventListener(type, () => { acted = true; }, true);
 }
-export const usingKeyboard = () => keyboard;
+export const hasActed = () => acted;

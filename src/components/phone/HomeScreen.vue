@@ -56,7 +56,7 @@ import { useRouter } from 'vue-router';
 import { APPS } from '../../phone/apps.js';
 import { wallpaperImg } from '../../data/media.js';
 import { readingList } from '../../data/books.js';
-import { usingKeyboard } from '../../phone/modality.js';
+import { hasActed } from '../../phone/modality.js';
 import WeatherWidget from './WeatherWidget.vue';
 import face from '../../assets/media/avatar-small.svg';
 import TripWidget from './TripWidget.vue';
@@ -66,10 +66,11 @@ const router = useRouter();
 const DOCK = APPS.filter((a) => a.id === 'me' || a.id === 'contact');
 const GRID = APPS.filter((a) => !DOCK.includes(a));
 onMounted(() => {
-  // back from an app: focus stays where you were, on that app's icon
-  const from = router.options.history.state?.back;
-  const app = typeof from === 'string' && new URLSearchParams(from.split('?')[1] || '').get('app');
-  if (app && usingKeyboard()) document.querySelector(`.app-icon[data-app="${app}"]`)?.focus({ preventScroll: true });
+  // back from an app: focus stays where you were, on that app's icon (the
+  // browser's Back leaves the app ahead in the history, the Home link behind)
+  const { back, forward } = router.options.history.state || {};
+  const app = [forward, back].map((from) => typeof from === 'string' && new URLSearchParams(from.split('?')[1] || '').get('app')).find(Boolean);
+  if (app && hasActed()) document.querySelector(`.app-icon[data-app="${app}"]`)?.focus({ preventScroll: true });
 });
 </script>
 
@@ -81,6 +82,7 @@ onMounted(() => {
   background: var(--navy);
   color: #fff;
   font-family: var(--ios);
+  --focus: #fff;
 }
 
 .home-screen__wall,
@@ -189,11 +191,16 @@ onMounted(() => {
   margin: 0 0 6cqw;
 }
 
-/* the grid: four across, as on an iPhone */
+/* the grid: four across, as on an iPhone; on the widgets' dark glass, so the
+   names read over the pale sky */
 .home-screen__apps {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 3.4cqw 0;
+  border-radius: 5.6cqw;
+  background: rgb(16 26 46 / 0.5);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6cqw 0;
@@ -307,18 +314,23 @@ onMounted(() => {
     padding-top: calc(var(--top) + 6cqw);
   }
 
-  /* the line with his name sits at the foot here: no dock, its two apps are one more row */
+  /* the line with his name sits at the foot here: no dock, its two apps are one more row of the same tray */
+  .home-screen__apps {
+    padding-bottom: 2.6cqw;
+    border-radius: 5.6cqw 5.6cqw 0 0;
+  }
+
   .dock {
     position: static;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    margin-top: 6cqw;
-    padding: 0;
+    margin-top: 0;
+    padding: 2.6cqw 0 3.4cqw;
     gap: 0;
-    border-radius: 0;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    border-radius: 0 0 5.6cqw 5.6cqw;
+    background: rgb(16 26 46 / 0.5);
+    backdrop-filter: blur(24px) saturate(1.6);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
     box-shadow: none;
   }
 
@@ -328,6 +340,21 @@ onMounted(() => {
     height: auto;
     overflow: visible;
     clip-path: none;
+  }
+}
+
+/* a short phone: the apps before the reading widget, or the line below covers them */
+@media (max-width: 640px) and (min-height: 561px) and (max-height: 840px), (min-width: 481px) and (max-width: 640px) and (min-height: 561px) {
+  .widget {
+    display: none;
+  }
+}
+
+/* shorter still for its width, everything on it being as wide as it is: the apps alone */
+@media (max-width: 640px) and (min-height: 561px) and (max-height: 600px),
+  (min-width: 481px) and (max-width: 640px) and (min-height: 561px) and (max-height: 900px) {
+  .widgets {
+    display: none;
   }
 }
 </style>
