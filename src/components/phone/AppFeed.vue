@@ -134,6 +134,14 @@ function onWheel(e) {
   if (way) go((aim ?? at.value) + way, false);
 }
 
+// a wheel over the bar at the foot, which lies over the list: one screen a gesture
+let nudged = -Infinity;
+function nudge(e) {
+  if (e.timeStamp - nudged > 200 && Math.abs(e.deltaY) > 1) go((aim ?? at.value) + Math.sign(e.deltaY), false);
+  nudged = e.timeStamp;
+}
+defineExpose({ nudge });
+
 function go(to, focus = true) {
   const all = slots(), i = Math.max(0, Math.min(all.length - 1, to));
   aim = i;

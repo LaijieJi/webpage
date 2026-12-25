@@ -45,6 +45,7 @@
 <script setup>
 import { TRIP_ON_PHONE } from '../data/media.js';
 import { computed } from 'vue';
+import { useHead } from '@unhead/vue';
 import { useRoute } from 'vue-router';
 import entries, { getPhotoEntryBySlug } from '../data/photography.js';
 import ResponsiveImg from '../components/ResponsiveImg.vue';
@@ -100,6 +101,13 @@ if (entry.value) {
     ]
   });
 }
+// the paper takes a little of the photo's colour, no darker than the site's own, so
+// every text on it keeps its contrast; on the root, so it reaches the window's edges
+if (media.value.hue) {
+  const tint = `color-mix(in oklab, var(--foam) 74%, oklch(0.93 0.055 ${media.value.hue}))`;
+  useHead({ htmlAttrs: { style: `--paper: ${tint}; --panel-paper: ${tint}; --mat: ${tint}` } });
+}
+
 const igHref = computed(() => {
   const id = entry.value?.frontmatter?.instagramPostId;
   return id ? `https://www.instagram.com/p/${id}/` : null;

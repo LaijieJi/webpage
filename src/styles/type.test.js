@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const root = path.resolve(__dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const exists = (f) => fs.existsSync(path.join(root, f));
 const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 
 test('no pixel font anywhere', () => {
@@ -30,9 +31,12 @@ test('hover effects only where there is a mouse: a tap must not leave them stuck
 });
 
 test('the new type: Literata to read, Schibsted Grotesk for the rest', () => {
-  const html = read('index.html');
-  expect(html).toContain('Literata');
-  expect(html).toContain('Schibsted+Grotesk');
+  const css = read('src/styles/fonts.css'), html = read('index.html');
+  expect(css).toContain("'Literata'");
+  expect(css).toContain("'Schibsted Grotesk'");
+  // from this site, and every file is there
+  expect(html + css).not.toMatch(/fonts\.(googleapis|gstatic)/);
+  for (const [, file] of (html + css).matchAll(/(\/fonts\/[\w-]+\.woff2)/g)) expect(exists(`public${file}`), file).toBe(true);
   const files = ['index.html', ...walk('src').filter((f) => /\.(vue|css|js)$/.test(f) && !f.endsWith('.test.js'))];
   expect(files.filter((f) => /Newsreader|Spline Sans Mono|Spline\+Sans\+Mono/.test(read(f)))).toEqual([]);
 });

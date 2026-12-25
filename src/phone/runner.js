@@ -28,7 +28,8 @@ function lean(laptop) {
 }
 
 // Put the phone down, then `navigate()` (resolves to the page element) and bring the page in.
-export async function playPutDown(parts, steps, { mobile, reduced, navigate, alive = () => true }) {
+// `photo` (flight.js), if one has left the phone, lands on the page's own ([data-hero]).
+export async function playPutDown(parts, steps, { mobile, reduced, navigate, photo, alive = () => true }) {
   const s = named(steps), anims = [];
   if (s['screen-off']) {
     anims.push(play(parts.screen, [SCREEN_ON, SCREEN_OFF], s['screen-off'], OUT));
@@ -46,15 +47,16 @@ export async function playPutDown(parts, steps, { mobile, reduced, navigate, ali
   // on a phone there is no desk to look at: the page follows the screen going off
   const at = mobile && s['screen-off'] ? s['screen-off'].at + s['screen-off'].ms : page.at;
   await wait(at);
-  if (!alive()) return finish(anims); // Back was pressed: stay where the visitor went
+  if (!alive()) { photo?.drop(); return finish(anims); } // Back was pressed: stay where the visitor went
   // a page that fails to load gives the phone back, not an empty desk
-  const el = await navigate().catch((e) => { finish(anims); throw e; });
+  const el = await navigate().catch((e) => { photo?.drop(); finish(anims); throw e; });
   if (el) el.style.opacity = '0'; // unseen until its photo is ready, held on the laptop meanwhile
   await pictured(el);
+  const landing = el?.querySelector('[data-hero]');
   const frames = reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }];
   const pageIn = el?.animate(frames, { duration: page.ms, easing: OUT, fill: 'both' });
   if (el) el.style.opacity = '';
-  await wait(page.ms);
+  await Promise.all([wait(page.ms), photo?.land(landing)]);
   pageIn?.cancel();
   finish(anims);
 }

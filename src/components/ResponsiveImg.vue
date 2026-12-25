@@ -6,6 +6,7 @@
       :alt="alt"
       :loading="eager || priority ? 'eager' : 'lazy'"
       :fetchpriority="priority ? 'high' : undefined"
+      :data-hero="priority ? '' : undefined"
       decoding="async"
       :style="imgStyle"
     />

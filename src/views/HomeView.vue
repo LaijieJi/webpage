@@ -2,11 +2,13 @@
   <!-- His phone, held over his desk: the apps are his content, every feed
        ends. Under it, the same site as a plain line, for anyone who would
        rather not scroll at all. -->
-  <PhoneScene ref="scene" :tone="tone">
+  <PhoneScene ref="scene" :tone="tone" :open="Boolean(app)" @grab="grab" @nudge="feed?.nudge($event)">
     <template #screen>
+      <!-- what is behind an app while it is being swiped away -->
+      <HomeScreen v-if="lifted && app" inert />
       <!-- an app grows out of its icon and goes back into it, as on an iPhone -->
       <Transition :css="false" @leave="onLeave" @enter="onEnter">
-        <AppFeed v-if="app && app !== 'contact'" :key="app" :app="app" :item="item" @read="read" />
+        <AppFeed v-if="app && app !== 'contact'" ref="feed" :key="app" :app="app" :item="item" @read="read" />
         <ContactScreen v-else-if="app === 'contact'" />
         <HomeScreen v-else />
       </Transition>
@@ -31,7 +33,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, nextTick } from 'vue';
+import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter, loadRouteLocation } from 'vue-router';
 import { useHead } from '@unhead/vue';
 import { loadEntry } from '../router.js';
@@ -46,11 +48,14 @@ import { postPath, tripPath } from '../data/paths.js';
 import { dateShort } from '../data/dates.js';
 import { stage, begin, end, alive, putDown, pickUp } from '../phone/timeline.js';
 import { playPutDown, playPickUp } from '../phone/runner.js';
+import { follow, fingerAt, goesHome, speed, spring } from '../phone/swipe.js';
+import { takeOff } from '../phone/flight.js';
+import { wakeUp } from '../phone/wake.js';
 import { useSeo, pageUrl, OG_IMAGE, PERSON } from '../composables/useSeo.js';
 
 const route = useRoute();
 const router = useRouter();
-const scene = ref(null);
+const scene = ref(null), feed = ref(null);
 // the prerendered page is the home screen; an app in the URL opens once the
 // page is running, so the first render always matches it
 const mounted = ref(false);
@@ -101,11 +106,23 @@ function onEnter(el, done) {
   const home = grows ? out.el : el, win = grows ? el : out.el;
   const tile = home.querySelector(`.app-icon[data-app="${appOf(win)}"] .app-icon__tile`);
   if (!tile) return finish();
+  win.style.transform = ''; // measured where it belongs, not where a swipe has it
   const box = win.getBoundingClientRect(), r = tile.getBoundingClientRect();
   const s = r.width / box.width, W = box.width, H = box.height;
   const at = `translate(${r.left + r.width / 2 - (box.left + W / 2)}px, ${r.top + r.height / 2 - (box.top + H / 2)}px) scale(${s})`;
   const icon = `inset(${(H - W) / 2}px 0 round ${W * 0.24}px)`, full = 'inset(0px 0px round 0px)';
   const origin = `${r.left + r.width / 2 - box.left}px ${r.top + r.height / 2 - box.top}px`;
+  if (!grows && swiped) {
+    const { at, v } = swiped; letGo();
+    const to = { x: r.left + r.width / 2 - (box.left + W / 2), y: r.top + r.height / 2 - (box.top + H / 2), s };
+    home.style.transformOrigin = origin;
+    const land = win.animate(spring(at, to, v, 460).map((f) => {
+      const k = Math.min(1, Math.max(0, (at.s - f.s) / (at.s - to.s)));
+      return { ...drawn(f, H, W, k), opacity: k < 0.85 ? 1 : (1 - k) / 0.15 };
+    }), { duration: 460, fill: 'forwards' });
+    home.animate([behindAt(at.p), behindAt(1)], { duration: 460, easing: IOS });
+    return land.finished.then(finish, finish).then(() => { home.style.transformOrigin = ''; });
+  }
   // from wherever the home screen is now: it may still be settling from the last app
   const { transform, filter } = getComputedStyle(home);
   const now = { transform, filter: filter === 'none' ? 'brightness(1)' : filter };
@@ -127,6 +144,75 @@ function onEnter(el, done) {
     if (grows) { a.cancel(); win.style.zIndex = ''; }
   });
 }
+
+// Swiping an app away by the bar at its foot. While the finger is down the app is
+// the finger's; let go, it flies into its icon (onEnter above) or springs open again.
+const lifted = ref(false);
+let swiped = null; // { at, v }: where the finger has it, and its speed
+let drag = null, back = null;
+const behindAt = (p) => ({ transform: `scale(${1.1 - 0.1 * p})`, filter: `brightness(${0.6 + 0.4 * p})` });
+// k: from the screen's shape (0) to its icon's (1)
+const drawn = ({ x, y, s }, H, W, k = 0) => ({
+  transform: `translate(${x}px, ${y}px) scale(${s})`,
+  clipPath: `inset(${((H - W) / 2) * k}px 0px round ${W * (0.106 * Math.min(1, (1 - s) * 20) * (1 - k) + 0.24 * k)}px)`
+});
+function letGo() {
+  drag?.abort(); drag = null;
+  back?.forEach((a) => a.cancel()); back = null;
+  swiped = null;
+  lifted.value = false;
+}
+onBeforeUnmount(letGo);
+
+function grab(e) {
+  const win = scene.value.parts().screen.querySelector('.feed, .contact-screen');
+  if (e.button || drag || opening || !win || !app.value || stage.mode !== 'idle') return;
+  const zone = e.currentTarget, H = win.offsetHeight, W = win.offsetWidth;
+  const behind = () => scene.value.parts().screen.querySelector('.home-screen');
+  let x0 = e.clientX, y0 = e.clientY, moved = false;
+  const samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
+  if (back) { // caught on its way back: from right there
+    const m = new DOMMatrix(getComputedStyle(win).transform), finger = fingerAt({ x: m.e, s: m.a }, H);
+    x0 -= finger.dx; y0 -= finger.dy; moved = true;
+    back.forEach((a) => a.cancel()); back = null;
+  }
+  drag = new AbortController();
+  const on = { signal: drag.signal };
+  zone.setPointerCapture(e.pointerId);
+  const put = (ev) => {
+    const at = follow(ev.clientX - x0, ev.clientY - y0, H);
+    swiped = { at, v: { x: 0, y: 0 } };
+    Object.assign(win.style, drawn(at, H, W), { zIndex: 1 });
+    Object.assign(behind()?.style || {}, behindAt(at.p));
+  };
+  if (moved) put(e);
+  zone.addEventListener('pointermove', (ev) => {
+    if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+    moved = lifted.value = true;
+    samples.push({ t: ev.timeStamp, x: ev.clientX, y: ev.clientY });
+    put(ev);
+  }, on);
+  const up = (ev) => {
+    drag.abort(); drag = null;
+    if (!moved) { if (ev.type === 'pointerup') router.push('/'); return; } // a click on the bar
+    const at = swiped.at, v = speed(samples, ev.timeStamp);
+    if (ev.type === 'pointerup' && goesHome(ev.clientY - y0, H, v.y)) {
+      swiped = { at, v };
+      return router.push('/');
+    }
+    const frames = reduced() ? [at, { x: 0, y: 0, s: 1 }] : spring(at, { x: 0, y: 0, s: 1 }, v, 380);
+    const ms = reduced() ? 1 : 380;
+    Object.assign(win.style, { transform: '', clipPath: '' });
+    swiped = null;
+    back = [win.animate(frames.map((f) => drawn(f, H, W)), { duration: ms })];
+    if (behind()) back.push(behind().animate([behindAt(at.p), behindAt(0)], { duration: ms, easing: 'ease-out', fill: 'forwards' }));
+    const mine = back;
+    back[0].finished.then(() => { if (back === mine) { letGo(); win.style.zIndex = ''; } }, () => {});
+  };
+  zone.addEventListener('pointerup', up, on);
+  zone.addEventListener('pointercancel', up, on);
+}
+
 const mobile = () => !matchMedia('(min-width: 641px) and (min-height: 561px)').matches;
 
 // Opening something to read it: put the phone down on the way. The URL first
@@ -134,6 +220,10 @@ const mobile = () => !matchMedia('(min-width: 641px) and (min-height: 561px)').m
 async function read(target) {
   const token = begin('down');
   if (!token) return; // one at a time
+  // a trip's photo or a book's cover goes with you to the page
+  const { screen } = scene.value.parts();
+  const img = ['trips', 'books'].includes(app.value) && !reduced() && screen.querySelector(`[data-key="${CSS.escape(target.key)}"] .card__image img`);
+  const photo = img && img.complete && img.naturalWidth ? takeOff(img, app.value === 'trips' && !mobile() ? screen.offsetWidth * 0.106 : 0) : null;
   try {
     stage.expect = '/';
     await router.replace({ query: { ...(app.value && { app: app.value }), item: target.key } });
@@ -143,7 +233,8 @@ async function read(target) {
     // ends; if it fails here, the navigation itself tries again and says so
     loadRouteLocation(to).catch(() => {});
     loadEntry(to);
-    await playPutDown(scene.value.parts(), putDown({ repeat: stage.puts > 0, reduced: reduced() }), {
+    await playPutDown(scene.value.parts(), putDown({ repeat: stage.puts > 0 || Boolean(photo), reduced: reduced() }), { // following a photo, no pause on the desk
+      photo,
       mobile: mobile(),
       reduced: reduced(),
       alive: () => alive(token),
@@ -154,14 +245,23 @@ async function read(target) {
       }
     });
     if (alive(token)) stage.puts++;
+  } catch (e) {
+    photo?.drop();
+    throw e;
   } finally {
     end(token);
   }
 }
 
+// the phone has woken up (HomeScreen.vue), or an app is open already
+let waking = 0;
+watch(app, wakeUp);
+onBeforeUnmount(() => { clearTimeout(waking); wakeUp(); });
+
 // Picked up from a page (ReadingLayout began it): play it, then go back to the phone.
 onMounted(async () => {
   stage.plain = false; // on the phone again
+  waking = setTimeout(wakeUp, 1400);
   mounted.value = true;
   await nextTick(); // the screen shows the app before the phone comes up
   requestAnimationFrame(() => { animating.value = true; });
@@ -338,6 +438,14 @@ useHead({ title: computed(() => (app.value ? `${APPS.find((a) => a.id === app.va
     border: solid currentColor;
     border-width: 2px 2px 0 0;
     rotate: 45deg;
+  }
+}
+
+/* an icon's menu has the whole screen too */
+@media (max-width: 640px), (max-height: 560px) {
+  .scene:has(.app-menu) ~ .site-line {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 

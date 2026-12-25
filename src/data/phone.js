@@ -2,6 +2,9 @@
 // and late at night the card says I'll answer in the morning.
 const hourIn = (date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: 'numeric', hourCycle: 'h23' }).format(date));
 
+// the time on his phone, the way an iPhone shows it (9:41)
+export const phoneTime = (date) => date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Madrid' });
+
 export const phoneAwake = (date) => { const h = hourIn(date); return h >= 8 && h < 23; };
 
 export const phoneLine = (date) => (phoneAwake(date)

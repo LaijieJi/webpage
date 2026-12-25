@@ -414,15 +414,15 @@ defs_all = f'''
 
 layers = []
 for i in range(6):
-    layers.append(f'    <svg class="layer" data-depth="{i}" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">\n      ' + '\n      '.join(out[i]) + '\n    </svg>')
+    layers.append(f'    <div class="drift" data-depth="{i}"><svg class="layer" data-depth="{i}" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">\n      ' + '\n      '.join(out[i]) + '\n    </svg></div>')
     if i == 1:
         layers.append('    <div class="haze"></div>')
 # the hour's light over the whole desk, then what stays lit at night: the
 # laptop's screen and the pool it throws (on the laptop's depth, so it moves with it)
 layers.append('    <div class="light"></div>')
-layers.append(f'    <svg class="layer glow" data-depth="4" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">\n      '
+layers.append(f'    <div class="drift" data-depth="4"><svg class="layer glow" data-depth="4" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">\n      '
               + f'<ellipse cx="{glow_c[0]:.1f}" cy="{glow_c[1]:.1f}" rx="420" ry="190" fill="url(#nightglow)"/>\n      '
-              + '\n      '.join(screen_parts) + '\n    </svg>')
+              + '\n      '.join(screen_parts) + '\n    </svg></div>')
 
 vue = f'''<template>
   <!-- His desk, drawn from his photo: the cream wall with daylight from the
@@ -464,7 +464,14 @@ defineProps({{ light: {{ type: String, default: 'morning' }} }});
   inset: -4%;
   width: 108%;
   height: 108%;
-  will-change: transform, filter;
+}}
+
+/* what the pointer moves: a layer of its own around the blurred drawing, so the
+   blur is painted once and slid about, not worked out again on every frame */
+.drift {{
+  position: absolute;
+  inset: 0;
+  will-change: translate;
 }}
 
 .haze {{

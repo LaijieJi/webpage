@@ -16,7 +16,7 @@
 
         <!-- the facts beside the text: on phones they come first, in one short block -->
         <aside class="panel-side post__facts" aria-label="About this entry">
-          <img v-if="cover" class="post__cover" :src="cover" :alt="`Cover of ${cardTitle(post)}`" width="112" height="168" />
+          <img v-if="cover" class="post__cover" data-hero :src="cover" :alt="`Cover of ${cardTitle(post)}`" width="112" height="168" />
           <p class="post__fact-lines">
             <span><time :datetime="isoDate">{{ cardStamp(post) }}</time></span>
             <span>{{ post.readingTime }} min read</span>

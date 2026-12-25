@@ -21,7 +21,8 @@
               <svg viewBox="0 0 27 13" class="status__battery"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity="0.4" /><rect x="2" y="2" width="17" height="9" rx="2.2" /><path d="M25 4.5v4a2.2 2.2 0 0 0 0-4z" opacity="0.4" /></svg>
             </span>
           </div>
-          <span class="home-bar" aria-hidden="true"></span>
+          <!-- with an app open, swiping up from here (or clicking it) goes home; its Home link does the same -->
+          <div class="home-bar" :class="{ 'home-bar--live': open }" aria-hidden="true" @pointerdown="$emit('grab', $event)" @wheel.passive="$emit('nudge', $event)"></div>
         </div>
       </div>
     </div>
@@ -29,12 +30,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 
 // light: white chrome over a dark screen; dark: black over a light one
-defineProps({ tone: { type: String, default: 'light' } });
+const props = defineProps({ tone: { type: String, default: 'light' }, open: { type: Boolean, default: false } }); // open: an app is
+defineEmits(['grab', 'nudge']);
 import DeskArt from './DeskArt.vue';
-import { lightAt } from '../../data/phone.js';
+import { lightAt, phoneTime } from '../../data/phone.js';
 
 
 const root = ref(null), held = ref(null), screen = ref(null);
@@ -65,34 +67,39 @@ function parts() {
 defineExpose({ parts });
 
 // near things on the desk drift a little more than far ones as the pointer
-// moves; the phone stays still
-let raf = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0;
+// moves; the phone turns a degree or two to face it. With an app open it lies flat (lean: 0), so it reads as it should
+let raf = 0, tx = 0, ty = 0, x = 0, y = 0, lean = 0, last = 0, drifts = [];
+const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
 const onMove = (e) => {
   if (e.pointerType === 'touch') return; // a tap is not a glance around
   tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
-  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  run();
 };
 function tick(now) {
   // the same glide at any refresh rate: 6% of the way every 60th of a second
   const k = 1 - 0.94 ** ((now - last) / (1000 / 60));
   last = now;
-  x += (tx - x) * k; y += (ty - y) * k;
-  const layers = root.value.querySelectorAll('.layer');
+  const flat = props.open ? 0 : 1;
+  x += (tx - x) * k; y += (ty - y) * k; lean += (flat - lean) * k;
   // by depth, so the night's glow layer moves with the laptop it lights
-  layers.forEach((l) => { const i = +l.dataset.depth; l.style.translate = `${(-x * (0.05 + i * 0.05) * 24).toFixed(2)}px ${(-y * (0.05 + i * 0.05) * 14).toFixed(2)}px`; });
+  drifts.forEach((l) => { const i = +l.dataset.depth; l.style.translate = `${(-x * (0.05 + i * 0.05) * 24).toFixed(2)}px ${(-y * (0.05 + i * 0.05) * 14).toFixed(2)}px`; });
+  const phone = held.value.firstElementChild;
+  phone.style.transform = lean < 0.005 ? '' : `perspective(1600px) rotateX(${(-y * 3 * lean).toFixed(3)}deg) rotateY(${(x * 4.5 * lean).toFixed(3)}deg)`;
   // settled: rest until the pointer moves again
-  raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(tick) : 0;
+  raf = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(flat - lean) > 0.0005 ? requestAnimationFrame(tick) : 0;
 }
 onMounted(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(min-width: 641px) and (min-height: 561px)').matches) return;
+  drifts = root.value.querySelectorAll('.drift');
   addEventListener('pointermove', onMove);
 });
+watch(() => props.open, () => { if (lean || raf) run(); });
 onBeforeUnmount(() => { cancelAnimationFrame(raf); removeEventListener('pointermove', onMove); });
 
 // the status bar's clock: his phone's time, the way an iPhone shows it (9:41)
 const time = ref('');
 let tickClock = 0;
-const setTime = () => { time.value = new Date().toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Madrid' }); };
+const setTime = () => { time.value = phoneTime(new Date()); };
 onMounted(() => { setTime(); tickClock = setInterval(setTime, 15000); });
 onBeforeUnmount(() => clearInterval(tickClock));
 </script>
@@ -218,9 +225,24 @@ onBeforeUnmount(() => clearInterval(tickClock));
   height: 3.2cqw !important;
 }
 
+/* what a finger can take hold of; the bar itself is drawn inside it */
 .home-bar {
   position: absolute;
   z-index: 5;
+  left: 50%;
+  bottom: 0;
+  width: 60cqw;
+  height: 7.5cqw;
+  translate: -50% 0;
+  pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.home-bar::after {
+  content: '';
+  position: absolute;
   left: 50%;
   bottom: 2cqw;
   width: 35cqw;
@@ -229,8 +251,22 @@ onBeforeUnmount(() => clearInterval(tickClock));
   border-radius: 999px;
   background: var(--chrome);
   opacity: 0.85;
-  pointer-events: none;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s, scale 0.2s var(--ease-out);
+}
+
+.home-bar--live {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.home-bar--live:active {
+  cursor: grabbing;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-bar--live:hover::after {
+    scale: 1.06 1.5;
+  }
 }
 
 /* room beside it: his name and the invitation on the left (HomeView's .site-line) */
@@ -276,13 +312,24 @@ onBeforeUnmount(() => clearInterval(tickClock));
     clip-path: none;
     overflow-y: auto; /* what does not fit scrolls, never clipped */
     --top: env(safe-area-inset-top, 0px);
-    --bottom: env(safe-area-inset-bottom, 0px);
+    --bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); /* room for the bar */
   }
 
-  /* the visitor's own phone draws its status bar and home indicator */
+  /* the visitor's own phone draws its status bar and its home indicator; an
+     open app has a bar of its own to swipe up from */
   .status,
-  .home-bar {
+  .home-bar:not(.home-bar--live) {
     display: none;
+  }
+
+  .home-bar {
+    bottom: env(safe-area-inset-bottom, 0px);
+    height: 30px;
+  }
+
+  .home-bar::after {
+    bottom: 8px;
+    height: 5px;
   }
 }
 

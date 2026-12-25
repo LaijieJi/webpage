@@ -4,6 +4,7 @@ import { onRoute } from './phone/timeline.js';
 import { warm } from './warm.js';
 import { morphTrips } from './tripMorph.js';
 import App from './App.vue';
+import './styles/fonts.css';
 import './styles/main.css';
 
 export const createApp = ViteSSG(App, { routes, scrollBehavior }, ({ router, isClient }) => {

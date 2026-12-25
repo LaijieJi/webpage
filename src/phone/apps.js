@@ -9,6 +9,7 @@ import projects from '../data/projects.json';
 import { CHAPTERS } from '../components/panels/life.js';
 import { munichImg } from '../data/media.js';
 import { PLACE_PHOTOS } from '../data/placePhotos.js';
+import { WAYS } from '../data/contact.js';
 
 // Covers for the notes, from each post itself: its photo, or its own facts drawn.
 const NOTE_COVERS = {
@@ -73,6 +74,20 @@ const FEEDS = {
 // What an app shows, newest first; every feed ends after its last item.
 export function feedItems(id) {
   return FEEDS[id] ? FEEDS[id]() : [];
+}
+
+// The menu under an app's icon: a few things in it, each opening the app there.
+const CUTS = {
+  books: ['Top rated', () => posts.filter(isBook).sort((a, b) => b.frontmatter.rating - a.frontmatter.rating).map(postItem)],
+  trips: ['Latest trips', FEEDS.trips],
+  notes: ['Latest notes', FEEDS.notes],
+  builds: ['Projects', FEEDS.builds],
+  me: ["Where I've lived", () => FEEDS.me().reverse()]
+};
+export function shortcuts(id) {
+  if (id === 'contact') return { label: 'Reach me', items: WAYS.map(({ label, href, out }) => ({ title: label, href, out })) };
+  const [label, items] = CUTS[id];
+  return { label, items: items().slice(0, 3).map(({ key, title, image }) => ({ title, image, to: { path: '/', query: { app: id, item: key } } })) };
 }
 
 // The app a page belongs to: where picking the phone up from it takes you.

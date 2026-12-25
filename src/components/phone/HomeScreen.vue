@@ -25,10 +25,15 @@
     </div>
     <nav class="tray" aria-label="Apps">
       <ul v-for="(row, r) in [GRID, DOCK]" :key="r" :class="r ? 'dock' : 'home-screen__apps'">
-        <li v-for="app in row" :key="app.id">
+        <li v-for="(app, i) in row" :key="app.id">
           <!-- custom: router-link ignores the query and would mark every app as the current page -->
           <router-link v-slot="{ href, navigate }" :to="{ path: '/', query: { app: app.id } }" custom>
-            <a class="app-icon" :data-app="app.id" :href="href" @click="navigate">
+            <a
+              class="app-icon" :data-app="app.id" :href="href" draggable="false" aria-haspopup="menu" :style="{ '--i': r * 4 + i }"
+              @click="menu ? $event.preventDefault() : navigate($event)"
+              @pointerdown="press($event, app)" @pointermove="drift" @pointerup="release" @pointercancel="release" @pointerleave="release"
+              @contextmenu.prevent="hold($event.currentTarget, app)"
+            >
               <span class="app-icon__tile" :class="`app-icon__tile--${app.id}`" aria-hidden="true">
                 <!-- Me is his own face; the others are Lucide icons (lucide-static 1.90.0, ISC licence, (c) Lucide Icons and Contributors) -->
                 <img v-if="app.id === 'me'" class="app-icon__face" :src="face" alt="" />
@@ -47,16 +52,28 @@
         </li>
       </ul>
     </nav>
+    <Transition name="menu">
+      <AppMenu v-if="menu" :key="menu.app.id" v-bind="menu" @close="closeMenu" />
+    </Transition>
+    <!-- the first time in a visit, the phone wakes up: its lock screen for a
+         moment, then the apps land (index.html starts it, before anything is painted) -->
+    <div class="lock" aria-hidden="true" @click="wakeUp">
+      <p class="lock__date">{{ lock.date }}</p>
+      <p class="lock__time">{{ lock.time }}</p>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { APPS } from '../../phone/apps.js';
 import { wallpaperImg } from '../../data/media.js';
 import { readingList } from '../../data/books.js';
 import { hasActed } from '../../phone/modality.js';
+import { wakeUp } from '../../phone/wake.js';
+import { phoneTime } from '../../data/phone.js';
+import AppMenu from './AppMenu.vue';
 import WeatherWidget from './WeatherWidget.vue';
 import face from '../../assets/media/avatar-small.svg';
 import TripWidget from './TripWidget.vue';
@@ -65,7 +82,32 @@ const router = useRouter();
 // the apps in the grid; the two that reach him, in the dock
 const DOCK = APPS.filter((a) => a.id === 'me' || a.id === 'contact');
 const GRID = APPS.filter((a) => !DOCK.includes(a));
+
+// an icon held for a moment opens its menu, and is not a tap any more
+const menu = ref(null); // { app, tile }
+let timer = 0, from = null;
+function hold(icon, app) {
+  release();
+  menu.value ||= { app, tile: icon.querySelector('.app-icon__tile') };
+}
+function press(e, app) {
+  if (e.button) return;
+  const icon = e.currentTarget;
+  from = { x: e.clientX, y: e.clientY };
+  timer = setTimeout(() => hold(icon, app), 450);
+}
+const drift = (e) => { if (timer && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10) release(); };
+const release = () => { clearTimeout(timer); timer = 0; };
+onBeforeUnmount(release);
+function closeMenu(back = true) {
+  if (back) menu.value?.tile.closest('a').focus({ preventScroll: true });
+  menu.value = null;
+}
+
+const lock = ref({ date: '', time: '' });
 onMounted(() => {
+  const now = new Date();
+  lock.value = { date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }), time: phoneTime(now) };
   // back from an app: focus stays where you were, on that app's icon (the
   // browser's Back leaves the app ahead in the history, the Home link behind)
   const { back, forward } = router.options.history.state || {};
@@ -207,6 +249,9 @@ onMounted(() => {
 }
 
 .app-icon {
+  -webkit-touch-callout: none; /* held, it opens our menu, not the browser's */
+  -webkit-user-select: none;
+  user-select: none;
   display: grid;
   justify-items: center;
   gap: 1.6cqw;
@@ -366,6 +411,88 @@ onMounted(() => {
   (min-width: 481px) and (max-width: 640px) and (min-height: 561px) and (max-height: 900px) {
   .widgets {
     display: none;
+  }
+}
+</style>
+
+<style>
+/* Waking up, once a visit: plain CSS from the first paint, over in 1.2 s with or
+   without the script. Unscoped: it is the whole phone that wakes. */
+.lock {
+  display: none;
+}
+
+.waking .lock {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  padding-top: calc(var(--top) + 12cqw);
+  text-align: center;
+  color: #fff;
+  font-family: var(--ios);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.25);
+  animation: unlock 950ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.lock p {
+  margin: 0;
+}
+
+.lock__date {
+  min-height: 1.3em;
+  font: 600 5cqw/1.3 var(--ios);
+}
+
+.lock__time {
+  font: 600 24cqw/1 var(--ios);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.waking .status__time {
+  animation: land-glass 300ms 800ms both;
+}
+
+.waking :is(.home-screen .widget, .widgets > *, .tray, .home-screen__apps, .dock) {
+  animation: land-glass 350ms 680ms both;
+}
+
+.waking .app-icon {
+  animation: land-icon 480ms cubic-bezier(0.23, 1, 0.32, 1) calc(680ms + var(--i) * 28ms) both;
+}
+
+@keyframes unlock {
+  0%, 56% { opacity: 1; transform: none; visibility: visible; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  80%, 100% { opacity: 0; transform: translateY(-14%); visibility: hidden; }
+}
+
+@keyframes land-glass {
+  from { opacity: 0; }
+}
+
+@keyframes land-icon {
+  from { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes screen-on {
+  from { filter: brightness(0); }
+}
+
+@media (min-width: 641px) and (min-height: 561px) {
+  .waking .phone__screen {
+    animation: screen-on 320ms ease-out both;
+  }
+
+  /* each glass fades by itself here: under a faded tray they would have nothing to blur */
+  .waking .tray {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px), (max-height: 560px) {
+  .waking .site-line {
+    animation: land-glass 350ms 800ms both;
   }
 }
 </style>

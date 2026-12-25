@@ -17,16 +17,17 @@
          by unhead (see src/composables/useSeo.js); site-wide card constants
          live in App.vue. -->
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <style>
       /* Pre-paint background, so nothing flashes before the styles load. */
       html { background: #f1ead8; color-scheme: light; }
     </style>
+    <script>
+      // the first time in a visit, the phone on the home page wakes up (HomeScreen.vue)
+      try {
+        if (location.pathname === '/' && !location.search && !sessionStorage.getItem('awake') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('waking');
+        sessionStorage.setItem('awake', '1');
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="app"></div>
