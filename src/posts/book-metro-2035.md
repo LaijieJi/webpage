@@ -28,7 +28,9 @@ The chapter that stayed with me is the one where Artyom tries to tell the people
 
 > They had spent so long in the dark that the light became the thing they feared most.
 
-That broke me a little. These people had lived underground for so long, had been hurt so deeply, that hope itself had become unbearable to them. It was easier to stay in the dark they knew than to risk the daylight they had already given up on. And it is hard not to see how real that is. You can find the same exhaustion in people living through the wars happening right now, people so worn down that the idea of a different life slowly stops feeling possible.
+That broke me a little. These people had lived underground for so long, had been hurt so deeply, that hope itself had become unbearable to them. It was easier to stay in the dark they knew than to risk the daylight they had already given up on.
+
+What Artyom runs into down there is what the psychologist Martin Seligman called learned helplessness. In Seligman's experiments, dogs that were given shocks they had no way to escape eventually stopped trying to get away at all. Even when the conditions changed and leaving became easy, they simply stayed put and took it, because they had learned that nothing they did made any difference. Something very close to that has happened to the people of the Metro. After decades of living in fear and being told the surface is dead, that helplessness has settled so deeply into their minds that they cannot even hear Artyom when he brings them a way out. And it is hard not to see how real that is. You can find the same exhaustion in people living through the wars happening right now, people so worn down that the idea of a different life slowly stops feeling possible.
 
 ## Where it wears you down
 
