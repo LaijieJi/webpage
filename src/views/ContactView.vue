@@ -25,7 +25,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { phoneLine } from '../data/phone.js';
-import avatar from '../assets/media/avatar.svg';
+import avatar from '../assets/media/avatar.webp';
 import { useSeo } from '../composables/useSeo.js';
 
 useSeo({

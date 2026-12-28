@@ -28,7 +28,7 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { stage, begin } from '../phone/timeline.js';
 import { APPS, pickUpTarget, appOf } from '../phone/apps.js';
-import avatar from '../assets/media/avatar-small.svg';
+import avatar from '../assets/media/avatar-small.webp';
 
 const el = ref(null);
 const route = useRoute();

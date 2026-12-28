@@ -75,7 +75,7 @@ import { wakeUp } from '../../phone/wake.js';
 import { phoneTime } from '../../data/phone.js';
 import AppMenu from './AppMenu.vue';
 import WeatherWidget from './WeatherWidget.vue';
-import face from '../../assets/media/avatar-small.svg';
+import face from '../../assets/media/avatar-small.webp';
 import TripWidget from './TripWidget.vue';
 
 const router = useRouter();
@@ -296,7 +296,7 @@ onMounted(() => {
 .app-icon__tile--trips { background: linear-gradient(180deg, var(--haze), var(--navy)); }
 .app-icon__tile--notes { background: var(--foam); color: var(--navy); }
 .app-icon__tile--builds { background: var(--night); color: var(--sky); }
-.app-icon__tile--me { background: #cfdbe8; overflow: hidden; }
+.app-icon__tile--me { background: var(--foam); overflow: hidden; }
 
 .app-icon__face {
   width: 100%;

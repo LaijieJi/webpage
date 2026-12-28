@@ -42,8 +42,8 @@ const router = useRouter(); // Escape closes it, like the Home link
 import { phoneLine } from '../../data/phone.js';
 import { WAYS } from '../../data/contact.js';
 import { hasActed } from '../../phone/modality.js';
-// his avatar: a penguin from behind, walking off towards the mountains
-import avatar from '../../assets/media/avatar.svg';
+// his avatar: Gentoo penguin portrait in a Chinese brocade vest
+import avatar from '../../assets/media/avatar.webp';
 
 const line = ref(phoneLine(new Date('2026-01-01T12:00:00Z')));
 const el = ref(null);
